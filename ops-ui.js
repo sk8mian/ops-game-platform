@@ -114,11 +114,11 @@
     return { accent: v('--ou-accent', '#ff4d6a'), accentText: v('--ou-accent-text', '#ff8095'), accent2: v('--ou-accent-2', '#76baff'), bg: v('--ou-bg', '#121216'), card: v('--ou-card', '#1b1b21'), text: v('--ou-text', '#f3f3f6'), dim: v('--ou-dim', '#a6a6b4'), line: v('--ou-line', '#33333e'), font: v('--ou-font', 'sans-serif') }; }
   function injectStyles() { if (document.getElementById('ou-css')) return; const s = document.createElement('style'); s.id = 'ou-css'; s.textContent = CSS; document.head.appendChild(s); document.body.classList.add('ou-root'); }
 
-  function banner(text) { injectStyles(); if (document.querySelector('.ou-banner')) return; const b = document.createElement('div'); b.className = 'ou-banner'; b.textContent = '⚠ ' + (text || C.demoBanner); document.body.appendChild(b); }
+  function banner(text) { injectStyles(); if (document.querySelector('.k-proto') || document.querySelector('.ou-banner')) return; const b = document.createElement('div'); b.className = 'ou-banner'; b.textContent = '⚠ ' + (text || C.demoBanner); document.body.appendChild(b); }
   let toastT;
   function toast(msg, ms) { injectStyles(); let t = document.querySelector('.ou-toast'); if (!t) { t = document.createElement('div'); t.className = 'ou-toast'; document.body.appendChild(t); } t.innerHTML = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2200); }
 
-  const EYEBROW = {"活动规则": "RULES", "任务中心": "MISSIONS", "我的权益": "WALLET", "积分抽奖": "LUCKY DRAW", "分享得加场": "SHARE", "模型设置": "SETTINGS", "我的队伍": "TEAM"};
+  const EYEBROW = {"活动规则": "RULES", "任务中心": "MISSIONS", "我的权益": "WALLET", "积分抽奖": "LUCKY DRAW", "分享得加场": "SHARE", "保存或复制海报": "SHARE", "活动规则公示": "LEGAL", "隐私说明": "PRIVACY", "模型设置": "SETTINGS", "我的队伍": "TEAM"};
   function sheet(title, html, onMount) {
     injectStyles();
     const m = document.createElement('div'); m.className = 'ou-mask ou-root';
@@ -145,9 +145,9 @@
 
   /* ---------- 活动规则 ---------- */
   function rulesHTML() {
-    const P = C.points, L = C.lottery, S = C.share;
+    const P = C.points, L = C.lottery, G = C.legal || {};
     return `
-    <div class="ou-warn">⚠ ${esc(C.demoBanner)}。本页规则即 ops-config.js 的实时渲染。</div>
+    <div class="ou-warn">⚠ ${esc(G.prototype || C.demoBanner)}</div>
     <div class="ou-sec"><h4>🎮 游戏积分</h4><table class="ou-table">
       <tr><td>击落普通杂讯</td><td>+${P.perKill}</td></tr><tr><td>击落精英单位</td><td>+${P.perElite}</td></tr>
       <tr><td>拾取强化道具</td><td>+${P.perPowerup}</td></tr><tr><td>击败 Boss</td><td>+${P.perBoss}</td></tr>
@@ -155,27 +155,71 @@
       <tr><th>单局入账上限</th><th>${P.perGameCap}</th></tr><tr><th>每日游戏积分上限</th><th>${P.dailyCap}</th></tr></table></div>
     <div class="ou-sec"><h4>⏱ 场次</h4><ul>
       <li>每日免费 <b>${C.plays.dailyFree}</b> 场（银牌 +1、金牌 +2），次日 0 点重置</li>
-      <li>每分享 1 次 <b>+${C.plays.perShare}</b> 场，每日最多加 <b>${C.plays.maxShareBonusPerDay}</b> 场</li>
+      <li>分享、复制链接、保存海报不加场、不发积分</li>
       <li>连续签到满 7 天当天额外 <b>+${C.checkin.day7ExtraPlay}</b> 场</li></ul></div>
-    <div class="ou-sec"><h4>📣 分享与邀请</h4><ul>
-      <li>分享活动：<b>+${S.pointsPerShare}</b> 积分（每日前 ${S.maxRewardedSharesPerDay} 次）</li>
-      <li>好友通过你的专属链接完成首局：你得 <b>+${S.inviterBonus}</b>，好友得新人礼 <b>+${S.inviteeWelcome}</b></li>
-      <li>每日最多计 ${S.maxInvitesPerDay} 位有效邀请；不能邀请自己</li></ul></div>
     <div class="ou-sec"><h4>📅 连续签到</h4><div class="ou-days">${C.checkin.rewards.map((r, i) => `<div class="ou-day"><b>+${r}</b>第${i + 1}天</div>`).join('')}</div>
       <p class="ou-small">断签从第 1 天重新计算；第 8 天起每天按第 7 天奖励。</p></div>
     <div class="ou-sec"><h4>🎁 积分抽奖</h4><p>每次消耗 <b>${L.costPerDraw}</b> 积分（银牌 9 折、金牌 8 折），每日最多 ${L.dailyDrawCap} 次。</p>
-      <div class="ou-warn">${esc(L.disclaimer)}</div>
-      <table class="ou-table"><tr><th>奖级</th><th>奖品</th><th>概率</th></tr>${L.prizes.map(p => `<tr><td style="color:${p.color}">${esc(p.tier)}</td><td>${esc(p.name)}</td><td>${pct(p.probability)}</td></tr>`).join('')}</table></div>
-    <div class="ou-sec"><h4>✅ 任务中心</h4><table class="ou-table"><tr><th>类型</th><th>任务</th><th>奖励</th></tr>${['daily', 'weekly', 'achievements'].map(k => C.missions[k].map(m => `<tr><td>${k === 'daily' ? '每日' : k === 'weekly' ? '每周' : '成就'}</td><td>${esc(m.desc)}</td><td>+${m.points}</td></tr>`).join('')).join('')}</table></div>
+      <div class="ou-warn">${esc(G.demoDraw || L.disclaimer)}</div>
+      <p class="ou-small"><button class="ou-btn ghost" type="button" data-open-legal>查看活动规则（含主办方 / 兑奖等公示项）</button></p>
+      <table class="ou-table"><tr><th>奖级</th><th>奖品</th><th>概率</th><th>价值 / 数量</th></tr>${L.prizes.map(p => `<tr><td style="color:${p.color}">${esc(p.tier)}</td><td>${esc(p.name)}</td><td>${pct(p.probability)}</td><td>${esc((p.value || '【待填】') + ' / ' + (p.quantity || '【待填】'))}</td></tr>`).join('')}</table></div>
+    <div class="ou-sec"><h4>✅ 任务中心</h4><table class="ou-table"><tr><th>类型</th><th>任务</th><th>奖励</th></tr>${['daily', 'weekly', 'achievements'].map(k => C.missions[k].filter(m => !(WECHAT && (m.action === 'code' || m.action === 'post'))).map(m => `<tr><td>${k === 'daily' ? '每日' : k === 'weekly' ? '每周' : '成就'}</td><td>${esc(m.desc)}</td><td>${(m.metric === 'teamGames' && !(Ops.teamRewardsOn && Ops.teamRewardsOn())) ? '成就徽章（不发积分）' : ('+'+m.points)}</td></tr>`).join('')).join('')}</table></div>
     <div class="ou-sec"><h4>🏅 权益等级（按累计获得积分）</h4><table class="ou-table"><tr><th>等级</th><th>门槛</th><th>权益</th></tr>
       ${C.tiers.map(t => `<tr><td style="color:${t.color}">${t.icon} ${esc(t.name)}</td><td>${t.min}</td><td>${t.perks.map(esc).join('、')}</td></tr>`).join('')}</table>
       <p class="ou-small">消耗积分抽奖不会降级。</p></div>
-    <div class="ou-sec"><h4>🧭 运营节奏</h4><ul>${C.strategy.phases.map(p => `<li><b>${esc(p.name)}</b>：${esc(p.text)}</li>`).join('')}</ul></div>
-    <div class="ou-sec"><h4>📊 核心指标</h4><p>${C.strategy.kpis.map(esc).join(' · ')}</p></div>
-    <div class="ou-sec"><h4>🛡 正式上线防刷要求</h4><ul>${C.strategy.antiAbuse.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>
-    <p class="ou-small">本演示不收集手机号、身份证等个人信息，不涉及支付，不发放真实奖品。规则版本 ${esc(C.version)}。</p>`;
+    ${C.team ? `<div class="ou-sec"><h4>👥 组队</h4><p>${esc((C.legal && C.legal.teamCompliance) || C.team.compliance)}</p>
+      <ul><li>队员实际打完一局或完成任务才计进度，只打开邀请链接不算</li>
+      <li>里程碑只按真实队员完局数统计，不设人数加成，不给邀请 / 助力 / 加速奖励。本演示默认关闭组队积分，仅展示成就徽章；微信下强制关闭</li>
+      <li>模拟队友仅供演示展示，不给真人发奖</li></ul></div>` : ''}
+    <p class="ou-small">本演示不收集手机号、身份证等个人信息，不涉及支付，不发放真实奖品。可在「隐私说明」查看本机存储并一键清除。规则版本 ${esc(C.version)}。</p>`;
   }
-  function openRules() { return sheet('活动规则', rulesHTML()); }
+  function legalHTML() {
+    const G = C.legal || {}, L = C.lottery;
+    const row = (k, v) => `<tr><th style="text-align:left;width:30%">${esc(k)}</th><td>${esc(v || '【待填】')}</td></tr>`;
+    return `<div class="ou-warn">${esc(G.demoDraw || '演示用，正式活动需后端开奖防刷')}</div>
+      <div class="ou-sec"><h4>活动规则公示</h4>
+      <table class="ou-table">
+        ${row('主办方', G.organizer)}
+        ${row('客服', G.organizerContact)}
+        ${row('活动时间', G.period)}
+        ${row('参与条件', G.participateCondition)}
+        ${row('参与方式', G.participateMethod)}
+        ${row('开奖方式', G.drawMethod)}
+        ${row('兑奖方式与期限', G.redeemMethod)}
+        ${row('弃奖规则', G.forfeit)}
+        ${row('年龄提示', G.ageNotice)}
+      </table>
+      <p class="ou-small">${esc(G.prizeNote || '')}</p>
+      <table class="ou-table"><tr><th>奖级</th><th>奖品</th><th>概率</th><th>价值</th><th>数量</th></tr>${(L.prizes || []).map(p => `<tr><td>${esc(p.tier)}</td><td>${esc(p.name)}</td><td>${pct(p.probability)}</td><td>${esc(p.value || '【待填】')}</td><td>${esc(p.quantity || '【待填】')}</td></tr>`).join('')}</table>
+      </div>`;
+  }
+  function openLegal() { return sheet('活动规则', legalHTML()); }
+  function privacyHTML() {
+    const G = C.legal || {};
+    return `<div class="ou-sec"><h4>隐私说明（演示）</h4>
+      <p>${esc(G.privacyLocal || '活动状态仅保存在本机浏览器，不收集个人信息。')}</p>
+      <p class="ou-small">${esc(G.privacyPolicy || '【待填】隐私政策与用户协议正式文本')}</p>
+      <ul>
+        <li>存储位置：当前浏览器 localStorage（键名以 ops_、chip3d_ 等开头）</li>
+        <li>可能包括：匿名 uid、昵称、积分与任务进度、队伍信息、本机填写的 API Key（仅存本机，演示用）</li>
+        <li>不收集：身份证、手机号、支付信息；摄像头画面仅本地预览，不上传</li>
+      </ul>
+      <button class="ou-btn" type="button" data-clear-local style="width:100%;margin-top:12px">清除本机数据</button>
+      <p class="ou-small" style="margin-top:8px">清除后本机演示进度、队伍、设置都会删除，且不可恢复。</p></div>`;
+  }
+  function openPrivacy() {
+    return sheet('隐私说明', privacyHTML(), (api) => {
+      const btn = api.body.querySelector('[data-clear-local]');
+      if (btn) btn.onclick = () => {
+        if (!confirm('确定清除本机全部演示数据？此操作不可恢复。')) return;
+        if (window.Ops && Ops.clearLocalData) Ops.clearLocalData();
+        else { try { localStorage.clear(); } catch (e) {} }
+        toast('已清除本机数据');
+        setTimeout(() => location.reload(), 400);
+      };
+    });
+  }
+  function openRules() { return sheet('活动规则', rulesHTML(), (api) => { const b = api.body.querySelector('[data-open-legal]'); if (b) b.onclick = () => openLegal(); }); }
 
   /* ---------- 我的权益 ---------- */
   function walletHTML() {
@@ -191,10 +235,8 @@
     <div class="ou-sec"><h4>📅 连续签到 · 已连签 ${ck.streak} 天</h4><div class="ou-days">${days}</div>
       <button class="ou-btn" data-act="checkin" ${ck.done ? 'disabled' : ''} style="width:100%">${ck.done ? '今日已签到 ✓' : `签到领 +${C.checkin.rewards[Math.min(ck.nextDay, 7) - 1]} 积分`}</button></div>
     <button class="ou-btn ghost" data-act="missions" style="width:100%;margin-top:10px">✅ 任务中心${Ops.claimableCount() ? `（${Ops.claimableCount()} 个可领取）` : ''}</button>
-    <div class="ou-row" style="margin:10px 0"><button class="ou-btn" data-act="draw">去抽奖（${Ops.drawCost()}/次）</button><button class="ou-btn ghost" data-act="share">分享得加场</button></div>
-    <div class="ou-sec"><h4>🤝 邀请好友</h4><p class="ou-small">好友打开你的链接并完成首局，你得 +${C.share.inviterBonus}。演示环境无后端，可点下方按钮模拟一次。</p>
-      <button class="ou-btn ghost" data-act="friend" style="width:100%;margin-top:8px">模拟：一位好友通过我的链接完成首局</button></div>
-    <div class="ou-sec"><h4>🏆 排行榜（本地 + 模拟数据）</h4><ul class="ou-lb">${Ops.leaderboard().map(r => `<li class="${r.me ? 'me' : ''}"><span>${r.rank}. ${esc(r.name)}${r.gold ? ' 🥇' : ''}</span><span>${r.score}</span></li>`).join('')}</ul></div>
+    <div class="ou-row" style="margin:10px 0"><button class="ou-btn" data-act="draw">去抽奖（${Ops.drawCost()}/次）</button><button class="ou-btn ghost" data-act="share">保存或复制海报</button></div>
+<div class="ou-sec"><h4>🏆 排行榜（本地 + 模拟数据）</h4><ul class="ou-lb">${Ops.leaderboard().map(r => `<li class="${r.me ? 'me' : ''}"><span>${r.rank}. ${esc(r.name)}${r.gold ? ' 🥇' : ''}</span><span>${r.score}</span></li>`).join('')}</ul></div>
     <div class="ou-sec"><h4>🎁 我的奖品</h4>${s.prizes.length ? `<table class="ou-table">${s.prizes.slice(0, 8).map(p => `<tr><td>${esc(p.tier)}</td><td>${esc(p.name)}</td><td class="ou-code">${p.code}</td></tr>`).join('')}</table><p class="ou-small">演示码，不可兑换。</p>` : '<p class="ou-small">还没有奖品，去抽一把？</p>'}</div>
     <div class="ou-sec"><h4>🧾 积分明细</h4>${s.log.length ? s.log.slice(0, 8).map(l => `<p class="ou-small">${new Date(l.t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })} ${esc(l.text)}</p>`).join('') : '<p class="ou-small">暂无</p>'}</div>
     <button class="ou-btn ghost" data-act="reset" style="width:100%;font-size:12px">重置演示数据</button>`;
@@ -207,7 +249,6 @@
         const a = e.target.closest('[data-act]'); if (!a) return;
         const act = a.dataset.act;
         if (act === 'checkin') { const r = Ops.checkin(); toast(r.ok ? `签到成功 +${r.points} 积分${r.play ? `，+${r.play} 场` : ''}` : r.msg); rerender(); }
-        if (act === 'friend') { const n = Ops.simulateFriend(); toast(n ? `好友完成首局，+${C.share.inviterBonus * n} 积分` : '今日邀请奖励已达上限'); rerender(); }
         if (act === 'draw') { api.close(); openLottery({ onClose: opts.onChange }); }
         if (act === 'missions') { api.close(); openMissions({ onClose: opts.onChange }); }
         if (act === 'share') { api.close(); openShare(Object.assign({ onClose: opts.onChange }, opts.share || {})); }
@@ -223,7 +264,7 @@
   function renderMissions(el, opts) {
     opts = opts || {}; let tab = opts.tab || 'daily';
     const draw = () => {
-      const all = Ops.missions(); const cnt = (p) => all.filter(m => m.period === p && m.done && !m.claimed).length;
+      let all = Ops.missions(); if (WECHAT) all = all.filter(m => m.action !== 'code' && m.action !== 'post'); const cnt = (p) => all.filter(m => m.period === p && m.done && !m.claimed).length;
       el.innerHTML = `<div class="ou-tabs">${Object.keys(PERIOD).map(p => `<button class="ou-tab ${p === tab ? 'on' : ''}" data-tab="${p}">${PERIOD[p]}${cnt(p) ? `<i>${cnt(p)}</i>` : ''}</button>`).join('')}</div>
         <div class="ou-sec" style="margin:0">${all.filter(m => m.period === tab).map(m => `<div class="ou-ms" data-mid="${m.id}"><div class="t"><b>${esc(m.name)}</b><small>${esc(m.desc)} · ${m.progress}/${m.target}</small><div class="ou-bar"><i style="width:${Math.round(m.progress / m.target * 100)}%"></i></div></div><span class="rw">+${m.points}</span><button class="ou-claim" data-claim="${m.id}" ${m.done && !m.claimed ? '' : 'disabled'}>${m.claimed ? '已领取' : m.done ? '领取' : '进行中'}</button></div>${actForm(m)}`).join('')}</div>
         <p class="ou-small" style="margin-top:8px">每日任务 0 点刷新，每周任务周一刷新；任务奖励不占每日游戏积分上限。</p>`;
@@ -240,7 +281,7 @@
   function actForm(m) {
     if (!m.action || m.done) return '';
     const code = m.action === 'code', cfg = code ? C.platformCode : C.works;
-    return `<div class="ou-act"><small>${esc(cfg.hint)}</small><div class="ou-act-row"><input data-act-in="${m.id}" type="${code ? 'text' : 'url'}" placeholder="${code ? '输入口令' : '粘贴作品链接 https://…'}" autocomplete="off"><button class="ou-btn" data-act-go="${m.id}" data-kind="${m.action}">${code ? '验证' : '提交'}</button></div></div>`;
+    return `<div class="ou-act"><small>${esc(cfg.hint)}${!code && C.legal && C.legal.worksAdHint ? ' ' + esc(C.legal.worksAdHint) : ''}</small><div class="ou-act-row"><input data-act-in="${m.id}" type="${code ? 'text' : 'url'}" placeholder="${code ? '输入口令' : '粘贴作品链接 https://…'}" autocomplete="off"><button class="ou-btn" data-act-go="${m.id}" data-kind="${m.action}">${code ? '验证' : '提交'}</button></div></div>`;
   }
   function openMissions(opts) { opts = opts || {}; return sheet('任务中心', '<div data-ms></div>', (api) => { renderMissions(api.body.querySelector('[data-ms]'), opts); api.el.addEventListener('ou-close', () => opts.onClose && opts.onClose()); }); }
 
@@ -263,17 +304,20 @@
   function openLottery(opts) {
     opts = opts || {};
     const L = C.lottery;
-    const html = `<div class="ou-warn">${esc(L.disclaimer)}</div>
+    const G = C.legal || {};
+    const html = `<div class="ou-warn">${esc(G.demoDraw || L.disclaimer)}</div>
       <div class="ou-wheel-wrap"><div class="ou-pointer"></div><canvas width="600" height="600"></canvas><div class="ou-hub">芯运<br>转盘</div></div>
       <div class="ou-result" data-r>每次 <b>${Ops.drawCost()}</b> 积分 · 当前 <b data-pts>${Ops.state.points}</b> 积分</div>
       <button class="ou-btn" data-spin style="width:100%">抽一次（-${Ops.drawCost()} 积分）</button>
-      <p class="ou-small" style="margin-top:8px;text-align:center">今日已抽 <span data-dc>${Ops.state.day.draws}</span>/${L.dailyDrawCap} 次 · 结果正式版应由服务端生成</p>
+      <p class="ou-small" style="margin-top:8px;text-align:center">今日已抽 <span data-dc>${Ops.state.day.draws}</span>/${L.dailyDrawCap} 次 · ${esc(G.demoDraw || '正式版应由服务端开奖')}</p>
+      <p class="ou-small" style="text-align:center"><button class="ou-btn ghost" type="button" data-legal>活动规则</button></p>
       <div class="ou-sec"><table class="ou-table">${L.prizes.map(p => `<tr><td style="color:${p.color}">${esc(p.tier)}</td><td>${esc(p.name)}</td><td>${pct(p.probability)}</td></tr>`).join('')}</table></div>`;
     return sheet('积分抽奖', html, (api) => {
       const cv = api.body.querySelector('canvas'), btn = api.body.querySelector('[data-spin]'), out = api.body.querySelector('[data-r]');
       let rot = 0, spinning = false; drawWheel(cv, rot);
       const refresh = () => { const c = Ops.canDraw(); btn.disabled = !c.ok; btn.textContent = c.ok ? `抽一次（-${Ops.drawCost()} 积分）` : c.msg; api.body.querySelector('[data-dc]').textContent = Ops.state.day.draws; };
       refresh();
+      const lb = api.body.querySelector('[data-legal]'); if (lb) lb.onclick = () => openLegal();
       btn.onclick = () => {
         if (spinning) return;
         const r = Ops.draw(); if (!r.ok) { toast(r.msg); refresh(); return; }
@@ -324,8 +368,9 @@
     const qy = H - 230;
     if (window.qrcode) { try { const q = window.qrcode(0, 'M'); q.addData(link); q.make(); const n = q.getModuleCount(), cell = Math.floor(170 / n), qs = cell * n, qx = 60; g.fillStyle = pal.text; g.fillRect(qx - 10, qy - 10, qs + 20, qs + 20); g.fillStyle = '#000'; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(qx + c * cell, qy + r * cell, cell, cell); } catch (e) {} }
     g.textAlign = 'left'; g.fillStyle = pal.text; g.font = 'bold 34px system-ui,"PingFang SC",sans-serif'; g.fillText(o.cta || '扫码来挑战我！', 270, qy + 50);
-    g.fillStyle = pal.dim; g.font = '24px system-ui,"PingFang SC",sans-serif'; g.fillText('邀请码 ' + Ops.state.code + ' · 好友首局你得 +' + C.share.inviterBonus, 270, qy + 100);
-    g.fillStyle = pal.dim; g.font = '20px system-ui,"PingFang SC",sans-serif'; g.fillText(o.note || '战力对比仅供娱乐 · 演示活动', 270, qy + 140);
+    g.fillStyle = pal.dim; g.font = '24px system-ui,"PingFang SC",sans-serif'; g.fillText('邀请码 ' + Ops.state.code + '（复制链接不发奖）', 270, qy + 100);
+    g.fillStyle = pal.dim; g.font = '20px system-ui,"PingFang SC",sans-serif'; g.fillText(o.note || '原型演示 · 非正式活动', 270, qy + 140);
+    if (o.aiGenerated) { g.fillStyle = pal.accentText; g.font = 'bold 22px system-ui,"PingFang SC",sans-serif'; g.textAlign = 'right'; g.fillText('AI 生成', W - 48, 56); g.textAlign = 'center'; g.fillStyle = pal.dim; g.font = '18px system-ui,"PingFang SC",sans-serif'; g.fillText('本海报含 AI 生成内容，仅供娱乐，不代表真实产品能力', W / 2, H - 28); }
     return { url: cv.toDataURL('image/jpeg', 0.9), link };
   }
   async function copyText(t) {
@@ -335,20 +380,19 @@
   }
   function openShare(opts) {
     opts = opts || {};
-    let rewarded = false;
-    const reward = () => { if (rewarded) return; rewarded = true; const r = Ops.recordShare(); toast(r.capped ? '分享成功（今日分享奖励已领满）' : `分享成功 ${r.play ? `+${r.play} 场 ` : ''}${r.points ? `+${r.points} 积分` : ''}`); opts.onShare && opts.onShare(r); };
-    return sheet('分享得加场', `${WECHAT ? '<div class="ou-wx">↗ 点右上角「···」可直接分享给朋友 / 朋友圈</div>' : ''}<div class="ou-lp"><i></i>长按下方海报 →「保存图片」或「发送给朋友」</div><img class="ou-poster" alt="分享海报（长按保存）" data-poster><div class="ou-row"><button class="ou-btn" data-copy>复制邀请链接</button><button class="ou-btn ghost" data-sys>${navigator.share && !IN_APP ? '系统分享' : IN_APP || matchMedia('(pointer:coarse)').matches ? '怎么保存？' : '下载海报'}</button></div><p class="ou-small" style="margin-top:10px;text-align:center" data-link></p><p class="ou-small" style="text-align:center">每次分享 +${C.plays.perShare} 场（日上限 ${C.plays.maxShareBonusPerDay}）+${C.share.pointsPerShare} 积分</p>`, async (api) => {
+    return sheet('保存或复制海报', `<div class="ou-lp"><i></i>长按下方海报可保存图片。复制链接仅为功能操作，不发放积分或场次。</div><img class="ou-poster" alt="活动海报（长按保存）" data-poster><div class="ou-row"><button class="ou-btn" data-copy>复制链接</button><button class="ou-btn ghost" data-sys>${navigator.share && !IN_APP ? '系统分享' : IN_APP || matchMedia('(pointer:coarse)').matches ? '怎么保存？' : '下载海报'}</button></div><p class="ou-small" style="margin-top:10px;text-align:center" data-link></p>`, async (api) => {
       const p = await makePoster(opts);
       api.body.querySelector('[data-poster]').src = p.url; api.body.querySelector('[data-link]').innerHTML = `<span class="ou-code" style="word-break:break-all">${esc(p.link)}</span>`;
-      api.body.querySelector('[data-copy]').onclick = async () => { const ok = await copyText(p.link); toast(ok ? '链接已复制' : '复制失败，请手动复制'); reward(); };
+      api.body.querySelector('[data-copy]').onclick = async () => { const ok = await copyText(p.link); toast(ok ? '链接已复制' : '复制失败，请手动复制'); if (opts.onShare) opts.onShare({ play: 0, points: 0, functionalOnly: true }); };
       api.body.querySelector('[data-sys]').onclick = async () => {
         if (IN_APP || (!navigator.share && matchMedia('(pointer:coarse)').matches)) { toast('长按上方海报图片，选择「保存图片」即可存到相册'); vib(15); }
-        else if (navigator.share) { try { await navigator.share({ title: opts.title || C.campaignName, text: opts.cta || '来挑战我！', url: p.link }); reward(); } catch (e) {} }
-        else { const a = document.createElement('a'); a.href = p.url; a.download = 'share-poster.png'; a.click(); reward(); }
+        else if (navigator.share) { try { await navigator.share({ title: opts.title || C.campaignName, text: opts.cta || '来挑战我！', url: p.link }); } catch (e) {} }
+        else { const a = document.createElement('a'); a.href = p.url; a.download = 'share-poster.png'; a.click(); }
+        if (opts.onShare) opts.onShare({ play: 0, points: 0, functionalOnly: true });
       };
       api.el.addEventListener('ou-close', () => opts.onClose && opts.onClose());
     });
   }
 
-  window.OpsUI = { renderMissions, openMissions, injectStyles, banner, toast, sheet, rulesHTML, openRules, openWallet, openLottery, openShare, makePoster, copyText, esc };
+  window.OpsUI = { renderMissions, openMissions, injectStyles, banner, toast, sheet, rulesHTML, openRules, legalHTML, openLegal, privacyHTML, openPrivacy, openWallet, openLottery, openShare, makePoster, copyText, esc };
 })();

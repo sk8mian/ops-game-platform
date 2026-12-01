@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const C = window.OPS_CONFIG;
+  try { if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('sandbox') === '1' && C.caseStorageKey) C.storageKey = C.caseStorageKey; } catch (e) {}
   const KEY = C.storageKey;
   const INBOX = KEY + '_invite_inbox'; // 模拟“服务端”邀请记账
   const TEAM_KEY = KEY + '_teams'; // 队伍池（与玩家状态分开，同浏览器换身份仍可加入）
@@ -58,8 +59,8 @@
       const teamRes = this.teamContribute({ kind: 'game', damage: meta.bossDamage || 0 });
       let welcome = 0, inviterCredited = false;
       if (S.invitedBy && !S.welcomed) {
-        S.welcomed = true; welcome = earn(C.share.inviteeWelcome, '好友邀请新人礼');
-        inviterCredited = this._creditInviter(S.invitedBy);
+        /* 邀请奖励已关闭：只标记已处理，不发新人礼、不给邀请人积分 */
+        S.welcomed = true; welcome = 0; inviterCredited = false;
       }
       save();
       return { raw, granted, cappedByGame: raw > P.perGameCap, cappedByDay: capped1 > granted, welcome, inviterCredited, team: teamRes };
@@ -81,16 +82,13 @@
 
     shareLink(base) {
       load();
-      const u = new URL(base || location.href); u.searchParams.delete('level'); u.searchParams.delete('boss'); u.searchParams.delete('god');
+      const u = new URL(base || location.href); u.searchParams.delete('level'); u.searchParams.delete('boss'); u.searchParams.delete('god'); u.searchParams.delete('sandbox');
       u.searchParams.set(C.share.linkParam, S.code); return u.toString();
     },
     recordShare() {
-      load(); S.day.shares++; this._track('shares', 1);
-      let play = 0, pts = 0;
-      if (S.day.sharePlays < C.plays.maxShareBonusPerDay) { S.day.sharePlays += C.plays.perShare; play = C.plays.perShare; }
-      if (S.day.shares <= C.share.maxRewardedSharesPerDay) pts = earn(C.share.pointsPerShare, '分享活动');
-      save();
-      return { play, points: pts, capped: !play && !pts };
+      /* 分享仅为功能行为：记次数，不发积分、不加场 */
+      load(); S.day.shares++; this._track('shares', 1); save();
+      return { play: 0, points: 0, capped: true, functionalOnly: true };
     },
     /* 打开链接时调用：?inviter=CODE */
     handleInviteParam() {
@@ -102,19 +100,15 @@
       return { bound: false, code };
     },
     _creditInviter(code) {
-      // 演示：写入本机“收件箱”，邀请人下次打开时领取。正式版由服务端记账。
-      let box = {}; try { box = JSON.parse(localStorage.getItem(INBOX)) || {}; } catch (e) {}
-      box[code] = (box[code] || 0) + 1; localStorage.setItem(INBOX, JSON.stringify(box)); return true;
+      /* 邀请奖励已关闭，不再给邀请人记账发奖 */
+      return false;
     },
     collectInvites() {
-      load(); let box = {}; try { box = JSON.parse(localStorage.getItem(INBOX)) || {}; } catch (e) {}
-      const n = box[S.code] || 0; if (!n) return 0;
-      let credited = 0;
-      for (let i = 0; i < n; i++) { if (S.day.invites >= C.share.maxInvitesPerDay) break; S.day.invites++; earn(C.share.inviterBonus, '好友通过你的链接完成首局'); credited++; }
-      delete box[S.code]; localStorage.setItem(INBOX, JSON.stringify(box)); save();
-      return credited;
+      load();
+      try { const box = JSON.parse(localStorage.getItem(INBOX)) || {}; delete box[S.code]; localStorage.setItem(INBOX, JSON.stringify(box)); } catch (e) {}
+      return 0;
     },
-    simulateFriend() { load(); this._creditInviter(S.code); return this.collectInvites(); },
+    simulateFriend() { return 0; },
 
     drawCost() { return Math.round(C.lottery.costPerDraw * this.tier().drawDiscount); },
     canDraw() { load(); const c = this.drawCost(); if (S.day.draws >= C.lottery.dailyDrawCap) return { ok: false, msg: '今日抽奖次数已用完' }; if (S.points < c) return { ok: false, msg: '积分不足，还差 ' + (c - S.points) }; return { ok: true, cost: c }; },
@@ -180,23 +174,36 @@
       const m = this.missions().find(x => x.id === id);
       if (!m) return { ok: false, msg: '任务不存在' }; if (m.claimed) return { ok: false, msg: '已领取' }; if (!m.done) return { ok: false, msg: '任务未完成' };
       const box = m.period === 'daily' ? S.day.claimed : m.period === 'weekly' ? S.week.claimed : S.claimed;
-      box[id] = Date.now(); const n = earn(m.points, '任务：' + m.name); save();
-      return { ok: true, points: n, mission: m };
+      box[id] = Date.now();
+      const teamMission = m.metric === 'teamGames' || /team/i.test(m.id || '');
+      const pts = (teamMission && !this.teamRewardsOn()) ? 0 : m.points;
+      const n = pts ? earn(pts, '任务：' + m.name) : 0; save();
+      return { ok: true, points: n, mission: m, badgeOnly: !!(teamMission && !this.teamRewardsOn()) };
     },
 
     /* ---------- 组队（演示：队伍存在本机 TEAM_KEY，正式版换后端） ---------- */
     _teams: null,
     _loadTeams() { if (this._teams) return this._teams; try { this._teams = JSON.parse(localStorage.getItem(TEAM_KEY)) || {}; } catch (e) { this._teams = {}; } return this._teams; },
     _saveTeams() { try { localStorage.setItem(TEAM_KEY, JSON.stringify(this._teams || {})); } catch (e) {} window.dispatchEvent(new CustomEvent('ops:team', { detail: this.myTeam() })); },
-    _teamBonus(n) { const b = (C.team && C.team.sizeBonus) || [1, 1]; return b[Math.min(n, b.length - 1)] || 1; },
-    teamEffective(t) { if (!t) return 0; return Math.round(t.raw * this._teamBonus((t.members || []).length) * 10) / 10; },
+    _teamBonus(n) { return 1; },
+    teamRewardsOn() {
+      try { if (typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent)) return false; } catch (e) {}
+      return !!(C.team && C.team.rewardEnabled);
+    },
+    /* 奖励/里程碑只按真实队员完局数；模拟队友不计入 */
+    teamRealGames(t) { if (!t) return 0; return (t.members || []).filter(m => !m.isBot).reduce((n, m) => n + (m.games || 0), 0); },
+    teamRealDamage(t) { if (!t) return 0; return (t.members || []).filter(m => !m.isBot).reduce((n, m) => n + (m.damage || 0), 0); },
+    teamShowProgress(t) { if (!t) return 0; return (t.members || []).reduce((n, m) => n + (m.games || 0), 0); },
+    teamEffective(t) { return this.teamRealGames(t); },
     myTeam() { load(); this._loadTeams(); const code = S.teamCode; return (code && this._teams[code]) || null; },
     createTeam(name) {
       load(); const T = C.team; if (!T) return { ok: false, msg: '未配置组队' };
       if (S.teamCode && this._teams && this._teams[S.teamCode]) return { ok: false, msg: '你已经在一支队伍里' };
       this._loadTeams();
       let code = rid(T.codeLen || 6); while (this._teams[code]) code = rid(T.codeLen || 6);
-      const team = { code, name: (name || (S.nick + '的队伍')).slice(0, 16), leader: S.uid, created: Date.now(), raw: 0, damage: 0, bossDown: false, claimed: {}, paid: {},
+      const filtered = this.filterText(name || (S.nick + '的队伍'), 16);
+      if (name && !filtered.ok) return { ok: false, msg: filtered.msg || '队伍名含不适宜内容' };
+      const team = { code, name: (filtered.ok ? filtered.text : (S.nick + '的队伍')).slice(0, 16) || (S.nick + '的队伍'), leader: S.uid, created: Date.now(), raw: 0, damage: 0, bossDown: false, claimed: {}, paid: {},
         members: [{ uid: S.uid, nick: S.nick, isBot: false, raw: 0, games: 0, quiz: 0, scan: 0, damage: 0, joined: Date.now() }] };
       this._teams[code] = team; S.teamCode = code; save(); this._saveTeams();
       return { ok: true, team };
@@ -230,7 +237,7 @@
     teamLink(base) {
       load(); const T = C.team, team = this.myTeam(); if (!team) return '';
       const u = new URL(base || location.href); u.searchParams.delete('level'); u.searchParams.delete('boss'); u.searchParams.delete('god');
-      u.searchParams.delete(C.share.linkParam); u.searchParams.set(T.linkParam, team.code);
+      u.searchParams.delete(C.share.linkParam); u.searchParams.delete('sandbox'); u.searchParams.set(T.linkParam, team.code);
       u.hash = 'team'; return u.toString();
     },
     handleTeamParam() {
@@ -254,7 +261,7 @@
       if (opt.damage) this._addDamage(team, me, opt.damage);
       this._saveTeams();
       const ev = this._bossEvent(team);
-      return { team, units, effective: this.teamEffective(team), bonus: this._teamBonus(team.members.length), boss: ev };
+      return { team, units, effective: this.teamEffective(team), show: this.teamShowProgress(team), bonus: 1, boss: ev };
     },
     teamAddDamage(n) {
       load(); const team = this.myTeam(); if (!team || !n) return null;
@@ -262,19 +269,23 @@
       this._addDamage(team, me, n); this._saveTeams(); return this._bossEvent(team);
     },
     _addDamage(team, me, n) { n = Math.max(0, Math.round(n)); if (!n) return; me.damage = (me.damage || 0) + n; team.damage = (team.damage || 0) + n; },
-    _bossEvent(team) {
+    _bossEvent(team, fromBot) {
       const T = C.team, hp = T.bossHp || 0;
-      if (!hp || team.bossDown || team.damage < hp) return { down: !!team.bossDown, hp, damage: team.damage || 0 };
-      team.bossDown = true; this._saveTeams();
-      /* 全队共享击破奖励：给当前玩家立即入账，其他真人队员下次打开时领取 */
+      const real = this.teamRealDamage(team);
+      const show = (team.members || []).reduce((n, m) => n + (m.damage || 0), 0);
+      team.damage = show;
+      /* 展示击破可用含模拟伤害；发奖必须真人伤害达标，且本次不是由模拟队友触发 */
+      if (!hp || team.bossPaidDown || real < hp) return { down: !!team.bossPaidDown, showDown: show >= hp, hp, damage: show, real };
+      if (fromBot) return { down: false, showDown: show >= hp, hp, damage: show, real, pendingReal: true };
+      team.bossPaidDown = true; team.bossDown = true;
       const pts = T.bossReward || 0;
-      if (pts) earn(pts, '队伍共同击败 Boss');
+      if (pts && this.teamRewardsOn()) earn(pts, '队伍共同击败 Boss');
       team.paid = team.paid || {}; team.paid.boss = team.paid.boss || [];
       if (team.paid.boss.indexOf(S.uid) < 0) team.paid.boss.push(S.uid);
       save(); this._saveTeams();
-      return { down: true, just: true, points: pts, hp, damage: team.damage };
+      return { down: true, just: true, points: pts, hp, damage: show, real };
     },
-    teamBoss() { const T = C.team, t = this.myTeam(); if (!T || !t) return null; return { hp: T.bossHp, damage: t.damage || 0, left: Math.max(0, T.bossHp - (t.damage || 0)), down: !!t.bossDown }; },
+    teamBoss() { const T = C.team, t = this.myTeam(); if (!T || !t) return null; const show = (t.members || []).reduce((n, m) => n + (m.damage || 0), 0); const real = this.teamRealDamage(t); return { hp: T.bossHp, damage: show, real, left: Math.max(0, T.bossHp - show), down: !!t.bossPaidDown, showDown: show >= (T.bossHp || 0) }; },
     claimTeamMilestone(id) {
       load(); const T = C.team, team = this.myTeam(); if (!team) return { ok: false, msg: '你不在队伍里' };
       const ms = (T.milestones || []).find(x => x.id === id); if (!ms) return { ok: false, msg: '没有这个里程碑' };
@@ -283,9 +294,9 @@
       if (team.paid[id].indexOf(S.uid) >= 0) return { ok: false, msg: '已经领过了' };
       team.claimed[id] = team.claimed[id] || Date.now();
       team.paid[id].push(S.uid);
-      const n = earn(ms.points, '队伍里程碑：' + ms.name);
+      const n = this.teamRewardsOn() ? earn(ms.points, '队伍里程碑：' + ms.name) : 0;
       save(); this._saveTeams();
-      return { ok: true, points: n, milestone: ms };
+      return { ok: true, points: n, milestone: ms, badgeOnly: !this.teamRewardsOn() };
     },
     collectTeamRewards() {
       load(); const T = C.team, team = this.myTeam(); if (!T || !team) return 0;
@@ -295,11 +306,11 @@
         team.claimed[ms.id] = team.claimed[ms.id] || Date.now();
         team.paid[ms.id] = team.paid[ms.id] || [];
         if (team.paid[ms.id].indexOf(S.uid) >= 0) return;
-        team.paid[ms.id].push(S.uid); got += earn(ms.points, '队伍里程碑：' + ms.name);
+        team.paid[ms.id].push(S.uid); if (this.teamRewardsOn()) got += earn(ms.points, '队伍里程碑：' + ms.name);
       });
-      if (team.bossDown) {
+      if (team.bossPaidDown) {
         team.paid.boss = team.paid.boss || [];
-        if (team.paid.boss.indexOf(S.uid) < 0) { team.paid.boss.push(S.uid); got += earn(T.bossReward || 0, '队伍共同击败 Boss'); }
+        if (team.paid.boss.indexOf(S.uid) < 0) { team.paid.boss.push(S.uid); if (this.teamRewardsOn()) got += earn(T.bossReward || 0, '队伍共同击败 Boss'); }
       }
       if (got) { save(); this._saveTeams(); }
       return got;
@@ -332,7 +343,7 @@
         bot.raw += units; bot.games++; team.raw += units;
         const dmg = 400 + ((Math.random() * 800) | 0);
         this._addDamage(team, bot, dmg);
-        this._bossEvent(team);
+        this._bossEvent(team, true);
         this._saveTeams();
         this._mockTimer = setTimeout(step, T.mock.contribEveryMs || 2400);
       };
@@ -348,9 +359,9 @@
     },
     teamInfo() {
       const T = C.team, t = this.myTeam(); if (!t) return { team: null, cfg: T };
-      const eff = this.teamEffective(t), bonus = this._teamBonus(t.members.length);
+      const eff = this.teamEffective(t), show = this.teamShowProgress(t);
       const next = (T.milestones || []).find(ms => eff < ms.progress);
-      return { team: t, cfg: T, effective: eff, bonus, next, boss: this.teamBoss(), board: this.teamBoard() };
+      return { team: t, cfg: T, effective: eff, show, bonus: 1, next, boss: this.teamBoss(), board: this.teamBoard() };
     },
 
     leaderboard() {
@@ -363,6 +374,27 @@
     },
     reset() { localStorage.removeItem(KEY); localStorage.removeItem(INBOX); S = null; load(); save(); },
     resetTeams() { localStorage.removeItem(TEAM_KEY); this._teams = null; },
+    /* 一键清除本机演示数据（含沙箱、队伍、AI 设置、案例戳） */
+    clearLocalData() {
+      const keep = [];
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      keys.forEach(k => {
+        if (!k) return;
+        if (/^(ops_|chip3d_|CASE_|kairos_)/i.test(k) || k === KEY || k === INBOX || k === TEAM_KEY) localStorage.removeItem(k);
+      });
+      S = null; this._teams = null;
+    },
+    filterText(str, max) {
+      const F = C.filter || {};
+      let t = String(str || '').replace(/\s+/g, ' ').trim();
+      const cap = max || F.maxLen || 80;
+      if (t.length > cap) t = t.slice(0, cap);
+      const banned = F.banned || [];
+      const hit = banned.find(w => w && t.toLowerCase().includes(String(w).toLowerCase()));
+      if (hit) return { ok: false, text: '', hit, msg: '输入包含不适宜内容，请修改后再试' };
+      return { ok: true, text: t };
+    },
   };
   window.Ops = Ops;
 })();

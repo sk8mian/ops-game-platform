@@ -27,7 +27,7 @@
       '<div class="cs-top"><a class="cs-back" href="../cases.html">‹ 案例库</a><h1>' + esc(c.title) + '</h1>' +
       '<div class="cs-pills"><span class="cs-pill">' + esc(c.goal) + '</span><span class="cs-pill">' + esc(c.type) + '</span>' +
       '<span class="cs-pill">' + esc(c.platformLabel) + '</span><span class="cs-pill ' + playCls + '">' + esc(c.playable) + '</span></div></div>' +
-      '<p class="cs-note">⚠ ' + esc(c.ship) + (window.OPS_CONFIG && OPS_CONFIG.demoBanner ? ' ' + esc(OPS_CONFIG.demoBanner) + '。' : '') + '</p>' +
+      '<p class="cs-note">⚠ ' + esc(c.ship) + (window.OPS_CONFIG && OPS_CONFIG.demoBanner ? ' ' + esc(OPS_CONFIG.demoBanner) : '') + '</p>' +
       '<div class="cs-stage"><div class="cs-phone' + (chrome ? '' : ' plain') + '" id="csPhone">' +
       (chrome ? '<div class="cs-chrome" aria-hidden="true"><span class="dot"></span><span>' + esc(chrome.title) + '</span><small>' + esc(chrome.hint) + '</small><span class="caps"><i></i><b></b></span></div>' : '') +
       '<div class="cs-app" id="csApp"></div></div>' +

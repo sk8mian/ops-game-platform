@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="theme-color" content="#050816"/>
@@ -19,12 +22,15 @@
   <p class="cs-note" style="margin:0">⚠ 演示用，正式活动需后端防刷。本机开奖可被篡改，不能用于正式发奖。</p>
   <canvas id="wheel" width="280" height="280" style="display:block;margin:8px auto;max-width:100%"></canvas>
   <button class="cs-btn" id="grantBtn" type="button">领取演示积分（非正式）</button>
+  <button class="cs-btn" id="legalBtn" type="button">活动规则</button>
+  <p class="cs-note" id="drawNote">演示用，正式活动需后端开奖防刷。</p>
   <button class="cs-cta" id="spinBtn" type="button">抽一次</button>
   <p id="spinMsg" style="text-align:center;font-size:14px"></p>
   <ul id="prizeList" style="margin:0;padding:0;list-style:none;font-size:12px;color:var(--vi-muted)"></ul>
 </div>
 </div>
 <script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
 <script src="../ops-engine.js"></script>
 <script src="../ops-ui.js"></script>
 <script src="catalog.js"></script>
@@ -57,7 +63,7 @@ CaseShell.mount('c-wheel');
     ctx.fillStyle='#fff'; ctx.fill();
   }
   draw(ang);
-  document.getElementById('prizeList').innerHTML = '<li style="margin-bottom:6px">'+esc(L.disclaimer)+'</li>' + prizes.map(p=>'<li>'+esc(p.tier)+' · '+esc(p.name)+'（示例） '+((p.probability*100).toFixed(1))+'%</li>').join('');
+  document.getElementById('prizeList').innerHTML = '<li style="margin-bottom:6px">'+esc(L.disclaimer)+'</li>' + prizes.map(p=>'<li>'+esc(p.tier)+' · '+esc(p.name)+' '+((p.probability*100).toFixed(1))+'%（概率为示例）</li>').join('');
   function refresh(){
     const c = Ops.canDraw();
     const btn = document.getElementById('spinBtn');
@@ -74,10 +80,11 @@ CaseShell.mount('c-wheel');
     try { localStorage.setItem(OPS_CONFIG.storageKey, JSON.stringify(Ops.state)); } catch(e) {}
     return need;
   }
-  seedDemo();
   refresh();
+  /* 演示积分需手动领取，且只写入案例沙箱 */
   const grant=document.getElementById('grantBtn');
-  if(grant) grant.onclick=()=>{ seedDemo(); document.getElementById('spinMsg').textContent='已领取演示积分（非正式发放）'; refresh(); };
+  if(grant) grant.onclick=()=>{ seedDemo(); document.getElementById('spinMsg').textContent='已领取演示积分（非正式发放，仅沙箱）'; refresh(); };
+  const legal=document.getElementById('legalBtn'); if(legal && window.OpsUI && OpsUI.openLegal) legal.onclick=()=>OpsUI.openLegal();
   document.getElementById('spinBtn').onclick = function(){
     if (spinning) return;
     const r = Ops.draw();
@@ -92,7 +99,7 @@ CaseShell.mount('c-wheel');
       ang = start + (target-start)*e; draw(ang);
       if (k<1) requestAnimationFrame(tick); else {
         spinning=false;
-        document.getElementById('spinMsg').textContent = '结果：'+r.prize.tier+' · '+r.prize.name+'（示例）';
+        document.getElementById('spinMsg').textContent = '结果：'+r.prize.tier+' · '+r.prize.name;
         refresh();
       }
     })(t0);
@@ -100,5 +107,6 @@ CaseShell.mount('c-wheel');
 })();
 
 </script>
+<script src="../compliance-ui.js"></script>
 </body>
 </html>

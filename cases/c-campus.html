@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>案例</title>
@@ -13,12 +16,13 @@
 <div class="cs-pad" id="quizPad">
   <div data-vi-logo></div>
   <h2>开学季答题 PK</h2>
-  <p id="sub">5 道场景题，对阵模拟校园对手。内容是示例卖点，不是官方参数。</p>
+  <p id="sub">5 道场景题，对阵模拟校园对手。内容是示例卖点，不是官方参数。本案例面向成年大学生（示例）。未满 18 周岁请在监护人陪同下参与，具体口径以正式活动规则为准。【待填】目标人群年龄范围。</p>
   <div id="qbox"></div>
   <p id="scoreLine"></p>
 </div>
 </div>
 <script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
 <script src="../ops-engine.js"></script>
 <script src="../ops-ui.js"></script>
 <script src="catalog.js"></script>
@@ -41,8 +45,7 @@ CaseShell.mount('c-campus');
     if(i>=Q.length){
       box.innerHTML='<h3 id="resultTitle">'+(me>=foe?'本轮领先':'对手稍稍领先')+'</h3><p>你 '+me+' 分 · 校园对手（模拟） '+foe+' 分。这是演示对战，不是真实排行。</p><button class="cs-cta" id="retry" type="button">再来一轮</button>';
       document.getElementById('retry').onclick=()=>{ i=0; me=0; foe=0; render(); };
-      if(window.Ops && Ops.doTask){ /* no-op if not configured */ }
-      try{ Ops.track && Ops.track('games',1); }catch(e){}
+      /* 校园答题不计入正式「完成游戏」任务，避免用答题刷局数 */
       return;
     }
     const q=Q[i];
@@ -59,5 +62,6 @@ CaseShell.mount('c-campus');
 })();
 
 </script>
+<script src="../compliance-ui.js"></script>
 </body>
 </html>

@@ -25,7 +25,7 @@
   .team-hud{position:absolute;left:12px;right:12px;top:max(96px,calc(env(safe-area-inset-top) + 84px));margin:0;padding:8px 10px;border:1px solid var(--vi-line,rgba(120,170,255,.25));border-radius:10px;background:rgba(6,14,36,.72);color:var(--vi-text,#e8f0ff);font-size:12px;pointer-events:none;z-index:6}
   .team-hud .nm{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
   .team-hud .bar{height:5px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
-  .team-hud .bar i{display:block;height:100%;background:var(--vi-primary,#00c7fd);width:0}
+  .team-hud .bar i{display:block;height:100%;background:var(--vi-primary,#2ad4c4);width:0}
   .ot-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--vi-line,var(--line,#33333e));border-radius:8px;padding:6px 10px;font-size:12px;margin:8px 0;cursor:pointer;background:transparent;color:inherit;min-height:36px}
   `;
   function inject() {
@@ -55,7 +55,7 @@
     const T = C();
     return `<p class="ot-banner">⚠ ${esc(T.compliance)}</p>
       <div class="ou-sec"><h4>创建队伍</h4>
-        <p class="ot-hint">你当队长，生成队伍码和邀请链接。队员实际打完一局或完成任务才计进度，只点开链接不算。人越多，进度加成越高（${T.maxMembers} 人封顶）。</p>
+        <p class="ot-hint">你当队长，生成队伍码和邀请链接。队员实际打完一局或完成任务才计进度，只点开链接不算。组队是社群型玩法，需在每个平台单独确认规则，默认不给邀请类奖励（${T.maxMembers} 人封顶）。里程碑只按真实队员完局数发放。</p>
         <div class="ot-row"><input class="ot-join" id="otName" maxlength="16" placeholder="队伍名称（可留空）" style="flex:1;min-height:44px;border-radius:7px;border:1px solid var(--ou-line,var(--line));background:var(--ou-panel2,var(--panel2));color:inherit;padding:0 12px;font-size:16px"><button class="ou-btn" data-act="create">创建队伍</button></div>
       </div>
       <div class="ou-sec"><h4>加入队伍</h4>
@@ -73,12 +73,12 @@
         <div class="ot-row" style="margin:8px 0"><span class="ot-code" id="otCodeVal">${esc(t.code)}</span>
           <button class="ou-btn ghost" data-act="copy-code">复制队伍码</button>
           <button class="ou-btn ghost" data-act="copy-link">复制邀请链接</button></div>
-        <p class="ot-hint">发给队友打开链接即可加入（同一浏览器换身份也能加入）。人数 ${t.members.length} / ${T.maxMembers} · 加成 ${bonusPct > 0 ? '+' + bonusPct + '%' : '暂无（满 2 人起）'}</p>
-        <div class="ot-hint">有效进度 <b>${info.effective}</b>（原始 ${t.raw} × ${info.bonus}）${info.next ? ' · 下一里程碑 ' + info.next.name + ' ' + info.next.progress : ' · 已达全部里程碑'}</div>
+        <p class="ot-hint">发给队友打开链接即可加入（同一浏览器换身份也能加入）。人数 ${t.members.length} / ${T.maxMembers} · 不设人数加成；本演示默认不发放组队积分，仅展示成就徽章</p>
+        <div class="ot-hint">奖励进度（真人完局） <b>${info.effective}</b>${info.show != null ? ' · 展示完局（含模拟） ' + info.show : ''}${info.next ? ' · 下一里程碑 ' + info.next.name + ' ' + info.next.progress : ' · 已达全部里程碑'}</div>
         <div class="ot-bar"><i style="width:${barPct(info)}%"></i></div>
       </div>
       <div class="ou-sec"><h4>队员与贡献</h4>${t.members.map(m => memberLine(m, t)).join('')}
-        ${t.members.length < T.maxMembers ? '<div class="ot-row" style="margin-top:8px"><button class="ou-btn ghost" data-act="mock">邀请模拟队友（演示）</button></div><p class="ot-hint">没有真实后端时，用「模拟队友」演示加入和过一会儿贡献进度，均标明模拟。</p>' : ''}
+        ${t.members.length < T.maxMembers ? '<div class="ot-row" style="margin-top:8px"><button class="ou-btn ghost" data-act="mock">邀请模拟队友（演示）</button></div><p class="ot-hint">「模拟队友」仅供演示展示进度，标明模拟，不给真人发放里程碑或 Boss 奖励。</p>' : ''}
       </div>
       <div class="ou-sec"><h4>队伍共同 Boss（3D 闯关累计伤害）</h4>
         <div class="ot-hint">${boss.down ? '已共同击败，全队共享奖励' : `剩余 ${hpLeft} / ${boss.hp}`} · 已累计伤害 ${boss.damage}</div>
@@ -143,6 +143,48 @@
     mountGameChip();
   }
 
+  function isChipPlaying() {
+    const hud = $('hud');
+    return /chip-3d/.test(location.pathname) && !!(hud && hud.classList.contains('on'));
+  }
+  function placeGameChip() {
+    const el = $('otGameChip'); if (!el) return;
+    if (isChipPlaying()) {
+      el.style.display = 'none';
+      el.setAttribute('aria-hidden', 'true');
+      el.style.pointerEvents = 'none';
+      return;
+    }
+    el.style.display = '';
+    el.removeAttribute('aria-hidden');
+    el.style.pointerEvents = 'auto';
+    const bar = document.querySelector('.k-proto');
+    let top = 8;
+    if (bar && !bar.classList.contains('is-badge')) {
+      const r = bar.getBoundingClientRect();
+      top = Math.max(8, Math.round(r.bottom + 8));
+    }
+    el.style.position = 'fixed';
+    el.style.top = top + 'px';
+    el.style.right = '10px';
+    el.style.left = 'auto';
+    el.style.bottom = 'auto';
+    el.style.zIndex = '20';
+    el.style.margin = '0';
+    el.style.background = el.style.background || 'rgba(8,14,36,.88)';
+  }
+  function watchChipPlay() {
+    if (watchChipPlay._on) return;
+    watchChipPlay._on = true;
+    const hud = $('hud');
+    const sync = () => placeGameChip();
+    if (hud && window.MutationObserver) {
+      new MutationObserver(sync).observe(hud, { attributes: true, attributeFilter: ['class'] });
+    }
+    window.addEventListener('resize', sync);
+    window.addEventListener('k-proto-change', sync);
+    document.addEventListener('click', () => setTimeout(sync, 0), true);
+  }
   function mountGameChip() {
     const info = Ops.teamInfo && Ops.teamInfo();
     const path = location.pathname;
@@ -150,13 +192,16 @@
     if (!inGame) return;
     inject();
     if (!$('otGameChip')) {
-      const b = document.createElement('button'); b.id = 'otGameChip'; b.className = 'ot-chip'; b.type = 'button';
+      const b = document.createElement('button');
+      b.id = 'otGameChip'; b.className = 'ot-chip'; b.type = 'button';
+      b.setAttribute('aria-label', '我的队伍');
       b.onclick = () => openTeam();
-      const host = document.querySelector('.hero, .menu-card .mc-act, .mc-info, #vStart, body');
-      if (host && host !== document.body) host.appendChild(b); else { b.style.position = 'fixed'; b.style.top = '48px'; b.style.right = '10px'; b.style.zIndex = '20'; document.body.appendChild(b); }
+      document.body.appendChild(b);
+      watchChipPlay();
     }
-    const lab = info && info.team ? `组队 ${info.team.members.length} 人 · 进度 ${info.effective}` : '组队一起更快';
+    const lab = info && info.team ? `组队 ${info.team.members.length} 人 · 完局 ${info.effective}` : '我的队伍';
     const el = $('otGameChip'); if (el) el.textContent = '👥 ' + lab;
+    placeGameChip();
   }
 
   function syncHud() {
@@ -178,9 +223,9 @@
       OpsUI._teamRules = true;
       OpsUI.rulesHTML = function () {
         const T = C() || {};
-        const extra = `<div class="ou-sec"><h4>👥 拉人组队</h4>
-          <p>队长创建队伍，队员用队伍码或邀请链接加入，上限 ${T.maxMembers || 5} 人。进度只计实际打完一局或完成任务，点开链接不算。人越多有效进度加成越高。里程碑奖励全队共享。3D 闯关累计全队伤害打共同 Boss。</p>
-          <div class="ou-warn">${esc(T.compliance || '')}</div></div>`;
+        const extra = `<div class="ou-sec"><h4>👥 组队</h4>
+          <p>组队是社群型玩法，需在每个平台单独确认规则，默认不给邀请类奖励。队员实际打完一局或完成任务才计进度，点开链接不算。里程碑只按真实队员完局数统计；本演示默认不发组队积分，仅展示成就徽章。模拟队友只展示、不计奖励。不设人数加成。</p>
+          <div class="ou-warn">${esc((window.OPS_CONFIG.legal && window.OPS_CONFIG.legal.teamCompliance) || T.compliance || '')}</div></div>`;
         return prev() + extra;
       };
     }

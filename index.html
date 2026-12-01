@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="favicon.ico" sizes="any"/>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="theme-color" content="#121216" />
@@ -184,6 +187,7 @@
   }
   /* 极矮可视区（横屏 + 键盘）：只留对话与输入框 */
   @media (max-height:330px){header{display:none}.chips{display:none}.main{padding-top:4px;padding-bottom:4px}.composer{padding:6px 10px}.msgs{padding-top:8px}}
+.dcard{position:relative}.ai-badge{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;letter-spacing:.4px;border:1px solid var(--line,#444);padding:2px 6px;border-radius:4px;background:var(--panel2,#111);color:var(--text,#eee)}
 </style>
 <link rel="stylesheet" href="skin-index.css" />
 <script src="shell.js"></script>
@@ -235,7 +239,7 @@ const CAMP_KEY = 'ops_campaigns_v1', SESS_KEY = 'ops_sessions_v1';
 /* ===================== AI 运营专家：系统提示词 =====================
  * 交互约定：不追问。任何需求 → 立即给 3 个方向（JSON directions）；
  * 用户选定方向 → 展开成完整活动配置 + 设计规格（JSON campaign）。 */
-const RULES_BRIEF = `每日免费 ${C.plays.dailyFree} 场；分享 +${C.plays.perShare} 场（日上限 ${C.plays.maxShareBonusPerDay}）+${C.share.pointsPerShare} 积分；好友经邀请链接完成首局，邀请人 +${C.share.inviterBonus}；
+const RULES_BRIEF = `每日免费 ${C.plays.dailyFree} 场；完成游戏和任务可获得积分，积分可抽奖。奖励不挂分享或邀请。
 游戏积分：击落 +${C.points.perKill}、精英 +${C.points.perElite}、Boss +${C.points.perBoss}、通关 +${C.points.perLevelClear}，单局上限 ${C.points.perGameCap}，日上限 ${C.points.dailyCap}；
 抽奖 ${C.lottery.costPerDraw} 积分/次（奖品与概率为示例）；连续签到 7 天递增；任务中心：${C.missions.daily.map(m => m.desc).join('、')}（每日）、${C.missions.achievements.map(m => m.desc).join('、')}（成就）；
 权益等级 ${C.tiers.map(t => t.name + '≥' + t.min).join('、')}。`;
@@ -251,11 +255,11 @@ const SYSTEM_PROMPT = `你是「运营游戏工坊」的资深 AI 运营专家�
 【平台统一运营规则】（只能引用，不得编造新数值）
 ${RULES_BRIEF}
 
-【硬性约束】不得出现真实竞品品牌名、商标或 logo，对手一律用戏仿代称（如“红色多核战车”“绿色显卡巨兽”“东方麒麟”）；不收集手机号/身份证等个人信息；不涉及支付；奖品与产品参数一律写“示例”。文案中文，短、俏皮。
+【硬性约束】不得出现真实竞品品牌名、商标或 logo，对手一律用中性性能主题敌人（如“卡顿魔”“掉帧怪”“过热龙”），不得指向任何企业或国家；不收集手机号/身份证等个人信息；不涉及支付；奖品与产品参数一律写“示例”。文案中文，短、俏皮。
 
 【第一步：收到任何需求】只输出 JSON：
 {"type":"directions","assumptions":"一行默认假设","directions":[
-  {"id":"A","format":"chip-3d|poster-quiz|store-coupon","name":"方向名(≤10字)","concept":"一句话概念","why":"为什么适合这个目标","loop":"核心玩法循环（用 → 连接）","ops":["积分→抽奖、分享奖励、任务、权益等级等 3~5 条"],"sections":["主菜单","任务中心","产品介绍",...],"kpi":"目标指标","effort":"低|中|高","recommended":true|false}
+  {"id":"A","format":"chip-3d|poster-quiz|store-coupon","name":"方向名(≤10字)","concept":"一句话概念","why":"为什么适合这个目标","loop":"核心玩法循环（用 → 连接）","ops":["积分→抽奖、任务、权益等级等 3~5 条（奖励不挂分享）"],"sections":["主菜单","任务中心","产品介绍",...],"kpi":"目标指标","effort":"低|中|高","recommended":true|false}
   ...共 3 个，且必须风格不同：一个 3D 动作/闯关，一个 AI 互动/剧情/测试，一个轻量 抽奖/打卡/裂变；只有 1 个 recommended=true
 ]}
 
@@ -270,15 +274,15 @@ ${RULES_BRIEF}
 /* ===================== 演示规则引擎（无模型 / 调用失败时同样遵守“3 方向 → 选定展开”） ===================== */
 const FMT_ORDER = ['chip-3d', 'poster-quiz', 'store-coupon'];
 const DIR_TPL = {
-  'chip-3d': { name: '3D 芯片争霸', concept: '驾驶新品芯片低空穿越晶圆城市，三关 Boss 战，卖点即升级道具。', loop: '出战 → 击落杂讯攒积分 → 捡「制程/核心/NPU」道具变强 → Boss 战 → 结算抽奖 → 分享加场再战',
-    ops: ['积分 → 抽奖（' + C.lottery.costPerDraw + '/次，示例奖池）', '分享 +' + C.plays.perShare + ' 场 +' + C.share.pointsPerShare + ' 积分，邀请首局 +' + C.share.inviterBonus, '任务中心：每日 / 每周 / 成就', '铜→银→金权益：加场、抽奖折扣'],
-    sections: ['主菜单', '任务中心', '产品介绍（3D 模型）', '排行榜', '我的权益', '设置 / 暂停'], kpi: '参与 UV、人均 2.5 局、分享率 ≥ 15%', effort: '中' },
+  'chip-3d': { name: '3D 芯片争霸', concept: '驾驶新品芯片低空穿越晶圆城市，三关 Boss 战，卖点即升级道具。', loop: '出战 → 击落杂讯攒积分 → 捡「制程/核心/NPU」道具变强 → Boss 战 → 结算抽奖 → 保存海报（不发奖）',
+    ops: ['积分 → 抽奖（' + C.lottery.costPerDraw + '/次，示例奖池）', '任务中心：每日 / 每周 / 成就', '铜→银→金权益：加场、抽奖折扣'],
+    sections: ['主菜单', '任务中心', '产品介绍（3D 模型）', '排行榜', '我的权益', '设置 / 暂停'], kpi: '参与人数、完局数（示例指标，非正式目标）', effort: '中' },
   'poster-quiz': { name: 'AI 芯片人格', concept: '5 道趣味题测出你的“芯片人格”，AI 现写专属解读，一键生成海报去晒。', loop: '答题 → AI 生成人格解读 → 生成海报 → 分享/邀请 → 积分抽奖',
-    ops: ['完成测试 +' + C.tasks.quizDone.points + ' 积分（每日 1 次）', '海报带二维码 + 邀请码，好友参与邀请人 +' + C.share.inviterBonus, '分享 +' + C.share.pointsPerShare + ' 积分', '积分可抽奖，权益等级共享'],
-    sections: ['测试首页', 'AI 解读结果', '分享海报', '抽奖', '我的权益', '活动规则'], kpi: '海报生成数、分享率 ≥ 25%、K 因子 ≥ 0.4', effort: '低' },
+    ops: ['完成测试 +' + C.tasks.quizDone.points + ' 积分（每日 1 次）', '可保存带二维码的结果海报（保存与复制链接不发奖）', '积分可抽奖，权益等级共享'],
+    sections: ['测试首页', 'AI 解读结果', '分享海报', '抽奖', '我的权益', '活动规则'], kpi: '海报生成数、完测数（示例指标，非正式目标）', effort: '低' },
   'store-coupon': { name: '芯店打卡季', concept: '线上签到 + 到店扫码打卡攒积分，积分换到店券、抽好礼，店员扫码核销。', loop: '签到 → 到店扫码打卡 → 积分换券 / 抽奖 → 到店核销 → 分享拉新',
     ops: ['连签 7 天递增（' + C.checkin.rewards[0] + '→' + C.checkin.rewards[6] + ' 积分）', '到店打卡 +' + C.tasks.storeScan.points + ' 积分', C.store.couponCost + ' 积分换到店券（示例）', '分享 / 邀请奖励同平台规则'],
-    sections: ['任务首页', '签到日历', '到店打卡', '抽奖', '我的券包（核销）', '活动规则'], kpi: '到店打卡人数、券核销率 ≥ 30%', effort: '低' },
+    sections: ['任务首页', '签到日历', '到店打卡', '抽奖', '我的券包（核销）', '活动规则'], kpi: '到店打卡人数、券领取数（示例指标，非正式目标）', effort: '低' },
 };
 function detect(text) {
   const t = text.toLowerCase(); const sc = { 'chip-3d': 0, 'poster-quiz': 0, 'store-coupon': 0 };
@@ -306,30 +310,32 @@ function demoDirections(text) {
 }
 const DEMO_CAMP = {
   'chip-3d': { title: '芯片争霸 3D', slogan: '新芯出阵，制程为刃', reason: '3D 闯关 + Boss 战，卖点即道具，话题与时长兼得。', reply: '已按“3D 芯片争霸”展开：菜单、任务、产品介绍、规则和奖励都配好了，右侧/弹窗可直接试玩。',
-    kpis: ['参与 UV / 新增用户', '人均 2.5 局', '分享率 ≥ 15%'], menus: ['开始游戏', '任务中心', '产品介绍（可旋转 3D 芯片 + 6 张卖点卡）', '排行榜', '我的权益', '设置（音效 / 画质 / 震动 / 鼠标跟随）', '暂停菜单'],
+    kpis: ['参与人数 / 新增（示例）', '完局数（示例）'], menus: ['开始游戏', '任务中心', '产品介绍（可旋转 3D 芯片 + 6 张卖点卡）', '排行榜', '我的权益', '设置（音效 / 画质 / 震动 / 鼠标跟随）', '暂停菜单'],
     productIntro: ['CPU · 混合架构：性能核 + 能效核（示例文案）', 'GPU · 新一代核显：光追 / AI 超分（示例文案）', 'NPU · AI 引擎：端侧 AI 加速（示例文案）', '制程工艺：先进制程（示例文案）', '能效表现：更长续航（示例文案）', 'AI 算力：CPU+GPU+NPU 协同（示例文案）'] },
   'poster-quiz': { title: '你是哪颗芯？', slogan: '测出你的芯片人格', reason: '测试 + AI 解读 + 海报，低门槛高传播。', reply: '已按“AI 芯片人格”展开：接入模型后人格解读由 AI 实时生成，海报自带邀请码。',
-    kpis: ['海报生成数', '分享率 ≥ 25%', 'K 因子 ≥ 0.4'], menus: ['测试首页', '答题（5 题）', 'AI 解读结果', '分享海报', '抽奖', '我的权益'],
+    kpis: ['海报生成数（示例）', '完测数（示例）'], menus: ['测试首页', '答题（5 题）', 'AI 解读结果', '分享海报', '抽奖', '我的权益'],
     productIntro: ['结果页挂 4 种人格对应卖点：性能 / 能效 / AI / 混合架构（示例文案）'] },
   'store-coupon': { title: '芯店打卡季', slogan: '到店点亮新芯，好礼当场拿', reason: '签到 + 到店打卡 + 换券核销，线上线下闭环。', reply: '已按“芯店打卡季”展开：核销为演示流程，正式版需接门店系统。',
-    kpis: ['到店打卡人数', '券领取率 / 核销率', '门店客流增量'], menus: ['任务首页', '签到日历', '到店扫码打卡', '积分抽奖', '我的券包（核销码）', '活动规则'],
+    kpis: ['到店打卡人数（示例）', '券领取数（示例）'], menus: ['任务首页', '签到日历', '到店扫码打卡', '积分抽奖', '我的券包（核销码）', '活动规则'],
     productIntro: ['门店体验区卖点海报 + 打卡点讲解（示例文案）'] },
 };
 function demoCampaign(dir) {
   const d = DEMO_CAMP[dir.format] || DEMO_CAMP['chip-3d'];
-  const tasks = dir.format === 'chip-3d' ? [...C.missions.daily, ...C.missions.weekly, ...C.missions.achievements].map(m => ({ name: m.desc, reward: '+' + m.points + ' 积分' }))
-    : dir.format === 'poster-quiz' ? [{ name: C.tasks.quizDone.name, reward: '+' + C.tasks.quizDone.points + ' 积分' }, { name: '分享海报', reward: '+' + C.share.pointsPerShare + ' 积分' }, { name: '邀请好友完成首局', reward: '+' + C.share.inviterBonus + ' 积分' }]
-    : [{ name: '每日签到', reward: C.checkin.rewards[0] + '~' + C.checkin.rewards[6] + ' 积分' }, { name: C.tasks.storeScan.name, reward: '+' + C.tasks.storeScan.points + ' 积分' }, { name: '分享给好友', reward: '+' + C.share.pointsPerShare + ' 积分' }];
+  const teamRewardOn = !!(C.team && C.team.rewardEnabled);
+  const missionReward = (m) => (m.metric === 'teamGames' && !teamRewardOn) ? '组队完成目标领徽章' : ('+' + m.points + ' 积分');
+  const tasks = dir.format === 'chip-3d' ? [...C.missions.daily, ...C.missions.weekly, ...C.missions.achievements].map(m => ({ name: m.desc, reward: missionReward(m) }))
+    : dir.format === 'poster-quiz' ? [{ name: C.tasks.quizDone.name, reward: '+' + C.tasks.quizDone.points + ' 积分' }, { name: '保存海报', reward: '功能操作，不发奖' }]
+    : [{ name: '每日签到', reward: C.checkin.rewards[0] + '~' + C.checkin.rewards[6] + ' 积分' }, { name: C.tasks.storeScan.name, reward: '+' + C.tasks.storeScan.points + ' 积分' }];
   return { type: 'campaign', campaign: {
     format: dir.format, title: d.title, slogan: d.slogan, reason: d.reason, reply: d.reply, mechanics: dir.ops, kpis: d.kpis, game: {},
     spec: { menus: d.menus, tasks, productIntro: d.productIntro,
-      rules: [`每日 ${C.plays.dailyFree} 场免费，分享 +${C.plays.perShare} 场（日上限 ${C.plays.maxShareBonusPerDay}）`, `游戏积分单局上限 ${C.points.perGameCap}、日上限 ${C.points.dailyCap}`, `抽奖 ${C.lottery.costPerDraw} 积分/次，每日 ${C.lottery.dailyDrawCap} 次`, '正式版：服务端校验积分、服务端抽奖、设备/账号限频'],
+      rules: [`每日 ${C.plays.dailyFree} 场免费`, `游戏积分单局上限 ${C.points.perGameCap}、日上限 ${C.points.dailyCap}`, `抽奖 ${C.lottery.costPerDraw} 积分/次，每日 ${C.lottery.dailyDrawCap} 次`, '正式版：服务端校验积分、服务端抽奖、设备/账号限频'],
       rewards: [...C.lottery.prizes.filter(p => p.kind !== 'none').map(p => p.tier + '：' + p.name), ...C.tiers.map(t => t.icon + t.name + '：' + t.perks.join('、'))],
       timeline: C.strategy.phases.map(p => p.name + '：' + p.text) } } };
 }
 
 /* ===================== 校验 / 清洗（品牌安全） ===================== */
-const BANNED = /nvidia|英伟达|amd|超威|huawei|华为|麒麟芯|apple|苹果|高通|qualcomm|联发科|mediatek/i;
+const BANNED = /nvidia|英伟达|amd|超威|huawei|华为|麒麟|apple|苹果|高通|qualcomm|联发科|mediatek|intel|英特尔|酷睿/i;
 const S_ = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 const arr = (v, n, len) => (Array.isArray(v) ? v : []).slice(0, n).map(x => S_(typeof x === 'string' ? x : JSON.stringify(x), len)).filter(Boolean).filter(x => !BANNED.test(x));
 function sanitizeDirections(j) {
@@ -417,6 +423,7 @@ function renderDirections(it) {
         <div class="dh"><span class="dl">${d.id}</span><span class="dn">${esc(d.name)}</span>${d.recommended ? '<span class="pill rec">★ 推荐</span>' : ''}</div>
         <div class="dmeta"><span class="pill">${esc(C.formats[d.format].tag)}</span><span class="pill eff">工作量 ${esc(d.effort)}</span></div>
         <div class="concept">${esc(d.concept)}</div>
+        ${it.source === "llm" ? '<div class="ai-badge">AI 生成</div>' : '<div class="ai-badge">演示文案（非 AI 生成）</div>'}
         <div class="dkpi"><span class="k">目标 KPI</span>${esc(d.kpi)}</div>
       </div>
       <div class="k-flip-face k-flip-back" aria-hidden="true">
@@ -576,7 +583,7 @@ function openSettings() {
   const s = AIClient.get();
   const opts = AIClient.PRESETS.map(p => `<option value="${p.id}" ${p.id === s.preset ? 'selected' : ''}>${esc(p.label)}${p.note ? ' · ' + esc(p.note) : ''}</option>`).join('');
   const html = `<div class="form">
-    <div class="ou-warn">⚠ API Key 只保存在本机浏览器 localStorage。前端页面放 Key 仅限演示，正式上线请走你自己的后端代理。</div>
+    <div class="ou-warn">⚠ API Key 仅存本机，演示用。不要把 Key 交给第三方或写进可被他人读取的地方。正式上线请走你自己的后端代理。</div>
     <label>模型预设</label><select id="fPreset">${opts}</select>
     <div class="hint" id="fPresetNote"></div>
     <label>API Base URL（OpenAI 兼容）</label><input id="fBase" placeholder="https://api.openai.com/v1" value="${esc(s.base)}" autocomplete="off" />
@@ -588,6 +595,7 @@ function openSettings() {
     <div class="hint" style="margin-top:10px">部分厂商不允许浏览器直连（CORS），调用会失败；失败时会显示原因并自动回退演示引擎。</div>
     <div class="tstat" id="fStat"></div>
     <div class="ou-row" style="margin-top:12px"><button class="btn ghost" id="fTest" type="button">测试连接</button><button class="btn" id="fSave" type="button">保存</button></div>
+    <div class="ou-row" style="margin-top:8px"><button class="btn ghost" id="fPrivacy" type="button">隐私说明</button><button class="btn ghost" id="fClear" type="button">清除本机数据</button></div>
     <details style="margin-top:12px"><summary style="font-size:12.5px;color:var(--dim);cursor:pointer">查看 AI 运营专家系统提示词</summary><pre style="white-space:pre-wrap;font-size:11.5px;color:#a6a6b4;margin-top:8px;max-height:260px;overflow:auto">${esc(SYSTEM_PROMPT)}</pre></details>
   </div>`;
   OpsUI.sheet('模型设置', html, (api) => {
@@ -598,6 +606,8 @@ function openSettings() {
     const markCustom = () => { const p = AIClient.PRESETS.find(x => x.id === q('fPreset').value); if (p && p.id !== 'custom' && (q('fBase').value !== p.base || q('fModel').value !== p.model)) { q('fPreset').value = 'custom'; note(); } };
     q('fBase').oninput = markCustom; q('fModel').oninput = markCustom;
     q('fShow').onclick = () => { const k = q('fKey'); k.type = k.type === 'password' ? 'text' : 'password'; q('fShow').textContent = k.type === 'password' ? '显示' : '隐藏'; };
+    if (q('fPrivacy')) q('fPrivacy').onclick = () => { if (window.OpsUI && OpsUI.openPrivacy) OpsUI.openPrivacy(); };
+    if (q('fClear')) q('fClear').onclick = () => { if (!confirm('确定清除本机全部演示数据？')) return; if (window.Ops && Ops.clearLocalData) Ops.clearLocalData(); else try { localStorage.clear(); } catch(e) {}; location.reload(); };
     const collect = () => ({ preset: q('fPreset').value, base: q('fBase').value.trim(), model: q('fModel').value.trim(), key: q('fKey').value.trim(), temperature: parseFloat(q('fTemp').value) || 0.7, enabled: q('fOn').checked });
     q('fSave').onclick = () => { AIClient.set(collect()); refreshPill(); OpsUI.toast(AIClient.configured() ? '已保存，后续对话由 ' + AIClient.label() + ' 生成' : '已保存（未填 Key，使用演示引擎）'); api.close(); };
     q('fTest').onclick = async () => {
@@ -650,5 +660,6 @@ renderSession(); renderNav();
 window.__platform = { send, pickDirection, demoDirections, demoCampaign, sanitizeDirections, sanitizeCampaign, campaignURL, SYSTEM_PROMPT, get cur() { return cur; } };
 })();
 </script>
+<script src="compliance-ui.js"></script>
 </body>
 </html>

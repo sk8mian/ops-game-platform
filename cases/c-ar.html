@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>案例</title>
@@ -25,13 +28,15 @@
       <button class="cs-btn" data-fx="eco" type="button">能效</button>
     </div>
     <button class="cs-cta" id="shutter" type="button">快门 · 生成海报</button>
-    <p id="camHint" style="margin:0;font-size:12px;color:var(--vi-muted)">将尝试使用摄像头；未授权或不可用时自动改用模拟画面。不上传、不保存到服务器。</p>
+    <button class="cs-btn" id="camBtn" type="button">开启摄像头（可选）</button>
+    <p id="camHint" style="margin:0;font-size:12px;color:var(--vi-muted)">默认使用模拟画面。若要点「开启摄像头」，将仅用于本机预览贴纸效果，不上传、不保存到服务器。可随时关闭。</p>
     <canvas id="poster" width="540" height="720" style="width:100%;max-width:270px;margin:0 auto;display:none;border-radius:10px"></canvas>
     <button class="cs-btn" id="savePoster" type="button" style="display:none">下载海报（仅本机）</button>
   </div>
 </div>
 </div>
 <script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
 <script src="../ops-engine.js"></script>
 <script src="../ops-ui.js"></script>
 <script src="catalog.js"></script>
@@ -79,14 +84,23 @@ CaseShell.mount('c-ar');
   fx.addEventListener('pointermove', e=>{ if(dragging) sticker=pos(e); });
   fx.addEventListener('pointerup', ()=> dragging=false);
   document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=> filter=b.dataset.fx);
+  function stopCam(){
+    const st=cam.srcObject; if(st && st.getTracks) st.getTracks().forEach(t=>t.stop());
+    cam.srcObject=null; cam.style.display='none'; mode='sim'; tag.textContent='模拟画面';
+    const b=document.getElementById('camBtn'); if(b){ b.textContent='开启摄像头（可选）'; b.dataset.on=''; }
+  }
   async function startCam(){
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ tag.textContent='模拟画面（无摄像头接口）'; return; }
     try{
       const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
-      cam.srcObject=s; cam.style.display='block'; mode='cam'; tag.textContent='摄像头画面（仅本机预览）';
-    }catch(e){ mode='sim'; tag.textContent='模拟画面'; }
+      cam.srcObject=s; cam.style.display='block'; mode='cam'; tag.textContent='摄像头画面（仅本机预览，不上传）';
+      const b=document.getElementById('camBtn'); if(b){ b.textContent='关闭摄像头'; b.dataset.on='1'; }
+    }catch(e){ mode='sim'; tag.textContent='模拟画面（未授权或不可用）'; }
   }
-  startCam();
+  const camBtn=document.getElementById('camBtn');
+  if(camBtn) camBtn.onclick=()=>{ if(camBtn.dataset.on) stopCam(); else startCam(); };
+  addEventListener('pagehide', stopCam);
+  addEventListener('visibilitychange', ()=>{ if(document.hidden) {/* keep stream only while visible */ }});
   document.getElementById('shutter').onclick=()=>{
     const ctx=poster.getContext('2d');
     ctx.fillStyle='#050816'; ctx.fillRect(0,0,540,720);
@@ -100,5 +114,6 @@ CaseShell.mount('c-ar');
 })();
 
 </script>
+<script src="../compliance-ui.js"></script>
 </body>
 </html>

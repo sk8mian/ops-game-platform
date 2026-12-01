@@ -1,11 +1,11 @@
 /* 模型接入（OpenAI 兼容 /chat/completions）。
- * 设置只存本机 localStorage。⚠ 前端页面放 API Key 仅限演示；
+ * 设置只存本机 localStorage。⚠ API Key 仅存本机，演示用；前端页面放 Key 仅限演示，正式请走后端代理；
  * 正式上线请把调用放到你自己的后端代理里，前端不接触 Key。 */
 (function () {
   'use strict';
   const KEY = 'ops_ai_settings_v2';
   const PRESETS = [
-    { id: 'astra', label: 'GPT-6.2 Astra', short: 'Astra 6.2', model: 'gpt-6.2-astra', base: 'https://api.openai.com/v1', note: '默认 · 3D 玩法策划最强' },
+    { id: 'astra', label: 'GPT-6.2 Astra', short: 'Astra 6.2', model: 'gpt-6.2-astra', base: 'https://api.openai.com/v1', note: '默认 · 适合 3D 玩法策划演示' },
     { id: 'sol', label: 'GPT-6.2 Sol', short: 'Sol 6.2', model: 'gpt-6.2-sol', base: 'https://api.openai.com/v1', note: '便宜' },
     { id: 'fable', label: 'Claude Fable 5.2', short: 'Fable 5.2', model: 'claude-fable-5-2', base: 'https://api.anthropic.com/v1/', note: 'OpenAI 兼容层，仅建议测试' },
     { id: 'opus', label: 'Claude Opus 5.5', short: 'Opus 5.5', model: 'claude-opus-5-5', base: 'https://api.anthropic.com/v1/', note: 'OpenAI 兼容层' },

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>案例</title>
@@ -39,6 +42,7 @@
 </div>
 </div>
 <script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
 <script src="../ops-engine.js"></script>
 <script src="../ops-ui.js"></script>
 <script src="catalog.js"></script>
@@ -49,14 +53,17 @@ CaseShell.mount('c-live');
 
 (function(){
   const box=document.getElementById('comments');
-  const sim=['欢迎来到示例发布会','这是模拟评论，不是真实直播','卖点卡很好懂','想看能效对比'];
+  const prefix=(window.OPS_CONFIG&&OPS_CONFIG.cases&&OPS_CONFIG.cases.livePrefix)||'模拟评论';
+  const sim=[prefix+' · 欢迎来到示例发布会',prefix+' · 这是模拟评论，不是真实直播',prefix+' · 卖点卡很好懂',prefix+' · 想看能效对比'];
   let i=0;
   function add(t){ const p=document.createElement('div'); p.textContent=t; box.appendChild(p); box.scrollTop=box.scrollHeight; }
   sim.forEach(add);
-  setInterval(()=>{ add('模拟评论 · '+(sim[i%sim.length])); i++; if(box.children.length>20) box.removeChild(box.firstChild); }, 2800);
+  setInterval(()=>{ add(sim[i%sim.length]); i++; if(box.children.length>20) box.removeChild(box.firstChild); }, 2800);
   document.getElementById('sendCmt').onclick=()=>{
     const v=document.getElementById('cmt').value.trim(); if(!v) return;
-    add('我：'+v+'（仅本机）'); document.getElementById('cmt').value='';
+    const f=window.Ops&&Ops.filterText?Ops.filterText(v,20):{ok:true,text:v};
+    if(!f.ok){ document.getElementById('voteMsg').textContent=f.msg; return; }
+    add('我：'+f.text+'（仅本机）'); document.getElementById('cmt').value='';
   };
   const votes={性能:0,能效:0,轻薄:0}; let voted=false;
   document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{
@@ -71,11 +78,12 @@ CaseShell.mount('c-live');
     const iv=setInterval(()=>{
       left--; bag.textContent=left>0?('开奖倒计时 '+left):'揭晓';
       if(left<=0){ clearInterval(iv); bag.disabled=false; bag.textContent='已开奖（演示）';
-        document.getElementById('bagMsg').textContent='演示结果：示例壁纸包（非正式抽奖，无公示概率）'; }
+        document.getElementById('bagMsg').textContent='演示结果：示例壁纸包。演示用，正式活动需后端开奖防刷并公示概率。'+'未满 18 周岁请在监护人陪同下参与，具体口径以正式活动规则为准。'; }
     },400);
   };
 })();
 
 </script>
+<script src="../compliance-ui.js"></script>
 </body>
 </html>

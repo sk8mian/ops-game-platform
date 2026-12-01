@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8" />
 <script src="../brand-vi.js" data-game="chip-3d"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#030714" />
 <title>芯片争霸 3D · 芯锐新品闯关</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230068B5'/%3E%3Crect x='8' y='8' width='16' height='16' rx='2' fill='%2300C7FD'/%3E%3C/svg%3E" />
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:var(--vi-bg-deep);touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--vi-text)}
@@ -26,7 +28,7 @@
   .boss .bar{height:9px;border-radius:calc(9px*var(--vi-radius-scale,1));background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.2)}
   .boss .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--vi-danger),var(--vi-gold));transition:width .15s}
   .chips{position:absolute;left:14px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
-  .chip{font-size:11.5px;padding:4px 9px;border-radius:calc(10px*var(--vi-radius-scale,1));background:rgba(6,14,36,.62);border:1px solid color-mix(in srgb,var(--vi-primary-light) 35%,transparent);color:var(--vi-primary-light)}
+  .chip{font-size:12px;padding:4px 9px;border-radius:calc(10px*var(--vi-radius-scale,1));background:rgba(6,14,36,.62);border:1px solid color-mix(in srgb,var(--vi-primary-light) 35%,transparent);color:var(--vi-primary-light)}
   .chip.sh{border-color:var(--vi-success);color:#b9ffd9}
   .npu{position:absolute;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;pointer-events:auto;cursor:pointer;border:none;color:#fff;font-weight:900;font-size:13px;line-height:1.15;background:conic-gradient(var(--vi-gold) var(--p,0%),rgba(255,255,255,.08) 0);box-shadow:0 0 0 3px rgba(6,14,36,.9) inset,0 0 18px color-mix(in srgb,var(--vi-gold) 25%,transparent)}
   .npu span{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle,#22183f,#0a0a1e);display:flex;align-items:center;justify-content:center;flex-direction:column}
@@ -51,7 +53,7 @@
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
   .stat{background:rgba(10,20,52,.7);border:1px solid rgba(120,170,255,.22);border-radius:calc(14px*var(--vi-radius-scale,1));padding:8px 4px}
   .stat b{display:block;font-size:20px;color:#fff}
-  .stat span{font-size:11px;color:var(--vi-muted)}
+  .stat span{font-size:12px;color:var(--vi-muted)}
   .bigbtn{display:block;width:100%;border:none;cursor:pointer;font-size:18px;font-weight:900;letter-spacing:2px;color:var(--vi-on-primary);padding:15px;border-radius:calc(16px*var(--vi-radius-scale,1));background:linear-gradient(90deg,var(--vi-primary),var(--vi-secondary) 55%,var(--vi-accent));box-shadow:0 8px 30px color-mix(in srgb,var(--vi-primary) 35%,transparent);margin-top:6px}
   .bigbtn:active{transform:scale(.98)}
   .bigbtn[disabled]{filter:grayscale(1) brightness(.6)}
@@ -62,7 +64,7 @@
   .tier{margin:12px 0 4px;font-size:13px}
   .tbar{height:8px;border-radius:calc(8px*var(--vi-radius-scale,1));background:rgba(255,255,255,.08);overflow:hidden}
   .tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--vi-primary),var(--vi-accent))}
-  .small{font-size:11.5px;color:var(--vi-muted);margin-top:6px}
+  .small{font-size:12px;color:var(--vi-muted);margin-top:6px}
   .res-title{font-size:40px;font-weight:900;text-shadow:0 0 24px currentColor}
   .breakdown{margin:12px 0;background:rgba(10,20,52,.7);border:1px solid rgba(120,170,255,.22);border-radius:calc(14px*var(--vi-radius-scale,1));padding:10px 14px;text-align:left;font-size:13px;line-height:1.8}
   .breakdown div{display:flex;justify-content:space-between}
@@ -76,14 +78,14 @@
   .mbtn{position:relative;border:1px solid rgba(120,170,255,.25);background:rgba(10,20,52,.72);color:var(--vi-text);border-radius:calc(14px*var(--vi-radius-scale,1));padding:10px 4px 8px;cursor:pointer;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s}
   .mbtn b{font-size:12.5px;font-weight:700}
   .mbtn:hover{border-color:var(--vi-primary);background:color-mix(in srgb,var(--vi-primary) 12%,transparent);transform:translateY(-1px)}
-  .badge{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:calc(9px*var(--vi-radius-scale,1));background:var(--vi-danger);color:#fff;font-size:11px;font-style:normal;line-height:18px;padding:0 5px;box-shadow:0 0 10px var(--vi-danger)}
+  .badge{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:calc(9px*var(--vi-radius-scale,1));background:var(--vi-danger);color:#fff;font-size:12px;font-style:normal;line-height:18px;padding:0 5px;box-shadow:0 0 10px var(--vi-danger)}
   .badge:empty{display:none}
   .panel-card{max-width:520px;text-align:left;background:rgba(8,14,36,.94);border:1px solid rgba(120,170,255,.25);border-radius:calc(22px*var(--vi-radius-scale,1));padding:16px;max-height:calc(100vh - 90px);overflow:auto;box-shadow:0 0 40px color-mix(in srgb,var(--vi-primary) 12%,transparent)}
   .phead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
   .phead h3{flex:1;font-size:18px;background:linear-gradient(90deg,var(--vi-primary-light),var(--vi-accent-light));-webkit-background-clip:text;background-clip:text;color:transparent}
   .pback{border:1px solid rgba(120,170,255,.3);background:rgba(255,255,255,.06);color:var(--vi-text);border-radius:calc(11px*var(--vi-radius-scale,1));padding:7px 12px;font-size:13px;cursor:pointer}
   .set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed rgba(120,170,255,.15);font-size:14px}
-  .set-row small{display:block;color:var(--vi-muted);font-size:11.5px}
+  .set-row small{display:block;color:var(--vi-muted);font-size:12px}
   .seg{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
   .seg button{border:1px solid rgba(120,170,255,.3);background:rgba(255,255,255,.05);color:#cfe0ff;border-radius:calc(9px*var(--vi-radius-scale,1));padding:6px 10px;font-size:12.5px;cursor:pointer}
   .seg button.on{background:linear-gradient(90deg,var(--vi-primary),var(--vi-accent));color:var(--vi-on-primary);border-color:transparent;font-weight:800}
@@ -262,7 +264,7 @@
     <button class="mbtn" data-nav="settings">⚙️<b>设置</b></button>
     <button class="mbtn" data-nav="rules">📜<b>活动规则</b></button>
   </div>
-  <div class="row"><button class="sbtn" id="sCheck">签到</button><button class="sbtn" id="sDraw">🎁 抽奖</button><button class="sbtn" id="sShare">📣 分享加场</button></div>
+  <div class="row"><button class="sbtn" id="sCheck">签到</button><button class="sbtn" id="sDraw">🎁 抽奖</button><button class="sbtn" id="sShare">📣 保存海报</button></div>
   <div class="tier" id="sTier"></div><div class="tbar"><i id="sTbar"></i></div>
   <p class="small" id="sNote"></p>
 </div></div></div>
@@ -271,6 +273,7 @@
   <div class="res-title" style="color:var(--vi-primary-light);font-size:34px">已暂停</div>
   <p class="how" id="pInfo"></p>
   <button class="bigbtn" id="pResume">▶ 继续游戏</button>
+  <button class="sbtn" id="pTeam">👥 我的队伍</button>
   <button class="sbtn" id="pMissions">✅ 任务</button>
   <button class="sbtn" id="pProduct">💠 产品介绍</button>
   <button class="sbtn" id="pSettings">⚙️ 设置</button>
@@ -286,10 +289,10 @@
 </div>
 
 <div class="screen" id="endScreen"><div class="card">
-  <div class="res-title" id="eTitle">新芯制霸！</div>
+  <div class="res-title" id="eTitle">三关完成！</div>
   <p class="how" id="eSub"></p>
   <div class="breakdown" id="eBreak"></div>
-  <div class="row"><button class="sbtn hot" id="eDraw">🎁 去抽奖</button><button class="sbtn hot" id="eShare">📣 分享得加场</button></div>
+  <div class="row"><button class="sbtn hot" id="eDraw">🎁 去抽奖</button><button class="sbtn hot" id="eShare">📣 保存海报</button></div>
   <button class="bigbtn" id="eAgain">再战一局</button>
   <div class="row"><button class="sbtn" id="eMissions">✅ 任务奖励 <i class="badge" id="eBadge" style="position:static;display:inline-block"></i></button><button class="sbtn" id="eWallet">我的权益</button><button class="sbtn" id="eHome">主菜单</button></div>
   <div class="tier" id="eTier"></div><div class="tbar"><i id="eTbar"></i></div>
@@ -309,8 +312,7 @@
 'use strict';
 /* =============================================================================
  * CONFIG：名字 / 文案 / 配色 / 难度都在这里改。
- * ⚠ 法律风险提示：Boss 使用戏仿代称。请勿替换为真实竞品名称（NVIDIA / AMD / 华为等）
- *   或使用其 logo、商标——对比广告与商标侵权风险高，上线前需法务审核。
+ * ⚠ Boss 为中性性能主题敌人，请勿改成指向任何企业、品牌或国家的名称/配色/商标。
  * 积分 / 场次 / 抽奖 / 权益规则不在这里，统一在 ../ops-config.js。
  * ========================================================================== */
 const CONFIG = {
@@ -322,21 +324,21 @@ const CONFIG = {
   dieLabel: 'CHIP',
   dieSub: 'NEW CORE',
   startBtn: '启动新芯',
-  winTitle: '新芯制霸！',
+  winTitle: '三关完成！',
   loseTitle: '过热宕机…',
-  shareCta: '扫码来挑战我的新芯战力！',
-  posterNote: '战力对比仅供娱乐，非真实性能排行 · 演示活动',
-  colors: { primary: VI.c.primary, intel: VI.c.deep, accent: VI.c.accent, gold: VI.c.gold },
+  shareCta: '扫码来挑战三关性能试炼！',
+  posterNote: '原型演示 · 非正式活动，非真实性能对比',
+  colors: { primary: VI.c.primary, brand: VI.c.deep, accent: VI.c.accent, gold: VI.c.gold },
   process: ['芯锐 T7', '芯锐 T4', '芯锐 T3', '芯锐 TA', '芯锐 TA+'],
   levels: {
     1: { title: '第 1 关 · 制程黎明', flavor: '先进封装初试锋芒', tint: VI.c.primary },
     2: { title: '第 2 关 · 能效战场', flavor: '光追洪流来袭，稳住护盾', tint: '#22ffb0' },
-    3: { title: '第 3 关 · 算力终局', flavor: '新芯对决东方巨阵', tint: '#ffb84d' },
+    3: { title: '第 3 关 · 散热终局', flavor: '稳住温度，闯过热关', tint: '#ffb84d' },
   },
   bosses: {
-    1: { name: '红色多核战车', color: '#ff3b5c', warn: '多核齐射阵列已锁定', hp: 240, tip: '扇形齐射，贴边绕行；顶部核心阵列会直线开火。' },
-    2: { name: '绿色显卡巨兽', color: '#3dff7a', warn: '高能光束正在预热', hp: 340, tip: '地面出现预警光带时立刻换道；风扇会甩出螺旋弹。' },
-    3: { name: '东方麒麟', color: VI.c.gold, warn: '终局算力体已苏醒', hp: 460, tip: '只有头部受全额伤害；半血后会俯冲，看到预警横向闪开。' },
+    1: { name: '卡顿魔', color: '#8b7cff', warn: '卡顿齐射已锁定', hp: 240, tip: '扇形齐射，贴边绕行；顶部核心阵列会直线开火。' },
+    2: { name: '掉帧怪', color: '#ffb020', warn: '掉帧光束正在预热', hp: 340, tip: '地面出现预警光带时立刻换道；螺旋弹要及时换道。' },
+    3: { name: '过热龙', color: '#ff7a4d', warn: '过热体已苏醒', hp: 460, tip: '只有头部受全额伤害；半血后会俯冲，看到预警横向闪开。' },
   },
   waveSeconds: 24,
   playerHp: 3,
@@ -346,12 +348,12 @@ const CONFIG = {
     tagline: '示例：为 AI PC 而生的新一代处理器',
     disclaimer: '示例文案，请替换为官方参数',
     features: [
-      { id: 'cpu', icon: '🧠', title: 'CPU · 混合架构', short: '性能核 + 能效核', text: '示例：X 个性能核 + Y 个能效核，智能调度，重负载和轻办公两不误。', spec: '示例：最高 X.X GHz · XX 线程', tile: 'compute', color: VI.c.primary },
-      { id: 'gpu', icon: '🎮', title: 'GPU · 新一代核显', short: '光追 · AI 超分', text: '示例：新一代核显架构，支持硬件光追与 AI 超分，轻薄本也能畅玩。', spec: '示例：X 个图形核心', tile: 'graphics', color: '#a78bfa' },
-      { id: 'npu', icon: '⚡', title: 'NPU · AI 引擎', short: '端侧 AI 加速', text: '示例：独立 NPU 承担持续性 AI 负载，本地跑模型更省电、更私密。', spec: '示例：XX TOPS', tile: 'soc', color: VI.c.gold },
-      { id: 'process', icon: '🔬', title: '制程工艺', short: '先进制程（示例）', text: '示例：先进制程 + 背面供电 + 新型晶体管，带来更高密度与能效。', spec: '示例：芯锐 TA+', tile: 'base', color: VI.c.success },
-      { id: 'efficiency', icon: '🍃', title: '能效表现', short: '更长续航', text: '示例：低功耗岛设计，日常办公续航更长、风扇更安静。', spec: '示例：续航提升 XX%', tile: 'io', color: '#5effc4' },
-      { id: 'ai', icon: '🤖', title: 'AI 算力', short: 'CPU + GPU + NPU 协同', text: '示例：三大引擎协同调度，平台总 AI 算力可达 XXX TOPS。', spec: '示例：平台总算力 XXX TOPS', tile: 'all', color: VI.c.accent },
+      { id: 'cpu', icon: '🧠', title: 'CPU · 混合架构', short: '性能核 + 能效核', text: '示例文案：性能核与能效核数量请替换为官方参数，并附测试条件与出处。', spec: '示例：最高 X.X GHz · XX 线程', tile: 'compute', color: VI.c.primary },
+      { id: 'gpu', icon: '🎮', title: 'GPU · 新一代核显', short: '光追 · AI 超分', text: '示例文案：新一代核显架构相关表述，请替换为附测试条件与出处的官方参数。', spec: '示例：X 个图形核心', tile: 'graphics', color: '#a78bfa' },
+      { id: 'npu', icon: '⚡', title: 'NPU · AI 引擎', short: '端侧 AI 加速', text: '示例文案：独立 NPU 相关表述，请替换为附测试条件与出处的官方参数。', spec: '示例：XX TOPS', tile: 'soc', color: VI.c.gold },
+      { id: 'process', icon: '🔬', title: '制程工艺', short: '先进制程（示例）', text: '示例文案：制程与封装相关表述，请替换为附出处的官方参数。', spec: '示例：芯锐 TA+', tile: 'base', color: VI.c.success },
+      { id: 'efficiency', icon: '🍃', title: '能效表现', short: '更长续航', text: '示例文案：低功耗设计相关表述，续航数据须附测试条件与出处。', spec: '示例文案：续航数据【待填】', tile: 'io', color: '#5effc4' },
+      { id: 'ai', icon: '🤖', title: 'AI 算力', short: 'CPU + GPU + NPU 协同', text: '示例文案：平台算力数字请替换为附测试条件与出处的官方参数。', spec: '示例：平台总算力 XXX TOPS', tile: 'all', color: VI.c.accent },
     ],
     /* 游戏道具 → 卖点卡（捡到道具时弹出「了解」） */
     powerupLink: { proc: 'process', core: 'cpu', shield: 'efficiency', npu: 'npu' },
@@ -376,7 +378,9 @@ const GOD = QS.get('god') === '1';
 const OPS = window.OPS_CONFIG, PT = OPS.points;
 /* 玩家设置（音效在 Audio 内单独保存） */
 const SET_KEY = 'chip3d_settings';
-const SETTINGS = Object.assign({ quality: 'auto', shake: true, mouseFollow: true, sens: 1, touchMode: 'stick', haptic: true }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
+const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SETTINGS = Object.assign({ quality: 'auto', shake: !REDUCE, mouseFollow: true, sens: 1, touchMode: 'stick', haptic: !REDUCE }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
+if (REDUCE) { SETTINGS.shake = false; SETTINGS.haptic = false; }
 function saveSettings() { localStorage.setItem(SET_KEY, JSON.stringify(SETTINGS)); applyQuality(); }
 
 /* ---------------- 基础 ---------------- */
@@ -680,7 +684,7 @@ function takePU(p) {
 /* ---------------- Boss 建模（几何体拼装） ---------------- */
 function buildBoss(lv) {
   const B = CONFIG.bosses[lv], col = B.color, g = new T.Group(); const parts = {};
-  if (lv === 1) { // 红色多核战车
+  if (lv === 1) { // 卡顿魔
     const body = new T.Mesh(new T.BoxGeometry(9, 2, 5.5), metal('#2a0a12', col, .25)); g.add(body);
     const edges = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: new T.Color(col).multiplyScalar(2.4), toneMapped: false })); g.add(edges);
     [-1, 1].forEach(s => { const tr = new T.Mesh(new T.BoxGeometry(1.4, 1.5, 6.4), metal('#15060a')); tr.position.set(s * 5.1, -0.4, 0); g.add(tr); for (let i = 0; i < 7; i++) { const w = new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 1.5, 12), metal('#3a1018', col, .3)); w.rotation.z = Math.PI / 2; w.position.set(s * 5.1, -0.5, -2.6 + i * 0.86); g.add(w); } });
@@ -690,7 +694,7 @@ function buildBoss(lv) {
     parts.barrels = [];
     for (let i = 0; i < 4; i++) { const b = new T.Mesh(new T.CylinderGeometry(0.28, 0.36, 4, 10), metal('#551020', col, .5)); b.rotation.x = Math.PI / 2; b.position.set(-2.4 + i * 1.6, 1.3, 3.8); g.add(b); parts.barrels.push(b); }
     g.userData.hitR = 4.6;
-  } else if (lv === 2) { // 绿色显卡巨兽
+  } else if (lv === 2) { // 掉帧怪
     const card = new T.Mesh(new T.BoxGeometry(13, 1.6, 5), metal('#0b1a12', col, .15)); g.add(card);
     g.add(new T.LineSegments(new T.EdgesGeometry(card.geometry), new T.LineBasicMaterial({ color: new T.Color(col).multiplyScalar(2.4), toneMapped: false })));
     for (let i = 0; i < 3; i++) { const s = new T.Mesh(new T.BoxGeometry(13.2, .12, .18), glow(col, 2.6)); s.position.set(0, 0.86, -2 + i * 2); g.add(s); }
@@ -705,7 +709,7 @@ function buildBoss(lv) {
     const bracket = new T.Mesh(new T.BoxGeometry(.4, 3.2, 5), metal('#8892a0')); bracket.position.set(6.7, 0.8, 0); g.add(bracket);
     for (let i = 0; i < 12; i++) { const fin = new T.Mesh(new T.BoxGeometry(.12, .9, 4.4), metal('#2a3a30')); fin.position.set(-5.8 + i * 1.05, -1.1, 0); g.add(fin); }
     g.userData.hitR = 5.2;
-  } else { // 东方麒麟
+  } else { // 过热龙
     const head = new T.Group(); parts.head = head;
     const skull = new T.Mesh(new T.BoxGeometry(2.6, 1.8, 3), metal('#3a2a08', col, .2)); head.add(skull);
     const snout = new T.Mesh(new T.BoxGeometry(1.8, 1.1, 1.8), metal('#4a3510', col, .15)); snout.position.set(0, -0.3, 2.0); head.add(snout);
@@ -768,7 +772,7 @@ function bossAI(dt) {
       b.atk -= dt * rate;
       if (b.atk <= 0) { b.atk = 0.11; const a = b.t * 3.1; eShot(b.x, b.z + 1.5, a, 11, col, { s: .8 }); eShot(b.x, b.z + 1.5, a + Math.PI, 11, '#ff8a3d', { s: .8 }); if (b.phase2) eShot(b.x, b.z + 1.5, -a * 0.7, 9, '#ffe9a8', { s: .7 }); }
       b.atk2 -= dt * rate;
-      if (b.atk2 <= 0) { b.atk2 = 3.4; for (let i = 0; i < 5; i++) eShot(b.x, b.z, angTo(b.x, b.z) + (i - 2) * 0.35, 8, '#ff3030', { s: 1.4, homing: 2.2 }); if (b.phase2 && b.dive <= 0 && Math.random() < .5) { b.dive = 2.2; b.diveX = G.px; flash('⚠ 麒麟俯冲', VI.c.danger, 900); Audio.warn(); } }
+      if (b.atk2 <= 0) { b.atk2 = 3.4; for (let i = 0; i < 5; i++) eShot(b.x, b.z, angTo(b.x, b.z) + (i - 2) * 0.35, 8, '#ff3030', { s: 1.4, homing: 2.2 }); if (b.phase2 && b.dive <= 0 && Math.random() < .5) { b.dive = 2.2; b.diveX = G.px; flash('⚠ 过热俯冲', VI.c.danger, 900); Audio.warn(); } }
     }
   }
   b.g.position.set(b.x, 0.5 + Math.sin(b.t * 2) * 0.3, b.z);
@@ -1087,19 +1091,19 @@ function clearWorld() {
 function refreshMenus() {
   const s = Ops.state, t = Ops.tier(), n = Ops.nextTier(), left = Ops.playsLeft();
   $('sPts').textContent = s.points; $('sPlays').textContent = left; $('sBest').textContent = s.best;
-  $('startBtn').disabled = left <= 0; $('startBtn').textContent = left > 0 ? `开始游戏（消耗 1 场）` : '今日场次已用完 · 分享可加场';
+  $('startBtn').disabled = left <= 0; $('startBtn').textContent = left > 0 ? `开始游戏（消耗 1 场）` : '今日场次已用完 · 明日再来';
   const cc = Ops.claimableCount(); $('mBadge').textContent = $('eBadge').textContent = cc || '';
   const ck = Ops.checkinStatus(); $('sCheck').textContent = ck.done ? '已签到 ✓' : '签到 +' + OPS.checkin.rewards[Math.min(ck.nextDay, 7) - 1];
   const tierTxt = `<span style="color:${t.color};font-weight:800">${t.icon} ${t.name}</span> · ${n ? `再得 ${n.min - s.lifetime} 积分升级 ${n.icon}${n.name}` : '已满级'}`;
   $('sTier').innerHTML = tierTxt; $('eTier').innerHTML = tierTxt;
   $('sTbar').style.width = $('eTbar').style.width = Math.round(Ops.tierProgress() * 100) + '%';
   $('hPlays').textContent = $('dPlays').textContent = '今日剩余 ' + left + ' 场';
-  $('eAgain').textContent = left > 0 ? `再战一局（剩 ${left} 场）` : '场次用完 · 分享得加场';
+  $('eAgain').textContent = left > 0 ? `再战一局（剩 ${left} 场）` : '场次用完 · 明日再来';
   $('eAgain').disabled = false;
 }
 function startGame() {
   Audio.ensure();
-  if (!Ops.consumePlay()) { OpsUI.toast('今日场次已用完，分享可得加场'); openShare(); return; }
+  if (!Ops.consumePlay()) { OpsUI.toast('今日场次已用完，明日再来'); return; }
   clearWorld();
   closeAllScreens(); mouseTarget = null;
   Object.assign(G, { state: 'play', paused: false, px: 0, pz: 2, hp: CONFIG.playerHp, inv: 1, shield: 0, proc: 0, cores: 1, npu: 0, fireT: 0, firstLevel: true, run: newRun() });
@@ -1128,7 +1132,7 @@ function gameOver(win) {
   const R = G.run, res = Ops.settleGame(R.points, { kills: R.kills + R.elites, bossKills: R.bosses, levelClears: R.levels, allClear: win ? 1 : 0, procMax: R.procMax });
   $('hud').classList.remove('on'); $('backLink').style.display = '';
   $('eTitle').textContent = win ? CONFIG.winTitle : CONFIG.loseTitle; $('eTitle').style.color = win ? VI.c.gold : VI.c.danger;
-  $('eSub').textContent = win ? `三关 Boss 全部拿下，${CONFIG.process[G.proc]} 制程封神！` : `止步第 ${G.level} 关 · ${CONFIG.bosses[G.level].name}。换条走线再冲！`;
+  $('eSub').textContent = win ? `三关全部完成，当前制程档 ${CONFIG.process[G.proc]}（示例名称）。` : `止步第 ${G.level} 关 · ${CONFIG.bosses[G.level].name}。换条走线再冲！`;
   const row = (a, b) => `<div><span>${a}</span><span>${b}</span></div>`;
   $('eBreak').innerHTML =
     row(`击落杂讯 ×${R.kills}`, '+' + R.kills * PT.perKill) + row(`击落精英 ×${R.elites}`, '+' + R.elites * PT.perElite) + row(`拾取道具 ×${R.pus}`, '+' + R.pus * PT.perPowerup + (R.pus ? '+' : '')) +
@@ -1139,12 +1143,12 @@ function gameOver(win) {
     (res.welcome ? row('好友邀请新人礼', '+' + res.welcome) : '') +
     row('可用积分', Ops.state.points) +
     (Ops.claimableCount() ? row('✅ 可领取任务', `<b style="color:var(--vi-gold)">${Ops.claimableCount()} 个</b>`) : '');
-  $('eNote').textContent = `抽奖 ${Ops.drawCost()} 积分/次 · 分享 +${OPS.plays.perShare} 场 +${OPS.share.pointsPerShare} 积分 · ${OPS.demoBanner}`;
+  $('eNote').textContent = `抽奖 ${Ops.drawCost()} 积分/次 · 分享不加场不发积分 · ${OPS.demoBanner}`;
   refreshMenus();
   setTimeout(() => $('endScreen').classList.add('on'), 400);
 }
 function openShare() {
-  OpsUI.openShare({ title: CONFIG.title, subtitle: CONFIG.subtitle, score: G.run ? G.run.points : Ops.state.best, scoreLabel: G.run ? '本局战力' : '最佳战力', extra: G.run ? `闯到第 ${G.run.maxLevel} 关` : '', image: lastSnapshot, cta: CONFIG.shareCta, note: CONFIG.posterNote, onShare: refreshMenus, onClose: refreshMenus });
+  OpsUI.openShare({ title: CONFIG.title, subtitle: CONFIG.subtitle, score: G.run ? G.run.points : Ops.state.best, scoreLabel: G.run ? '本局得分' : '最佳得分', extra: G.run ? `闯到第 ${G.run.maxLevel} 关` : '', image: lastSnapshot, cta: CONFIG.shareCta, note: CONFIG.posterNote, onShare: refreshMenus, onClose: refreshMenus });
 }
 $('startBtn').onclick = startGame;
 $('eAgain').onclick = () => { if (Ops.playsLeft() > 0) startGame(); else openShare(); };
@@ -1210,6 +1214,7 @@ function setPaused(p) {
   else { closeAllScreens(); clock.getDelta(); }
 }
 $('pResume').onclick = () => setPaused(false);
+$('pTeam').onclick = () => { if (window.OpsTeam && OpsTeam.open) OpsTeam.open(); else if (window.OpsUI && OpsUI.openTeam) OpsUI.openTeam(); };
 $('pMissions').onclick = () => openPanel('missions', 'pauseScreen');
 $('pSettings').onclick = () => openPanel('settings', 'pauseScreen');
 $('pProduct').onclick = () => openProduct(null, 'pauseScreen');
@@ -1324,17 +1329,17 @@ addEventListener('ops:change', refreshMenus);
 /* 文案注入 */
 document.title = CONFIG.title + ' · ' + CONFIG.subtitle;
 $('sTitle').textContent = CONFIG.title; $('sSub').textContent = CONFIG.subtitle; $('sHow').textContent = CONFIG.howTo; $('sLogo').textContent = CONFIG.logo;
-$('sNote').textContent = `Boss 为戏仿代称，战力对比仅供娱乐 · 电脑版：WASD/鼠标移动，空格 NPU，Esc 暂停，Enter 开始`;
+$('sNote').textContent = `Boss 为中性性能主题敌人，非真实产品对比 · 电脑版：WASD/鼠标移动，空格 NPU，Esc 暂停，Enter 开始`;
 OpsUI.banner();
 const inv = Ops.handleInviteParam();
 if (inv && inv.self) OpsUI.toast('这是你自己的邀请链接（正式版由后端校验）');
-else if (inv && inv.bound) OpsUI.toast(`已绑定好友邀请码 ${inv.code}，完成首局得新人礼 +${OPS.share.inviteeWelcome}`, 3200);
-const got = Ops.collectInvites(); if (got) OpsUI.toast(`有 ${got} 位好友通过你的链接完成首局 +${got * OPS.share.inviterBonus}`);
+else if (inv && inv.bound) OpsUI.toast(`已记录邀请码 ${inv.code}（邀请不发奖励）`, 2800);
 if (window.self !== window.top) $('backLink').style.display = 'none';
 applyQuality(); refreshMenus(); updateChips(); placeCity();
 window.__game = { get joy() { return { ...joy }; }, get PFX() { return PFX; }, LOWEND, IN_APP, TOUCH, Audio, G, setPaused, openPanel, openProduct, closeProduct, SETTINGS, get VIEW() { return VIEW; }, showKCard, startGame, useNPU, gameOver, spawnBoss: () => { G.phase = 'boss'; spawnBoss(); }, damageBoss: (n) => G.boss && damageBoss(n, G.boss.x, G.boss.z), renderer, scene };
 requestAnimationFrame(loop);
 })();
 </script>
+<script src="../compliance-ui.js"></script>
 </body>
 </html>

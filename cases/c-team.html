@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>案例</title>
@@ -13,12 +16,13 @@
 <div class="cs-pad">
   <div data-vi-logo></div>
   <h2>战队打 Boss</h2>
-  <p>先组队，再进入闯关。进度只计实际完局，点开链接不算。本页可邀请「模拟队友」演示。</p>
+  <p>先组队，再进入闯关。组队是社群型玩法，需在每个平台单独确认规则，默认不给邀请类奖励。进度只计真实队员完局；模拟队友只展示、不计奖励。</p>
   <div id="teamBox"></div>
-  <a class="cs-cta" id="goGame" href="../games/chip-3d.html" style="text-decoration:none;max-width:100%">进入 3D 闯关（累计全队伤害）</a>
+  <a class="cs-cta" id="goGame" href="../games/chip-3d.html?sandbox=1" style="text-decoration:none;max-width:100%">进入 3D 闯关（累计全队伤害）</a>
 </div>
 </div>
 <script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
 <script src="../ops-engine.js"></script>
 <script src="../ops-ui.js"></script>
 <script src="../ops-team.js"></script>
@@ -36,5 +40,6 @@ paint();
 window.addEventListener('ops:team', paint);
 
 </script>
+<script src="../compliance-ui.js"></script>
 </body>
 </html>

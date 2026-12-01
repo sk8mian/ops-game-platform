@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8" />
 <script src="../brand-vi.js" data-game="store-coupon"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#050816" />
 <title>芯店打卡季 · 门店引流</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230068B5%27/%3E%3C/svg%3E" />
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{min-height:100vh;background:radial-gradient(700px 500px at 50% -10%,color-mix(in srgb,var(--vi-primary) 25%,transparent),transparent 60%),radial-gradient(600px 500px at 100% 100%,color-mix(in srgb,var(--vi-accent) 18%,transparent),transparent 60%),var(--vi-bg);color:var(--vi-text);font-family:system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:calc(44px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
@@ -62,7 +64,7 @@
     <div class="task"><div class="ti">📅</div><div><b>每日签到</b><small id="ckSub"></small></div><button class="tb" id="ckBtn">签到</button></div>
     <div class="task"><div class="ti">📍</div><div><b>到店扫码打卡</b><small>扫门店桌牌码 +<span id="scanPts"></span> 积分（演示）</small></div><button class="tb" id="scanBtn">去扫码</button></div>
     <div class="task"><div class="ti">🎁</div><div><b>积分抽奖</b><small id="drawSub"></small></div><button class="tb" id="drawBtn">去抽奖</button></div>
-    <div class="task"><div class="ti">📣</div><div><b>分享给好友</b><small id="shareSub"></small></div><button class="tb" id="shareBtn">分享</button></div>
+    <div class="task"><div class="ti">📣</div><div><b>保存或复制海报</b><small id="shareSub"></small></div><button class="tb" id="shareBtn">保存海报</button></div>
   </div>
   <div class="card"><h3>到店券 <span id="cpSub"></span></h3>
     <button class="big" id="redeemBtn">积分兑换到店券</button>
@@ -90,8 +92,8 @@
     $('ckBtn').disabled = ck.done; $('ckBtn').textContent = ck.done ? '已签' : '签到'; $('ckSub').textContent = ck.done ? `已连签 ${ck.streak} 天，明天继续` : `第 ${ck.nextDay} 天 +${C.checkin.rewards[Math.min(ck.nextDay, 7) - 1]} 积分`;
     const sd = Ops.taskDone('storeScan'); $('scanBtn').disabled = sd; $('scanBtn').textContent = sd ? '已打卡' : '去扫码';
     $('drawSub').textContent = `${Ops.drawCost()} 积分/次 · 示例奖池`;
-    $('shareSub').textContent = `+${C.share.pointsPerShare} 积分；好友首次参与你再得 +${C.share.inviterBonus}`;
-    $('redeemBtn').textContent = `${C.store.couponCost} 积分兑换「${C.store.couponName.replace('示例：', '')}」`;
+    $('shareSub').textContent = '复制链接或保存海报仅为功能操作，不发放积分或场次';
+    $('redeemBtn').textContent = `${C.store.couponCost} 积分兑换「${C.store.couponName}」`;
     $('cpSub').textContent = `有效期 ${C.store.couponValidDays} 天`;
     const list = s.coupons || [];
     $('coupons').innerHTML = list.slice(0, 5).map(c => `<div class="coupon ${c.used ? 'used' : ''}"><div class="l"><b>${esc(c.name)}</b><small>${esc(c.store)}<br>券码 ${c.id} · 有效至 ${new Date(c.exp).toLocaleDateString('zh-CN')}</small></div><div class="r"><canvas data-qr="${c.id}"></canvas>${c.used ? '' : `<button data-use="${c.id}">店员核销（演示）</button>`}</div>${c.used ? '<div class="stamp">已核销</div>' : ''}</div>`).join('');
@@ -107,9 +109,9 @@
   $('walletBtn').onclick = () => OpsUI.openWallet({ onChange: render });
   OpsUI.banner();
   const inv = Ops.handleInviteParam(); if (inv && inv.bound) OpsUI.toast('已绑定好友邀请码 ' + inv.code);
-  const got = Ops.collectInvites(); if (got) OpsUI.toast(`${got} 位好友通过你的链接参与 +${got * C.share.inviterBonus}`);
   addEventListener('ops:change', render); render();
 })();
 </script>
+<script src="../compliance-ui.js"></script>
 </body>
 </html>

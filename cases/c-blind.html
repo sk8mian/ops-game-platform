@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>案例</title>
@@ -18,7 +21,9 @@
 <div class="cs-pad">
   <div data-vi-logo></div>
   <h2>开盒 + 刮刮卡</h2>
-  <p>奖品均为<strong>示例</strong>。演示随机展示结果，<strong>不代表正式中奖率</strong>，也未使用未经提供的概率数字。</p>
+  <p>奖品均为<strong>示例</strong>。演示随机展示结果，<strong>不代表正式中奖率</strong>。未满 18 周岁请在监护人陪同下参与，具体口径以正式活动规则为准。【待填】目标人群年龄范围。</p>
+  <button class="cs-btn" id="legalBtn" type="button">活动规则</button>
+  <div id="probBox" style="font-size:13px;margin:8px 0"></div>
   <div class="tabs">
     <button class="cs-btn" data-tab="box" type="button" id="tabBox">盲盒</button>
     <button class="cs-btn" data-tab="scratch" type="button" id="tabScratch">刮刮卡</button>
@@ -32,12 +37,16 @@
     <p id="boxMsg"></p>
   </div>
   <div id="scratchView" hidden>
-    <canvas id="scratch" width="320" height="180" style="width:100%;max-width:320px;border-radius:10px;touch-action:none;display:block;margin:0 auto"></canvas>
+    <div id="scratchWrap" style="position:relative;width:100%;max-width:320px;margin:0 auto;height:180px;border-radius:10px;overflow:hidden;background:#0a1430">
+      <div id="prizeLayer" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700;color:var(--vi-primary-light);font-size:16px"></div>
+      <canvas id="scratch" width="320" height="180" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block"></canvas>
+    </div>
     <p id="scMsg">用手指或鼠标刮开。结果为示例。</p>
   </div>
 </div>
 </div>
 <script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
 <script src="../ops-engine.js"></script>
 <script src="../ops-ui.js"></script>
 <script src="catalog.js"></script>
@@ -46,7 +55,7 @@
 CaseShell.mount('c-blind');
 
 (function(){
-  const DEMO=['示例：限定壁纸包','示例：积分 +50','示例：再来一次开启机会','示例：未中奖，谢谢参与'];
+  const DEMO=(window.OPS_CONFIG&&OPS_CONFIG.cases&&OPS_CONFIG.cases.blindPrizes)||['示例：限定壁纸包','示例：积分 +50','示例：再来一次开启机会','示例：未中奖，谢谢参与'];
   function pick(){ return DEMO[(Math.random()*DEMO.length)|0]; }
   let opened=false;
   document.querySelectorAll('[data-box]').forEach(b=>b.onclick=()=>{
@@ -58,18 +67,19 @@ CaseShell.mount('c-blind');
   const boxView=document.getElementById('boxView'), scView=document.getElementById('scratchView');
   document.getElementById('tabBox').onclick=()=>{ boxView.hidden=false; scView.hidden=true; };
   document.getElementById('tabScratch').onclick=()=>{ boxView.hidden=true; scView.hidden=false; drawScratch(); };
+  const legal=document.getElementById('legalBtn'); if(legal && window.OpsUI && OpsUI.openLegal) legal.onclick=()=>OpsUI.openLegal();
+  const pb=document.getElementById('probBox');
+  if(pb){ pb.innerHTML='<p style="margin:0 0 6px">演示奖池（示例，非正式概率）：</p><ul style="margin:0;padding-left:18px">'+DEMO.map(d=>'<li>'+d+' · 示例概率（均分展示，非正式）</li>').join('')+'</ul><p style="margin:6px 0 0">演示用，正式活动需后端开奖防刷并公示真实概率。</p>'; }
   let drawn=false, prize='';
   function drawScratch(){
     if(drawn) return;
     const cv=document.getElementById('scratch'), ctx=cv.getContext('2d');
     prize=pick();
-    ctx.fillStyle='#0a1430'; ctx.fillRect(0,0,320,180);
-    ctx.fillStyle='#7af3ff'; ctx.font='bold 16px system-ui'; ctx.textAlign='center';
-    ctx.fillText(prize,160,90);
-    ctx.fillStyle='#8a93a6'; ctx.globalCompositeOperation='source-over';
-    /* cover */
+    const layer=document.getElementById('prizeLayer'); if(layer) layer.textContent=prize;
+    ctx.globalCompositeOperation='source-over';
     ctx.fillStyle='#9aa3b5'; ctx.fillRect(0,0,320,180);
-    ctx.fillStyle='#2a3144'; ctx.font='14px system-ui'; ctx.fillText('刮开看看（示例）',160,90);
+    ctx.fillStyle='#2a3144'; ctx.font='14px system-ui'; ctx.textAlign='center';
+    ctx.fillText('刮开看看（示例）',160,90);
     let down=false;
     function scratch(e){
       const r=cv.getBoundingClientRect(), p=e.touches?e.touches[0]:e;
@@ -85,5 +95,6 @@ CaseShell.mount('c-blind');
 })();
 
 </script>
+<script src="../compliance-ui.js"></script>
 </body>
 </html>

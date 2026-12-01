@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="theme-color" content="#050816"/>
@@ -11,8 +14,9 @@
 <style></style>
 </head>
 <body>
-<div id="app"><iframe id="play" src="../games/chip-3d.html" title="芯锐 3D 闯关试玩" allow="clipboard-write"></iframe></div>
+<div id="app"><div id="boot" class="cs-pad" style="align-items:center;justify-content:center;min-height:420px;gap:12px"><p>3D 资源较大，点击后再加载试玩。</p><button class="cs-cta" id="bootBtn" type="button">开始试玩</button></div><iframe id="play" title="芯锐 3D 闯关试玩" allow="clipboard-write" hidden></iframe></div>
 <script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
 <script src="../ops-engine.js"></script>
 <script src="../ops-ui.js"></script>
 <script src="catalog.js"></script>
@@ -20,7 +24,17 @@
 
 <script>
 CaseShell.mount('c-boss');
+(function(){
+  const boot=document.getElementById('boot'), btn=document.getElementById('bootBtn'), fr=document.getElementById('play');
+  if(!btn||!fr) return;
+  btn.onclick=function(){
+    fr.src='../games/chip-3d.html?sandbox=1';
+    fr.hidden=false; fr.style.width='100%'; fr.style.minHeight='640px'; fr.style.border='0';
+    if(boot) boot.remove();
+  };
+})();
 
 </script>
+<script src="../compliance-ui.js"></script>
 </body>
 </html>

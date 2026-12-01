@@ -4,7 +4,7 @@
  * 平台壳（index / plan）用 theme.css 的平台规范；三个游戏（chip-3d / store-coupon /
  * poster-quiz）只读这里的品牌 VI：颜色、字体、Logo 位、圆角、HUD 风格。
  * 换品牌 = 只改本文件的 BRAND 对象；单个游戏要不同，就在 games['游戏名'] 里覆盖。
- * 当前默认：芯片新品的「戏仿 VI」（青蓝主色 #00c7fd 系），不含任何真实商标或 Logo。
+ * 当前默认：芯片新品的「示例 VI」（青绿主色，刻意远离常见厂商官方蓝），不含任何真实商标或 Logo。色值可在 colors 里改。
  * ========================================================================== */
 (function () {
   'use strict';
@@ -22,10 +22,10 @@
       alt: '芯锐示例品牌 Logo（占位）'
     },
     colors: {
-      primary: '#00c7fd',      // 主色：按钮、高亮、主角发光
-      primaryLight: '#7af3ff', // 主色浅：标题强调、数值
+      primary: '#2ad4c4',      // 示例主色（青绿，远离官方蓝）；换品牌改这里
+      primaryLight: '#8af0e6', // 主色浅：标题强调、数值
       secondary: '#7c8cff',    // 辅色：渐变第二段、次要强调
-      deep: '#0068b5',         // 品牌深色：Logo 底、深色块
+      deep: '#1a5f7a',         // 品牌深色：Logo 底、深色块（示例，换品牌改这里）
       accent: '#ff4fd8',       // 点缀色：渐变尾、特效
       accentLight: '#ff9be9',
       gold: '#ffd166',         // 奖励 / 积分
