@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<script src="../brand-vi.js" data-game="c-campus"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<style></style>
+</head>
+<body>
+<div id="app">
+<div class="cs-pad" id="quizPad">
+  <div data-vi-logo></div>
+  <h2>开学季答题 PK</h2>
+  <p id="sub">5 道场景题，对阵模拟校园对手。内容是示例卖点，不是官方参数。</p>
+  <div id="qbox"></div>
+  <p id="scoreLine"></p>
+</div>
+</div>
+<script src="../ops-config.js"></script>
+<script src="../ops-engine.js"></script>
+<script src="../ops-ui.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+
+<script>
+CaseShell.mount('c-campus');
+
+(function(){
+  const Q=[
+    {q:'赶论文又要剪视频，优先看哪项？', a:['能效与续航（示例）','机身是否最薄','风扇灯效'], ok:0},
+    {q:'长时间开会在线协作，更该注意？', a:['摄像头与麦的降噪（示例）','包装是否好看','支架颜色'], ok:0},
+    {q:'本地跑小型 AI 助手，关键是？', a:['NPU / 加速能力（示例）','键盘透光面积','出厂贴膜'], ok:0},
+    {q:'宿舍插座紧张时，购买时要确认？', a:['电源与能效（示例）','是否附赠贴纸','箱体重量比赛用'], ok:0},
+    {q:'把作业工程交给机子后台处理，你期待？', a:['多核效率与散热策略（示例）','开机动画时长','脚垫材质'], ok:0}
+  ];
+  let i=0, me=0, foe=0;
+  const box=document.getElementById('qbox'), line=document.getElementById('scoreLine');
+  function render(){
+    if(i>=Q.length){
+      box.innerHTML='<h3 id="resultTitle">'+(me>=foe?'本轮领先':'对手稍稍领先')+'</h3><p>你 '+me+' 分 · 校园对手（模拟） '+foe+' 分。这是演示对战，不是真实排行。</p><button class="cs-cta" id="retry" type="button">再来一轮</button>';
+      document.getElementById('retry').onclick=()=>{ i=0; me=0; foe=0; render(); };
+      if(window.Ops && Ops.doTask){ /* no-op if not configured */ }
+      try{ Ops.track && Ops.track('games',1); }catch(e){}
+      return;
+    }
+    const q=Q[i];
+    box.innerHTML='<p style="color:var(--vi-primary-light);margin:0">第 '+(i+1)+' / '+Q.length+' 题</p><h3 style="margin:6px 0 10px;font-size:16px">'+CaseShell.esc(q.q)+'</h3>'+
+      q.a.map((t,idx)=>'<button class="cs-btn" data-i="'+idx+'" type="button" style="width:100%;text-align:left;margin-bottom:8px">'+CaseShell.esc(t)+'</button>').join('');
+    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+      const ok=+b.dataset.i===q.ok; if(ok) me+=2; else me+=0;
+      if(Math.random()<0.65) foe+=2; else foe+=0;
+      i++; render();
+    });
+    line.textContent='你 '+me+' · 对手 '+foe;
+  }
+  render();
+})();
+
+</script>
+</body>
+</html>

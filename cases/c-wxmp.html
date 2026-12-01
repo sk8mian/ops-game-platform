@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<script src="../brand-vi.js" data-game="c-wxmp"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<style></style>
+</head>
+<body>
+<div id="app">
+<div class="cs-pad">
+  <div data-vi-logo></div>
+  <h2>芯锐会员中心（示例）</h2>
+  <p>连续签到并点亮集卡。演示可直接点亮卡面；正式版应按任务解锁。不收集手机号或身份证。</p>
+  <div id="checkinRow" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  <button class="cs-cta" id="checkinBtn" type="button">今日签到</button>
+  <p id="ckMsg" style="margin:0;font-size:13px;color:var(--vi-muted)"></p>
+  <h3 style="margin:8px 0 0;font-size:14px">集卡（示例）</h3>
+  <div id="cards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+  <p id="setMsg" style="margin:0;font-size:13px"></p>
+</div>
+</div>
+<script src="../ops-config.js"></script>
+<script src="../ops-engine.js"></script>
+<script src="../ops-ui.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+
+<script>
+CaseShell.mount('c-wxmp');
+
+(function(){
+  const names=['性能','能效','轻薄','NPU','互联'];
+  const KEY='ops_case_stamps_v1';
+  let stamps={};
+  try{ stamps=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ stamps={}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(stamps)); }catch(e){} }
+  const row=document.getElementById('checkinRow');
+  function paintCk(){
+    const st=Ops.checkinStatus();
+    row.innerHTML = OPS_CONFIG.checkin.rewards.map((r,i)=>'<span class="cs-pill'+(st.streak>=i+1?' play':'')+'">第'+(i+1)+'天 +'+r+'</span>').join('');
+    const btn=document.getElementById('checkinBtn');
+    btn.disabled=st.done; btn.textContent=st.done?'今日已签':'今日签到';
+  }
+  document.getElementById('checkinBtn').onclick=()=>{
+    const r=Ops.checkin();
+    document.getElementById('ckMsg').textContent=r.ok?('签到成功 +'+r.points+' 积分（演示）'):r.msg;
+    paintCk();
+  };
+  const box=document.getElementById('cards');
+  function paintCards(){
+    box.innerHTML=names.map((n,i)=>{
+      const on=!!stamps[i];
+      return '<button class="cs-btn" data-card="'+i+'" type="button" style="min-height:72px;flex-direction:column;display:flex;align-items:center;justify-content:center;background:'+(on?'color-mix(in srgb,var(--vi-primary) 20%,transparent)':'transparent')+'">'+(on?'已点亮':'待点亮')+'<b>'+n+'</b></button>';
+    }).join('');
+    const n=Object.keys(stamps).length;
+    document.getElementById('setMsg').textContent = n>=5 ? '集齐 5 张：会员日礼包说明（示例，非正式发放）' : ('已点亮 '+n+'/5（演示可直接点亮）');
+    box.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{ stamps[b.dataset.card]=1; save(); paintCards(); });
+  }
+  paintCk(); paintCards();
+})();
+
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 <script src="../brand-vi.js" data-game="chip-3d"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#030714" />
-<title>芯片争霸 3D · Intel 新品闯关</title>
+<title>芯片争霸 3D · 芯锐新品闯关</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230068B5'/%3E%3Crect x='8' y='8' width='16' height='16' rx='2' fill='%2300C7FD'/%3E%3C/svg%3E" />
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -247,7 +247,7 @@
 
 <div class="screen menu on" id="startScreen"><div class="card menu-card"><div class="mc-info">
   <div class="vi-slot"><span data-vi-logo></span></div>
-  <div class="logo" id="sLogo">INTEL · NEW CHIP LAUNCH</div>
+  <div class="logo" id="sLogo">芯锐 · NEW CHIP LAUNCH</div>
   <div class="title" id="sTitle">芯片争霸 3D</div>
   <div class="sub" id="sSub">新芯出阵，制程为刃</div>
   <p class="how" id="sHow"></p>
@@ -316,10 +316,10 @@
 const CONFIG = {
   title: '芯片争霸 3D',
   subtitle: '新芯出阵，制程为刃',
-  logo: 'INTEL · NEW CHIP LAUNCH',
-  howTo: '左手摇杆（设置里可换拖动）操控「Intel 新芯」低空掠过晶圆，自动开火。捡道具升级制程与核心，右手点 NPU 一键清屏，连闯三关 Boss！',
-  playerName: 'Intel 新芯',
-  dieLabel: 'intel',
+  logo: '芯锐 · NEW CHIP LAUNCH',
+  howTo: '左手摇杆（设置里可换拖动）操控「芯锐新芯」低空掠过晶圆，自动开火。捡道具升级制程与核心，右手点 NPU 一键清屏，连闯三关 Boss！',
+  playerName: '芯锐新芯',
+  dieLabel: 'CHIP',
   dieSub: 'NEW CORE',
   startBtn: '启动新芯',
   winTitle: '新芯制霸！',
@@ -327,7 +327,7 @@ const CONFIG = {
   shareCta: '扫码来挑战我的新芯战力！',
   posterNote: '战力对比仅供娱乐，非真实性能排行 · 演示活动',
   colors: { primary: VI.c.primary, intel: VI.c.deep, accent: VI.c.accent, gold: VI.c.gold },
-  process: ['Intel 7', 'Intel 4', 'Intel 3', 'Intel 20A', 'Intel 18A'],
+  process: ['芯锐 T7', '芯锐 T4', '芯锐 T3', '芯锐 TA', '芯锐 TA+'],
   levels: {
     1: { title: '第 1 关 · 制程黎明', flavor: '先进封装初试锋芒', tint: VI.c.primary },
     2: { title: '第 2 关 · 能效战场', flavor: '光追洪流来袭，稳住护盾', tint: '#22ffb0' },
@@ -342,14 +342,14 @@ const CONFIG = {
   playerHp: 3,
   /* 产品介绍：没有官方参数，以下全部为占位示例，上线前请替换为官方口径 */
   product: {
-    name: 'Intel 新品芯片（示例名）',
+    name: '芯锐新品芯片（示例名）',
     tagline: '示例：为 AI PC 而生的新一代处理器',
     disclaimer: '示例文案，请替换为官方参数',
     features: [
       { id: 'cpu', icon: '🧠', title: 'CPU · 混合架构', short: '性能核 + 能效核', text: '示例：X 个性能核 + Y 个能效核，智能调度，重负载和轻办公两不误。', spec: '示例：最高 X.X GHz · XX 线程', tile: 'compute', color: VI.c.primary },
       { id: 'gpu', icon: '🎮', title: 'GPU · 新一代核显', short: '光追 · AI 超分', text: '示例：新一代核显架构，支持硬件光追与 AI 超分，轻薄本也能畅玩。', spec: '示例：X 个图形核心', tile: 'graphics', color: '#a78bfa' },
       { id: 'npu', icon: '⚡', title: 'NPU · AI 引擎', short: '端侧 AI 加速', text: '示例：独立 NPU 承担持续性 AI 负载，本地跑模型更省电、更私密。', spec: '示例：XX TOPS', tile: 'soc', color: VI.c.gold },
-      { id: 'process', icon: '🔬', title: '制程工艺', short: '先进制程（示例）', text: '示例：先进制程 + 背面供电 + 新型晶体管，带来更高密度与能效。', spec: '示例：Intel 18A', tile: 'base', color: VI.c.success },
+      { id: 'process', icon: '🔬', title: '制程工艺', short: '先进制程（示例）', text: '示例：先进制程 + 背面供电 + 新型晶体管，带来更高密度与能效。', spec: '示例：芯锐 TA+', tile: 'base', color: VI.c.success },
       { id: 'efficiency', icon: '🍃', title: '能效表现', short: '更长续航', text: '示例：低功耗岛设计，日常办公续航更长、风扇更安静。', spec: '示例：续航提升 XX%', tile: 'io', color: '#5effc4' },
       { id: 'ai', icon: '🤖', title: 'AI 算力', short: 'CPU + GPU + NPU 协同', text: '示例：三大引擎协同调度，平台总 AI 算力可达 XXX TOPS。', spec: '示例：平台总算力 XXX TOPS', tile: 'all', color: VI.c.accent },
     ],

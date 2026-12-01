@@ -9,8 +9,8 @@
  * ⚠ 本演示不收集手机号、身份证等个人信息，不涉及支付，不发放真实奖品。
  * ========================================================================== */
 window.OPS_CONFIG = {
-  version: '2026.11.25-demo',
-  campaignName: '芯片争霸 · Intel 新品上市季',
+  version: '2026.12.01-demo',
+  campaignName: '芯片争霸 · 芯锐新品上市季（示例品牌）',
   demoBanner: '演示用，正式活动需后端防刷与发奖',
   storageKey: 'ops_demo_state_v1',
 
@@ -112,7 +112,7 @@ window.OPS_CONFIG = {
   /* ---------- 9. 任务中心（每日 / 每周 / 成就） ----------
    * metric 由 ops-engine 自动统计：
    *   games 完成局数 | kills 击落数 | bossKills 击败 Boss 数 | levelClears 通关关数 | allClear 全通关次数
-   *   procMax 本局最高制程档位（0=Intel 7 … 4=18A，取最大值）| shares 分享次数 | checkins 签到次数
+   *   procMax 本局最高制程档位（0=芯锐 T7 … 4=芯锐 TA+，取最大值）| shares 分享次数 | checkins 签到次数
    *   checkinStreak 连续签到天数（取最大值）| draws 抽奖次数 | productViewed 看完产品介绍
    *   codeRedeems 输入平台口令次数 | worksApproved 投稿作品审核通过数 | teamGames 组队状态下完局数
    * action: 'code' / 'post' 的任务在任务中心里直接带输入框（口令 / 作品链接）。
@@ -165,7 +165,7 @@ window.OPS_CONFIG = {
     couponCost: 200,                                   // 积分兑换到店券
     couponName: '示例：到店体验满 300 减 50 券',
     couponValidDays: 7,
-    storeName: '示例：Intel 体验店（XX 广场店）',
+    storeName: '示例：芯锐体验店（XX 广场店）',
   },
 
 

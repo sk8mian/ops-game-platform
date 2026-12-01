@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<script src="../brand-vi.js" data-game="c-live"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<style>
+.live{display:flex;flex-direction:column;flex:1;min-height:480px}
+.stage{position:relative;height:210px;background:radial-gradient(circle at 50% 40%,#123 0%,#050816 70%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;overflow:hidden}
+.pulse{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid var(--vi-primary);animation:p 2.4s ease-out infinite;opacity:.5}
+@keyframes p{from{transform:scale(.4);opacity:.7}to{transform:scale(1.6);opacity:0}}
+.live-tag{position:absolute;left:10px;top:10px;font-size:11px;background:#c23;color:#fff;border-radius:4px;padding:2px 6px}
+.dock{padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px}
+.comments{height:88px;overflow:auto;font-size:12px;color:var(--vi-muted);border:1px solid var(--vi-line);border-radius:8px;padding:8px}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="live">
+  <div class="stage" id="stage"><span class="live-tag">演示直播中</span><div class="pulse"></div><strong>芯锐新品发布会（示意画面）</strong></div>
+  <div class="dock">
+    <div id="comments" class="comments" aria-live="polite"></div>
+    <form id="cmtForm" onsubmit="return false" style="display:flex;gap:6px">
+      <input id="cmt" maxlength="20" placeholder="本机评论，不上行" style="flex:1;min-height:44px;border-radius:8px;border:1px solid var(--vi-line);background:transparent;color:inherit;padding:0 10px;font-size:16px"/>
+      <button class="cs-btn" id="sendCmt" type="button">发送</button>
+    </form>
+    <p style="margin:0;font-size:12px;color:var(--vi-muted)">更看重哪项？（本机计票）</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="cs-btn" data-vote="性能" type="button">性能</button>
+      <button class="cs-btn" data-vote="能效" type="button">能效</button>
+      <button class="cs-btn" data-vote="轻薄" type="button">轻薄</button>
+    </div>
+    <p id="voteMsg" style="margin:0;font-size:13px"></p>
+    <button class="cs-cta" id="bagBtn" type="button">演示福袋</button>
+    <p id="bagMsg" style="margin:0;font-size:13px"></p>
+  </div>
+</div>
+</div>
+<script src="../ops-config.js"></script>
+<script src="../ops-engine.js"></script>
+<script src="../ops-ui.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+
+<script>
+CaseShell.mount('c-live');
+
+(function(){
+  const box=document.getElementById('comments');
+  const sim=['欢迎来到示例发布会','这是模拟评论，不是真实直播','卖点卡很好懂','想看能效对比'];
+  let i=0;
+  function add(t){ const p=document.createElement('div'); p.textContent=t; box.appendChild(p); box.scrollTop=box.scrollHeight; }
+  sim.forEach(add);
+  setInterval(()=>{ add('模拟评论 · '+(sim[i%sim.length])); i++; if(box.children.length>20) box.removeChild(box.firstChild); }, 2800);
+  document.getElementById('sendCmt').onclick=()=>{
+    const v=document.getElementById('cmt').value.trim(); if(!v) return;
+    add('我：'+v+'（仅本机）'); document.getElementById('cmt').value='';
+  };
+  const votes={性能:0,能效:0,轻薄:0}; let voted=false;
+  document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{
+    if(voted) return;
+    votes[b.dataset.vote]++; voted=true;
+    const t=Object.keys(votes).map(k=>k+' '+votes[k]).join(' · ');
+    document.getElementById('voteMsg').textContent='已投票（本机演示）：'+t;
+  });
+  const bag=document.getElementById('bagBtn'); let left=5, bagOn=false;
+  bag.onclick=()=>{
+    if(bagOn) return; bagOn=true; left=5; bag.disabled=true;
+    const iv=setInterval(()=>{
+      left--; bag.textContent=left>0?('开奖倒计时 '+left):'揭晓';
+      if(left<=0){ clearInterval(iv); bag.disabled=false; bag.textContent='已开奖（演示）';
+        document.getElementById('bagMsg').textContent='演示结果：示例壁纸包（非正式抽奖，无公示概率）'; }
+    },400);
+  };
+})();
+
+</script>
+</body>
+</html>

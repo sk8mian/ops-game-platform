@@ -1,0 +1,44 @@
+/* 案例 demo 共用：中性容器示意 + 品牌 VI 内容区。非正式任何平台官方界面。 */
+:root{--cs-chrome:#1a1c22;--cs-chrome-2:#2a2d36;--cs-line:#3a3d48;--cs-dim:#9aa0ae}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--vi-bg,#050816);color:var(--vi-text,#e8f0ff);font-family:var(--vi-font,system-ui,sans-serif)}
+body{padding:calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+.cs-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cs-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:1px solid var(--vi-line,rgba(120,170,255,.25));border-radius:8px;color:inherit;text-decoration:none;font-size:13px;background:transparent}
+.cs-back:hover{border-color:var(--vi-primary,#00c7fd)}
+.cs-top h1{font-size:16px;margin:0;font-weight:700;flex:1;min-width:140px}
+.cs-pills{display:flex;flex-wrap:wrap;gap:6px}
+.cs-pill{font-size:11px;border:1px solid var(--vi-line,rgba(120,170,255,.25));border-radius:6px;padding:3px 8px;color:var(--vi-muted,#8c9cc4)}
+.cs-pill.play{color:var(--vi-success,#3dff9a);border-color:color-mix(in srgb,var(--vi-success,#3dff9a) 40%,transparent)}
+.cs-pill.sim{color:var(--vi-warning,#ffcf6e);border-color:color-mix(in srgb,var(--vi-warning,#ffcf6e) 40%,transparent)}
+.cs-note{font-size:12px;line-height:1.55;color:var(--vi-warning,#ffcf6e);background:color-mix(in srgb,var(--vi-warning,#ffcf6e) 8%,transparent);border:1px solid color-mix(in srgb,var(--vi-warning,#ffcf6e) 28%,transparent);border-left:3px solid var(--vi-warning,#ffcf6e);border-radius:8px;padding:8px 10px;margin:0 0 12px}
+.cs-stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;max-width:960px;margin:0 auto}
+.cs-meta{font-size:13px;color:var(--vi-muted,#8c9cc4);line-height:1.6;border:1px solid var(--vi-line,rgba(120,170,255,.2));border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--vi-surface,#101630) 80%,transparent)}
+.cs-meta h2{margin:0 0 8px;font-size:13px;color:var(--vi-text,#e8f0ff)}
+.cs-meta dt{color:var(--vi-primary-light,#7af3ff);font-size:11px;margin-top:8px}
+.cs-meta dd{margin:2px 0 0}
+.cs-phone{width:min(390px,100%);margin:0 auto;border-radius:28px;border:1px solid var(--cs-line);background:#0b0d12;box-shadow:0 18px 40px #0006;overflow:hidden;min-height:520px;display:flex;flex-direction:column}
+.cs-phone.plain{border:0;border-radius:12px;box-shadow:none;background:transparent;width:100%;max-width:640px;min-height:0}
+.cs-chrome{flex:none;background:var(--cs-chrome);border-bottom:1px solid var(--cs-line);padding:8px 12px;display:flex;align-items:center;gap:8px;min-height:44px;color:#d5d8e0;font-size:12px}
+.cs-chrome .dot{width:8px;height:8px;border-radius:50%;background:#6ee7a8}
+.cs-chrome .caps{margin-left:auto;display:flex;gap:6px;align-items:center}
+.cs-chrome .caps i{display:block;width:18px;height:8px;border:1px solid #8b909c;border-radius:4px}
+.cs-chrome .caps b{display:block;width:22px;height:14px;border:1px solid #8b909c;border-radius:8px;font-weight:400}
+.cs-chrome small{color:var(--cs-dim);font-size:10px;letter-spacing:.4px}
+.cs-app{flex:1;min-height:420px;position:relative;background:var(--vi-bg,#050816);display:flex;flex-direction:column}
+.cs-app iframe{border:0;width:100%;height:min(72vh,680px);background:#000}
+.cs-phone.plain .cs-app iframe{height:min(80vh,760px);border-radius:12px}
+@media (max-width:760px){
+  body{padding:calc(8px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom))}
+  .cs-stage{grid-template-columns:1fr;gap:14px}
+  .cs-phone{width:100%;border-radius:16px;min-height:0}
+  .cs-meta{order:2}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* demo widgets */
+.cs-cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border:0;border-radius:10px;background:var(--vi-primary,#00c7fd);color:var(--vi-on-primary,#041022);font-weight:700;font-size:15px;cursor:pointer;width:100%;max-width:280px}
+.cs-cta[disabled]{opacity:.4}
+.cs-btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--vi-line,rgba(120,170,255,.28));background:transparent;color:inherit;font-size:13px;cursor:pointer}
+.cs-pad{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.cs-pad h2{margin:0;font-size:20px}
+.cs-pad p{margin:0;color:var(--vi-muted,#8c9cc4);font-size:13px;line-height:1.55}

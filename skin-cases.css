@@ -1,0 +1,16 @@
+/* 案例库页：在 theme + skin-plan 之上补筛选与卡片墙 */
+.k-app main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+#filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+#filters button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:7px;padding:8px 12px;min-height:44px;font-size:13px;cursor:pointer}
+#filters button[aria-pressed=true],#filters button.on{background:var(--panel3);color:var(--text);border-color:var(--brand)}
+.case-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
+@media (max-width:1650px){.case-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1250px){.case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.case-grid{grid-template-columns:1fr;gap:18px}}
+.case-grid .k-flip{min-height:240px}
+.case-grid .k-flip-face{min-height:200px}
+.case-grid h3{font-size:16px;font-weight:650;margin:8px 0 6px;display:block}
+.case-grid .why{font-size:13px;color:var(--muted);line-height:1.55}
+.case-grid .k-flip-back .why{color:var(--text-2)}
+#ovTable{margin-top:4px}
+.legend{font-size:12px;color:var(--muted);margin-top:10px}

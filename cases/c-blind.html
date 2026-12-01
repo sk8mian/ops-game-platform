@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<script src="../brand-vi.js" data-game="c-blind"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<style>
+.boxes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.box{width:88px;height:100px;border-radius:12px;border:1px solid var(--vi-line);background:linear-gradient(180deg,var(--vi-surface),var(--vi-bg-deep,#030714));color:inherit;font-weight:700;cursor:pointer}
+.box[disabled]{opacity:.6}
+.tabs{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="cs-pad">
+  <div data-vi-logo></div>
+  <h2>开盒 + 刮刮卡</h2>
+  <p>奖品均为<strong>示例</strong>。演示随机展示结果，<strong>不代表正式中奖率</strong>，也未使用未经提供的概率数字。</p>
+  <div class="tabs">
+    <button class="cs-btn" data-tab="box" type="button" id="tabBox">盲盒</button>
+    <button class="cs-btn" data-tab="scratch" type="button" id="tabScratch">刮刮卡</button>
+  </div>
+  <div id="boxView">
+    <div class="boxes">
+      <button class="box" data-box="0" type="button">盒 A</button>
+      <button class="box" data-box="1" type="button">盒 B</button>
+      <button class="box" data-box="2" type="button">盒 C</button>
+    </div>
+    <p id="boxMsg"></p>
+  </div>
+  <div id="scratchView" hidden>
+    <canvas id="scratch" width="320" height="180" style="width:100%;max-width:320px;border-radius:10px;touch-action:none;display:block;margin:0 auto"></canvas>
+    <p id="scMsg">用手指或鼠标刮开。结果为示例。</p>
+  </div>
+</div>
+</div>
+<script src="../ops-config.js"></script>
+<script src="../ops-engine.js"></script>
+<script src="../ops-ui.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+<script>
+CaseShell.mount('c-blind');
+
+(function(){
+  const DEMO=['示例：限定壁纸包','示例：积分 +50','示例：再来一次开启机会','示例：未中奖，谢谢参与'];
+  function pick(){ return DEMO[(Math.random()*DEMO.length)|0]; }
+  let opened=false;
+  document.querySelectorAll('[data-box]').forEach(b=>b.onclick=()=>{
+    if(opened) return; opened=true;
+    const r=pick();
+    document.getElementById('boxMsg').textContent='打开「'+b.textContent+'」：'+r+'。演示随机，非正式概率。';
+    document.querySelectorAll('[data-box]').forEach(x=>x.disabled=true);
+  });
+  const boxView=document.getElementById('boxView'), scView=document.getElementById('scratchView');
+  document.getElementById('tabBox').onclick=()=>{ boxView.hidden=false; scView.hidden=true; };
+  document.getElementById('tabScratch').onclick=()=>{ boxView.hidden=true; scView.hidden=false; drawScratch(); };
+  let drawn=false, prize='';
+  function drawScratch(){
+    if(drawn) return;
+    const cv=document.getElementById('scratch'), ctx=cv.getContext('2d');
+    prize=pick();
+    ctx.fillStyle='#0a1430'; ctx.fillRect(0,0,320,180);
+    ctx.fillStyle='#7af3ff'; ctx.font='bold 16px system-ui'; ctx.textAlign='center';
+    ctx.fillText(prize,160,90);
+    ctx.fillStyle='#8a93a6'; ctx.globalCompositeOperation='source-over';
+    /* cover */
+    ctx.fillStyle='#9aa3b5'; ctx.fillRect(0,0,320,180);
+    ctx.fillStyle='#2a3144'; ctx.font='14px system-ui'; ctx.fillText('刮开看看（示例）',160,90);
+    let down=false;
+    function scratch(e){
+      const r=cv.getBoundingClientRect(), p=e.touches?e.touches[0]:e;
+      const x=(p.clientX-r.left)*cv.width/r.width, y=(p.clientY-r.top)*cv.height/r.height;
+      ctx.globalCompositeOperation='destination-out';
+      ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2); ctx.fill();
+    }
+    cv.onpointerdown=e=>{ down=true; scratch(e); cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove=e=>{ if(down) scratch(e); };
+    cv.onpointerup=()=>{ down=false; document.getElementById('scMsg').textContent='结果：'+prize+'。演示随机，非正式概率。'; };
+    drawn=true;
+  }
+})();
+
+</script>
+</body>
+</html>

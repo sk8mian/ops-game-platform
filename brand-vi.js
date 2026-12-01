@@ -10,13 +10,16 @@
   'use strict';
   var BRAND = {
     note: '示例 VI，换品牌改这里',
-    name: '芯域科技（示例品牌）',
+    name: '芯锐（示例品牌）',
+    product: '芯锐',
+    tagline: '芯锐 · NEW CHIP LAUNCH',
+    process: ['芯锐 T7', '芯锐 T4', '芯锐 T3', '芯锐 TA', '芯锐 TA+'],
     /* Logo 位：src 填图片地址（svg/png，透明底）即可替换；留空则用 svg / text */
     logo: {
       src: '',
       svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="currentColor"/><path d="M9 2.5v3M12 2.5v3M15 2.5v3M9 18.5v3M12 18.5v3M15 18.5v3M2.5 9h3M2.5 12h3M2.5 15h3M18.5 9h3M18.5 12h3M18.5 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-      text: '示例品牌',
-      alt: '示例品牌 Logo（占位）'
+      text: '芯锐（示例）',
+      alt: '芯锐示例品牌 Logo（占位）'
     },
     colors: {
       primary: '#00c7fd',      // 主色：按钮、高亮、主角发光

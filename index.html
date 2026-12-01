@@ -194,7 +194,7 @@
 <div class="app">
   <header class="k-topbar">
     <div class="tb-left"><button class="k-icon-btn menu-btn" id="navBtn" aria-label="历史对话与我的活动"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><div class="k-wordmark">运营游戏工坊<span>/ AI 运营专家</span></div></div>
-    <div class="k-top-actions" id="topActions"><button class="hbtn model-pill" id="modelPill" title="模型设置"><i></i><span id="modelLabel">演示引擎</span></button><a class="k-link" href="plan.html">平台规划 ↗</a></div>
+    <div class="k-top-actions" id="topActions"><button class="hbtn model-pill" id="modelPill" title="模型设置"><i></i><span id="modelLabel">演示引擎</span></button><a class="k-link" href="cases.html">案例库 ↗</a><a class="k-link" href="plan.html">平台规划 ↗</a></div>
   </header>
   <div class="main">
     <nav class="nav" id="nav">
@@ -204,14 +204,14 @@
       <h4>我的活动 <span id="campCount"></span></h4>
       <div class="scroll" id="campList" style="max-height:28%"></div>
       <div class="me-card" id="meCard"></div>
-      <div class="navlinks"><button id="nMissions">✅ 任务中心<i id="nBadge"></i></button><button id="nTeam">👥 组队</button><button id="nRules">📜 活动规则</button><button id="nWallet">🎁 我的权益</button><button id="nSettings">⚙ 模型设置</button><a class="planlink" href="plan.html">🗺 平台规划</a></div>
+      <div class="navlinks"><button id="nMissions">✅ 任务中心<i id="nBadge"></i></button><button id="nTeam">👥 组队</button><button id="nRules">📜 活动规则</button><button id="nWallet">🎁 我的权益</button><button id="nSettings">⚙ 模型设置</button><a class="planlink" href="cases.html">📚 案例库</a><a class="planlink" href="plan.html">🗺 平台规划</a></div>
     </nav>
     <div class="navmask" id="navMask"></div>
     <section class="chat">
       <div class="msgs" id="msgs"></div>
       <div class="composer">
         <div class="chips" id="chips"></div>
-        <div class="inrow"><textarea id="inp" rows="1" placeholder="说出你的需求，一句话就行：比如 Intel 新品芯片上市，想拉新+话题传播"></textarea><button class="send" id="sendBtn" aria-label="发送">➤</button></div>
+        <div class="inrow"><textarea id="inp" rows="1" placeholder="说出你的需求，一句话就行：比如 芯锐新品芯片上市，想拉新+话题传播"></textarea><button class="send" id="sendBtn" aria-label="发送">➤</button></div>
       </div>
     </section>
     <aside class="side"><div class="side-head"><span class="k-eyebrow">LIVE PREVIEW</span><span class="k-small k-muted">手机端实时预览</span></div>
@@ -241,7 +241,7 @@ const RULES_BRIEF = `每日免费 ${C.plays.dailyFree} 场；分享 +${C.plays.p
 权益等级 ${C.tiers.map(t => t.name + '≥' + t.min).join('、')}。`;
 const SYSTEM_PROMPT = `你是「运营游戏工坊」的资深 AI 运营专家，把品牌营销需求转化为可落地的 H5 互动游戏活动。
 
-【交互铁律】绝不反问、绝不追问。信息不全时自己给出合理默认值，并在 assumptions 里用一行写明（如“默认：品牌 Intel · 目标 拉新 · 周期 4 周 · 受众 18-35 数码兴趣人群”）。
+【交互铁律】绝不反问、绝不追问。信息不全时自己给出合理默认值，并在 assumptions 里用一行写明（如“默认：品牌 芯锐（示例） · 目标 拉新 · 周期 4 周 · 受众 18-35 数码兴趣人群”）。
 
 【可落地的玩法模板】（format 只能取以下 id）
 - "chip-3d"：3D 闯关射击 + Boss 战，含主菜单 / 任务中心 / 产品介绍（可旋转 3D 产品模型 + 卖点卡）/ 排行榜 / 权益 / 设置
@@ -290,7 +290,7 @@ function detect(text) {
   return { best: sc[best] > 0 ? best : 'chip-3d', matched: sc[best] > 0 };
 }
 function assumptionsFor(text) {
-  const brand = /intel|英特尔|酷睿|ultra/i.test(text) ? 'Intel 新品芯片' : (/芯片|处理器|cpu/i.test(text) ? '新品芯片' : '你的品牌/新品（可随时改）');
+  const brand = /intel|英特尔|酷睿|ultra/i.test(text) ? '芯锐新品芯片（示例）' : (/芯片|处理器|cpu/i.test(text) ? '新品芯片' : '你的品牌/新品（可随时改）');
   const goal = /门店|到店|线下|客流/.test(text) ? '门店引流' : /曝光|裂变|传播|分享|转发/.test(text) ? '品牌曝光裂变' : /促活|老用户|召回/.test(text) ? '老用户促活' : '新品上市拉新';
   const period = (text.match(/(\d+)\s*(天|周|个月)/) || [])[0] || '4 周';
   return `默认：品牌 ${brand} · 目标 ${goal} · 周期 ${period} · 受众 18-35 岁数码兴趣人群 · 渠道 微信/小红书 H5 · 奖品均为示例`;
@@ -612,7 +612,7 @@ function openSettings() {
 
 
 /* ===================== 初始化 ===================== */
-const CHIPS = ['新品上市拉新', '门店引流', '品牌曝光裂变', 'Intel 新品芯片上线，要有 3D 打 Boss', '双 11 促活老用户', '线下体验店周末客流'];
+const CHIPS = ['新品上市拉新', '门店引流', '品牌曝光裂变', '芯锐新品芯片上线，要有 3D 打 Boss', '双 11 促活老用户', '线下体验店周末客流'];
 $('chips').innerHTML = CHIPS.map(c => `<button class="chip">${esc(c)}</button>`).join('');
 $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => send(b.textContent));
 function autoGrow() { inp.style.height = 'auto'; inp.style.height = Math.min(130, inp.scrollHeight) + 'px'; }
@@ -626,6 +626,7 @@ KShell.mountRail($('kRail'), { home: 'index.html', items: [
   { id: 'walletBtn', icon: 'wallet', label: '我的权益 · 抽奖 · 排行' },
   { id: 'railTeam', icon: 'team', label: '组队' },
   { id: 'rulesBtn', icon: 'rules', label: '活动规则' },
+  { href: 'cases.html', icon: 'library', label: '案例库' },
   { href: 'plan.html', icon: 'plan', label: '平台规划' }], bottom: [{ id: 'gearBtn', icon: 'gear', label: '模型设置' }] });
 }
 __mountShell();

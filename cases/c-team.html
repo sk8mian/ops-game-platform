@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<script src="../brand-vi.js" data-game="c-team"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<style></style>
+</head>
+<body>
+<div id="app">
+<div class="cs-pad">
+  <div data-vi-logo></div>
+  <h2>战队打 Boss</h2>
+  <p>先组队，再进入闯关。进度只计实际完局，点开链接不算。本页可邀请「模拟队友」演示。</p>
+  <div id="teamBox"></div>
+  <a class="cs-cta" id="goGame" href="../games/chip-3d.html" style="text-decoration:none;max-width:100%">进入 3D 闯关（累计全队伤害）</a>
+</div>
+</div>
+<script src="../ops-config.js"></script>
+<script src="../ops-engine.js"></script>
+<script src="../ops-ui.js"></script>
+<script src="../ops-team.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+
+<script>
+CaseShell.mount('c-team');
+
+OpsUI.injectStyles();
+const box = document.getElementById('teamBox');
+function paint(){ if (window.OpsTeam) OpsTeam.paint(box); }
+if (!Ops.myTeam()) Ops.createTeam('芯锐战队');
+paint();
+window.addEventListener('ops:team', paint);
+
+</script>
+</body>
+</html>
