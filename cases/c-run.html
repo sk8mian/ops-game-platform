@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<script src="../brand-vi.js"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<link rel="stylesheet" href="play.css"/>
+
+<script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+<style>#end.hide,#cover.hide{display:none}</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+CaseShell.mount('c-run');
+
+
+const app = document.getElementById('app');
+app.innerHTML = `<div class="play" id="play">
+  <div class="play-hud"><span>距离 <b id="dist">0</b></span><span>生命 <b id="hp">3</b></span></div>
+  <canvas id="cv" width="390" height="520"></canvas>
+  <div class="play-dock"><button type="button" id="jumpBtn">跳</button></div>
+  <div class="play-cover" id="cover">
+    <h2>芯速追核</h2>
+    <p>点击「跳」或点画面起跳，躲开粉色卡顿块，捡青色能效核。撞三次结束。示例玩法。</p>
+    <button class="cs-cta" id="startBtn" type="button">开始奔跑</button>
+  </div>
+  <div class="play-cover hide" id="end">
+    <h2 id="endTitle">本局结束</h2>
+    <p id="endMsg"></p>
+    <button class="cs-cta" id="retryBtn" type="button">再跑一局</button>
+  </div>
+</div>`;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let st, raf;
+function reset(){
+  st = { t:0, x:0, y:0, vy:0, on:true, hp:3, dist:0, dead:false, objs:[] };
+  spawn(160); spawn(240);
+}
+function spawn(at){
+  const kind = Math.random() < 0.45 ? 'hit' : 'coin';
+  st.objs.push({ at, kind, used:false, w: 28, h: kind==='hit'?36:22 });
+}
+function jump(){ if (!st || !st.on || st.dead) return; if (st.y<=0.01) st.vy = 11; }
+document.getElementById('jumpBtn').onclick = jump;
+cv.addEventListener('pointerdown', jump);
+function loop(){
+  raf = requestAnimationFrame(loop);
+  if (!st || !st.on) return;
+  const W=cv.width, H=cv.height, g=0.55, ground=H-90;
+  st.t++; st.x += 4.2 + st.t*0.004; st.dist = Math.floor(st.x/8);
+  st.vy -= g; st.y += st.vy; if (st.y<0){ st.y=0; st.vy=0; }
+  if (st.t % 48 === 0) spawn(st.x + 280 + Math.random()*80);
+  ctx.fillStyle = '#070b16'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = 'rgba(42,212,196,.25)'; ctx.lineWidth=2;
+  for(let i=0;i<8;i++){ const xx = -((st.x*0.5)%80)+i*80; ctx.beginPath(); ctx.moveTo(xx,ground+20); ctx.lineTo(xx+60,ground+20); ctx.stroke(); }
+  ctx.fillStyle = '#1a5f7a'; ctx.fillRect(0,ground+24,W,H);
+  const px=70, py=ground-20-st.y, pw=34, ph=34;
+  ctx.fillStyle = '#2ad4c4'; ctx.fillRect(px,py,pw,ph);
+  ctx.fillStyle = '#041022'; ctx.font='9px sans-serif'; ctx.fillText('CHIP', px+4, py+20);
+  st.objs.forEach(o=>{
+    const ox = 70 + (o.at - st.x), oy = o.kind==='hit' ? ground-o.h : ground-o.h-8;
+    if (ox < -40 || ox>W+40) return;
+    ctx.fillStyle = o.kind==='hit' ? '#ff8095' : '#73d7b1';
+    ctx.fillRect(ox, oy, o.w, o.h);
+    if (!o.used && ox < px+pw-4 && ox+o.w>px+4 && oy < py+ph && oy+o.h>py){
+      o.used = true;
+      if (o.kind==='hit'){ st.hp--; document.getElementById('hp').textContent=st.hp; if(st.hp<=0) over(); }
+      else { st.dist += 15; }
+    }
+  });
+  document.getElementById('dist').textContent = st.dist;
+  if (st.dist>=120 && !st.dead){ st.dead=true; over(true); }
+}
+function over(win){
+  st.on=false; st.dead=true;
+  document.getElementById('endTitle').textContent = win ? '跑完示范赛段' : '撞击过多';
+  document.getElementById('endMsg').textContent = '本局距离 ' + st.dist + '（示例成绩，非正式排行）。';
+  document.getElementById('end').classList.remove('hide');
+  document.getElementById('end').hidden = false;
+  document.getElementById('end').dataset.done = '1';
+}
+function start(){
+  document.getElementById('cover').classList.add('hide');
+  document.getElementById('end').classList.add('hide');
+  reset(); document.getElementById('hp').textContent='3';
+  cancelAnimationFrame(raf); loop();
+}
+document.getElementById('startBtn').onclick = start;
+document.getElementById('retryBtn').onclick = start;
+
+</script>
+<script src="../compliance-ui.js"></script>
+</body>
+</html>

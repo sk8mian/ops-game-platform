@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<script src="../brand-vi.js"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<link rel="stylesheet" href="play.css"/>
+<script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+<style>#end.hide,#cover.hide{display:none}</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+CaseShell.mount('c-beat');
+
+const app=document.getElementById('app');
+const KEYS=['剪','辑','卡','点'];
+// ~12s chart: [timeMs, lane]
+const CHART=[];
+for(let i=0;i<16;i++) CHART.push([900+i*700, i%4]);
+app.innerHTML=`<div class="play">
+  <div class="play-hud"><span>分数 <b id="sc">0</b></span><span>连击 <b id="combo">0</b></span></div>
+  <canvas id="cv" width="390" height="400"></canvas>
+  <div class="play-dock">${KEYS.map((k,i)=>`<button type="button" class="key" id="k${i}" data-k="${i}">${k}</button>`).join('')}</div>
+  <div class="play-cover" id="cover"><h2>剪辑卡点</h2><p>音符落到底线时点对应字。一局约 12 秒。示例节奏，未使用授权音乐。</p><button class="cs-cta" id="startBtn" type="button">开始卡点</button></div>
+  <div class="play-cover hide" id="end"><h2>这一轨剪完了</h2><p id="endMsg"></p><button class="cs-cta" id="retryBtn" type="button">再卡一轨</button></div>
+</div>`;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let t0=0, on=false, score=0, combo=0, hit=new Array(CHART.length).fill(0), raf;
+function start(){
+  t0=performance.now(); on=true; score=0; combo=0; hit=new Array(CHART.length).fill(0);
+  document.getElementById('cover').classList.add('hide');
+  document.getElementById('end').classList.add('hide');
+  cancelAnimationFrame(raf); loop();
+}
+document.getElementById('startBtn').onclick=start;
+document.getElementById('retryBtn').onclick=start;
+function tap(lane){
+  if(!on) return;
+  const now=performance.now()-t0;
+  let best=-1, bd=9999;
+  CHART.forEach((n,i)=>{ if(n[1]!==lane||hit[i]) return; const d=Math.abs(n[0]-now); if(d<bd){bd=d;best=i;} });
+  if(best>=0 && bd<220){ hit[best]=1; const add=bd<80?100:bd<140?70:40; score+=add; combo++; }
+  else { combo=0; }
+  document.getElementById('sc').textContent=score;
+  document.getElementById('combo').textContent=combo;
+}
+KEYS.forEach((_,i)=>document.getElementById('k'+i).onclick=()=>tap(i));
+window.addEventListener('keydown',e=>{ const m={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,Digit1:0,Digit2:1,Digit3:2,Digit4:3}; if(m[e.code]>=0) tap(m[e.code]); });
+function loop(){
+  raf=requestAnimationFrame(loop); if(!on) return;
+  const now=performance.now()-t0, W=cv.width,H=cv.height, line=H-48, laneW=W/4;
+  ctx.fillStyle='#070b16'; ctx.fillRect(0,0,W,H);
+  for(let i=0;i<4;i++){ ctx.fillStyle='rgba(42,212,196,.08)'; ctx.fillRect(i*laneW+1,0,laneW-2,H); }
+  ctx.strokeStyle='#2ad4c4'; ctx.strokeRect(4,line-14,W-8,28);
+  CHART.forEach((n,i)=>{
+    if(hit[i]) return;
+    const y = line - (n[0]-now)*0.28;
+    if(y<-30||y>H+30) return;
+    ctx.fillStyle='#f6c887'; ctx.beginPath(); ctx.arc((n[1]+0.5)*laneW, y, 14,0,Math.PI*2); ctx.fill();
+    if(now>n[0]+240 && !hit[i]) { hit[i]=-1; combo=0; }
+  });
+  if(now>CHART[CHART.length-1][0]+800){
+    on=false;
+    const ok=hit.filter(h=>h===1).length;
+    document.getElementById('end').classList.remove('hide');
+    document.getElementById('end').dataset.done='1';
+    document.getElementById('endMsg').textContent=`命中 ${ok}/${CHART.length}，分数 ${score}（示例）。保存成绩不发分享奖。`;
+  }
+}
+window.__beatAuto = async function(){
+  start();
+  const step=()=>{
+    const now=performance.now()-t0;
+    CHART.forEach((n,i)=>{ if(!hit[i] && Math.abs(n[0]-now)<80) tap(n[1]); });
+  };
+  const iv=setInterval(step,16);
+  return new Promise(r=>{ const w=setInterval(()=>{ if(!on){ clearInterval(iv); clearInterval(w); r(score);} },100); });
+};
+
+</script>
+<script src="../compliance-ui.js"></script>
+</body>
+</html>

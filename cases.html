@@ -8,7 +8,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="theme-color" content="#121216"/>
 <title>案例库 · 芯锐营销互动（示例品牌）</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121216'/%3E%3Cpath d='M9 22l7-12 7 12z' fill='none' stroke='%23ff4d6a' stroke-width='2.4'/%3E%3C/svg%3E"/>
 <link rel="stylesheet" href="theme.css"/>
 <link rel="stylesheet" href="skin-plan.css"/>
 <link rel="stylesheet" href="skin-cases.css"/>
@@ -19,7 +18,7 @@
 <div class="k-app">
 <header class="k-topbar">
   <div class="k-wordmark">运营游戏工坊<span>/ 案例库</span></div>
-  <div class="k-top-actions"><span class="k-dot"></span><span class="upd">更新于 2026-12-01（台北时间）</span><a class="k-link" href="index.html">返回工坊 ↗</a></div>
+  <div class="k-top-actions"><span class="k-dot"></span><span class="upd">更新于 2026-12-02（台北时间）</span><a class="k-link" href="index.html">返回工坊 ↗</a></div>
 </header>
 <main>
   <div class="hero k-view-enter">
@@ -28,7 +27,7 @@
         <nav class="k-breadcrumb" aria-label="位置"><a href="index.html">工坊</a><span>/</span><span>案例库</span></nav>
         <span class="k-eyebrow">CASE LIBRARY</span>
         <h1>营销互动案例库</h1>
-        <p>围绕示例品牌「芯锐」的不同营销目标，给出可玩的互动形态。游戏用品牌 VI；抖音/微信相关页只用中性容器示意，不仿冒官方界面，也不使用真实商标。更新于 2026-12-01（台北时间）。</p>
+        <p>围绕示例品牌「芯锐」的不同营销目标，给出可玩的互动形态。示例品牌与示例视觉，仅作演示，不使用真实商标。游戏用品牌 VI；抖音/微信相关页只用中性容器示意，不仿冒官方界面。更新于 2026-12-02（台北时间）。每个案例是不同玩法，不是同一游戏换皮。</p>
       </div>
       <div class="k-mini-metrics" id="mini"></div>
     </div>
@@ -42,9 +41,15 @@
     <p class="legend">「真实可玩」指本库里可走完流程；「模拟形态」指玩法示意，实际上线要换平台官方能力重做。</p>
   </section>
 
+  <section class="card" data-reveal id="typemap">
+    <h3>类型地图</h3>
+    <p class="lead">类型 — 平台 — 适合的营销目标 — 病毒机制。示例品牌与示例视觉，仅作演示，不用真实商标。类型判断来自内部调研底稿（不随演示站公开）；公开页不引用未核对的行业数字。</p>
+    <div class="tw" id="mapTable"></div>
+  </section>
+
   <section class="card" data-reveal id="wall">
     <h3>按营销目标看案例</h3>
-    <p class="lead">点卡片翻转看简介，再进入 demo。桌面悬停也可翻面，触屏用「看背面」。</p>
+    <p class="lead">封面来自 demo 实拍缩略图。卡片标明玩法、平台、目标、病毒机制和制作量。点「进入 demo」真玩，点「说明」看案例说明。</p>
     <div id="filters" role="toolbar" aria-label="按目标筛选"></div>
     <div class="case-grid" id="grid"></div>
   </section>
@@ -68,8 +73,12 @@
     ['平台形态', plats + ' 类容器']
   ].map(([k,v],i) => { const m=String(v).match(/^(\d+)\s*(.*)$/); return `<div class="k-ov-card k-reveal" style="--i:${i}"><span>${k}</span><strong>${m?m[1]:v}</strong><small>${m?m[2]:''}</small></div>`; }).join('');
 
-  const th = ['营销目标','互动类型','落地平台','可玩性','制作量','后端依赖','打开'];
-  const rows = CATALOG.map(c => `<tr><td>${esc(c.goal)}</td><td>${esc(c.type)}</td><td>${esc(c.platformLabel)}</td><td>${esc(c.playable)}</td><td>${esc(c.effort)}</td><td>${esc(c.backend)}</td><td><a class="k-link" href="${esc(c.href)}">试玩</a></td></tr>`).join('');
+  const mapHead = ['类型','平台','适合的营销目标','病毒机制'];
+  const mapRows = (window.CASE_TYPE_MAP || []).map(r => `<tr><td>${esc(r.type)}</td><td>${esc(r.platform)}</td><td>${esc(r.goal)}</td><td>${esc(r.viral)}</td></tr>`).join('');
+  $('mapTable').innerHTML = `<table class="cards"><thead><tr>${mapHead.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${mapRows}</tbody></table>`;
+
+  const th = ['营销目标','互动类型','落地平台','病毒机制','制作量','打开'];
+  const rows = CATALOG.map(c => `<tr><td>${esc(c.goal)}</td><td>${esc(c.type)}</td><td>${esc(c.platformLabel)}</td><td>${esc(c.viral||'')}</td><td>${esc(c.effort)}</td><td><a class="k-link" href="${esc(c.href)}">试玩</a></td></tr>`).join('');
   $('ovTable').innerHTML = `<table class="cards"><thead><tr>${th.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 
   let goal = '全部';
@@ -78,45 +87,33 @@
     $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { goal = b.dataset.g; filters(); cards(); });
   }
   function cards(){
-    const list = CATALOG.filter(c => goal === '全部' || c.goal === goal);
-    const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
-    $('grid').innerHTML = list.map((c,i) => `
-      <article class="k-flip k-reveal" style="--i:${i}" data-id="${esc(c.id)}">
-        <svg class="k-flip-outline" aria-hidden="true"><rect x="1" y="1" rx="11" pathLength="100"></rect></svg>
-        <div class="k-flip-rotor">
-          <div class="k-flip-face k-flip-front">
-            <span class="k-eyebrow">${esc(c.platformLabel)}</span>
-            <h3>${esc(c.title)}</h3>
-            <div class="dmeta"><span class="k-pill brand">${esc(c.goal)}</span><span class="k-pill">${esc(c.type)}</span><span class="k-pill ${c.playable.indexOf('模拟')>=0?'warn':'good'}">${esc(c.playable)}</span></div>
-            <p class="why">${esc(c.why)}</p>
+    const list = CATALOG.filter(c => goal==='全部' || c.goal===goal);
+    $('grid').innerHTML = list.map(c => `
+      <article class="case-card k-reveal">
+        <a class="thumb" href="${esc(c.href)}" aria-label="${esc(c.title)}">
+          <img src="${esc(c.thumb || 'cases/thumbs/placeholder.svg')}" alt="${esc(c.title)} 封面" width="390" height="520" loading="lazy"/>
+        </a>
+        <div class="body">
+          <h3>${esc(c.title)}</h3>
+          <div class="dmeta">
+            <span class="k-pill brand">${esc(c.type)}</span>
+            <span class="k-pill">${esc(c.platformLabel)}</span>
+            <span class="k-pill">${esc(c.goal)}</span>
           </div>
-          <div class="k-flip-face k-flip-back" aria-hidden="true">
-            <span class="k-eyebrow">怎么玩 · 上线还缺什么</span>
-            <p class="why"><span class="k">玩法</span> ${esc(c.play)}</p>
-            <p class="why"><span class="k">机制</span> ${esc(c.ops)}</p>
-            <p class="why"><span class="k">指标</span> ${esc(c.kpi)}</p>
-            <p class="why"><span class="k">上线</span> ${esc(c.ship)}</p>
+          <p class="why"><span class="k">病毒机制</span> ${esc(c.viral || '')}</p>
+          <p class="why"><span class="k">制作量</span> ${esc(c.effort)}</p>
+          <div class="foot">
+            <a class="k-btn k-btn--sm" href="${esc(c.href)}#csMeta">说明</a>
+            <a class="k-btn k-btn--sm k-btn--primary" href="${esc(c.href)}">进入 demo</a>
           </div>
-        </div>
-        <div class="k-flip-foot">
-          <button class="k-flip-toggle" type="button" aria-pressed="false">↻ 看背面</button>
-          <a class="k-btn k-btn--sm k-btn--primary" href="${esc(c.href)}">进入 demo</a>
         </div>
       </article>`).join('');
-    $('grid').querySelectorAll('.k-flip').forEach(card => {
-      let pinned = false; const tg = card.querySelector('.k-flip-toggle');
-      const flip = on => { card.classList.toggle('flipped', on); card.querySelector('.k-flip-front').setAttribute('aria-hidden', String(on)); card.querySelector('.k-flip-back').setAttribute('aria-hidden', String(!on)); tg.setAttribute('aria-pressed', String(on)); tg.textContent = on ? '↻ 看正面' : '↻ 看背面'; };
-      tg.onclick = (e) => { e.stopPropagation(); pinned = !card.classList.contains('flipped'); flip(pinned); };
-      if (canHover) { card.addEventListener('mouseenter', () => flip(true)); card.addEventListener('mouseleave', () => flip(pinned)); }
-    });
   }
   filters(); cards();
   KShell.mountRail(document.getElementById('kRail'), { home: 'index.html', items: [
     { href: 'index.html', icon: 'chat', label: 'AI 策划' },
-    { href: 'index.html#missions', icon: 'missions', label: '任务中心' },
-    { href: 'index.html#wallet', icon: 'wallet', label: '我的权益' },
-    { href: 'index.html#team', icon: 'team', label: '组队' },
     { id: 'railCases', icon: 'library', label: '案例库', active: true },
+    { href: 'components.html', icon: 'blocks', label: '标准组件' },
     { href: 'plan.html', icon: 'plan', label: '平台规划' }
   ]});
   document.getElementById('railCases').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });

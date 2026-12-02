@@ -63,4 +63,4 @@
 组队里程碑和「组队完成 1 局」是否发积分，只由 `ops-config.js` 里的 `team.rewardEnabled` 控制（默认 `false`，微信 UA 下强制关闭）。运行时改 `OPS_CONFIG.team.rewardEnabled` 不会生效。**改配置后必须重新测试并过审**，不能只改开关就上线。
 
 ## 营销互动案例库
-打开 [cases.html](cases.html) 查看 12 个结合示例品牌「芯锐」的营销互动案例。游戏使用品牌 VI（`brand-vi.js`）；抖音/微信相关页仅为中性容器示意，非正式官方界面。
+打开 [cases.html](cases.html) 查看 13 个结合示例品牌「芯锐」的营销互动案例（示例品牌与示例视觉，仅作演示）。玩法各不相同（跑酷、解谜、三消收纳、合成、放置、割草、节奏、人格海报、相机特效、直播互动、3D 闯关、组队、集卡），并带实拍缩略图与类型地图。完整调研底稿不随演示包发布。游戏使用品牌 VI（`brand-vi.js`）；抖音/微信相关页仅为中性容器示意，非正式官方界面。标准组件见 [components.html](components.html)。旧的 `index.html#missions` 等深链会跳到组件页对应模块。已下线的 `cases/c-store.html`、`c-flip.html`、`c-wheel.html` 会重定向回案例库。

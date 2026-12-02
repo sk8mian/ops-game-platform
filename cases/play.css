@@ -1,0 +1,22 @@
+/* 案例内玩法控件（不仿官方） */
+.play{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;background:radial-gradient(600px 280px at 50% -10%,color-mix(in srgb,var(--vi-primary,#2ad4c4) 22%,transparent),transparent 60%),var(--vi-bg,#050816);color:var(--vi-text,#e8f0ff)}
+.play-bar{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px;color:var(--vi-muted,#8c9cc4)}
+.play-bar b{color:var(--vi-primary-light,#7af3ff);font-size:14px}
+.play canvas{display:block;width:100%;flex:1;min-height:280px;touch-action:none;background:#070b16}
+.play-hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;pointer-events:none;font-size:12px}
+.play-dock{padding:10px;display:flex;gap:8px;flex-wrap:wrap}
+.play-dock button,.key{flex:1;min-height:44px;min-width:64px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--vi-primary,#2ad4c4),var(--vi-accent,#5b8cff));color:var(--vi-on-primary,#041022);font-weight:800;cursor:pointer}
+.play-dock button.ghost,.key.ghost{background:transparent;border:1px solid var(--vi-line,rgba(120,170,255,.3));color:inherit;font-weight:600}
+.play-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#050816e6;padding:24px;text-align:center;z-index:3}
+.play-cover h2{margin:0;font-size:22px}
+.play-cover p{margin:0;color:var(--vi-muted,#8c9cc4);font-size:13px;line-height:1.55}
+.play-cover[hidden],.play-cover.hide{display:none}
+.grid{display:grid;gap:4px;padding:8px;flex:1}
+.cell{border-radius:6px;border:1px solid rgba(120,170,255,.2);background:#101630;min-height:36px;cursor:pointer;color:inherit}
+.cell.on{background:color-mix(in srgb,var(--vi-primary,#2ad4c4) 55%,#0b1020);border-color:var(--vi-primary,#2ad4c4)}
+.cell.wall{background:#1a1d2a;opacity:.45;cursor:default}
+.cell.s{box-shadow:inset 0 0 0 2px #f6c887}
+.cell.t{box-shadow:inset 0 0 0 2px #73d7b1}
+.tray{display:flex;gap:4px;padding:8px;min-height:52px;border-top:1px solid rgba(120,170,255,.2)}
+.tile{border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;cursor:pointer;min-height:44px;border:1px solid rgba(255,255,255,.12)}
+.hint{padding:0 10px 8px;font-size:12px;color:var(--vi-muted,#8c9cc4)}

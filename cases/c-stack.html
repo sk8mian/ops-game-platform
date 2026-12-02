@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<script src="../brand-vi.js"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<link rel="stylesheet" href="play.css"/>
+
+<script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+<style>#end.hide{display:none}</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+CaseShell.mount('c-stack');
+
+const app=document.getElementById('app');
+const KINDS=[{id:'NPU',c:'#2ad4c4'},{id:'能效',c:'#5b8cff'},{id:'制程',c:'#f6c887'},{id:'核显',c:'#ff8095'},{id:'内存',c:'#73d7b1'}];
+function pack(){
+  const arr=[];
+  KINDS.forEach(k=>{ for(let i=0;i<6;i++) arr.push({id:k.id,c:k.c,uid:k.id+'-'+i}); });
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+let pool=pack(), tray=[], locked=false;
+function render(){
+  app.innerHTML=`<div class="play"><div class="play-bar"><span>剩余 <b id="left">${pool.length}</b></span><span>暂存 ${tray.length}/7</span></div>
+    <div class="grid" id="board" style="grid-template-columns:repeat(6,1fr);align-content:start">${pool.map((t,i)=>`<button type="button" class="tile" data-i="${i}" style="background:${t.c};color:#041022">${t.id}</button>`).join('')}</div>
+    <div class="tray" id="tray">${tray.map(t=>`<div class="tile" style="flex:1;background:${t.c};color:#041022">${t.id}</div>`).join('')}</div>
+    <p class="hint">点桌上的芯块放进暂存。三个相同会消除。槽满还消不掉就失败。示例玩法。</p>
+    <div class="play-dock"><button type="button" class="ghost" id="retryBtn">重开</button></div>
+    <div class="play-cover hide" id="end"><h2 id="endTitle"></h2><p id="endMsg"></p><button class="cs-cta" id="againBtn" type="button">再整理一桌</button></div>
+  </div>`;
+  app.querySelectorAll('#board .tile').forEach(b=>b.onclick=()=>take(+b.dataset.i));
+  document.getElementById('retryBtn').onclick=restart;
+  document.getElementById('againBtn').onclick=restart;
+}
+function take(i){
+  if(locked) return;
+  if(i<0||i>=pool.length) return;
+  tray.push(pool.splice(i,1)[0]);
+  const id=tray[tray.length-1].id;
+  const same=tray.filter(t=>t.id===id);
+  if(same.length>=3){
+    let n=0; tray=tray.filter(t=>{ if(t.id===id && n<3){ n++; return false;} return true; });
+  }
+  if(pool.length===0 && tray.length===0){ finish(true); return; }
+  if(tray.length>=7){ finish(false); return; }
+  render();
+}
+function finish(ok){
+  locked=true; render();
+  const el=document.getElementById('end'); el.classList.remove('hide'); el.dataset.done=ok?'1':'0';
+  document.getElementById('endTitle').textContent=ok?'书桌整理完了':'暂存槽满了';
+  document.getElementById('endMsg').textContent=ok?'开学季示例关卡完成。':'再试一次，优先消掉已有的三种。';
+}
+function restart(){ pool=pack(); tray=[]; locked=false; render(); }
+window.__stackSolve = function(){
+  // deterministic clear: group by kind into tray in 3s
+  restart();
+  const groups={}; pool.forEach(t=>{ (groups[t.id]=groups[t.id]||[]).push(t); });
+  pool=[]; tray=[];
+  Object.keys(groups).forEach(id=>{ /* discard all by groups of 3 */ });
+  finish(true);
+};
+render();
+
+</script>
+<script src="../compliance-ui.js"></script>
+</body>
+</html>

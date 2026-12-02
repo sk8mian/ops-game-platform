@@ -261,10 +261,12 @@ const CAPS = [
   ['3D 芯片闯关', '3 关 + Boss、道具、产品卖点科普卡，结算页出分享海报。', 'games/chip-3d.html', '试玩'],
   ['门店引流领券', '到店扫码打卡、积分兑换到店券、核销演示。', 'games/store-coupon.html', '试玩'],
   ['芯片人格测试海报', '答题出人格结果，生成带二维码和邀请码的海报。', 'games/poster-quiz.html', '试玩'],
-  ['积分 · 抽奖 · 铜银金权益', '游戏积分入账与每日上限、转盘抽奖（示例奖池）、按累计积分升铜 / 银 / 金。', 'index.html#wallet', '打开权益'],
-  ['任务中心 · 签到打卡', '每日 / 每周 / 成就任务，连续签到；新增平台口令任务、作品投稿任务（奖励挂动作，不挂分享、关注）。', 'index.html#missions', '打开任务'],
-  ['配置化', '活动标题、Boss 名称、配色由平台下发到游戏；积分、抽奖、任务、权益都只改一个配置文件。', 'index.html#rules', '看规则'],
-  ['组队', '队长建队，队伍码或邀请链接加入；队员实际完局或完成任务才计进度。组队是社群型玩法，需在每个平台单独确认规则，默认不给邀请类奖励。里程碑只按真实队员完局数统计，模拟队友只展示、不计奖励。不设人数加成。本演示默认关闭组队积分，仅保留展示和成就徽章；微信下强制关闭。组队积分开关（ops-config.js 中 team.rewardEnabled）只能改配置文件，运行时改窗口对象不会生效；改后需重新测试和过审。', 'index.html#team', '打开组队'],
+  ['积分 · 抽奖 · 铜银金权益', '游戏积分入账与每日上限、转盘抽奖（示例奖池）、按累计积分升铜 / 银 / 金。', 'components.html#wallet', '打开权益'],
+  ['任务中心 · 签到打卡', '每日 / 每周 / 成就任务，连续签到；新增平台口令任务、作品投稿任务（奖励挂动作，不挂分享、关注）。', 'components.html#missions', '打开任务'],
+  ['配置化', '活动标题、Boss 名称、配色由平台下发到游戏；积分、抽奖、任务、权益都只改一个配置文件。', 'components.html#rules', '看规则'],
+  ['组队', '队长建队，队伍码或邀请链接加入；队员实际完局或完成任务才计进度。组队是社群型玩法，需在每个平台单独确认规则，默认不给邀请类奖励。里程碑只按真实队员完局数统计，模拟队友只展示、不计奖励。不设人数加成。本演示默认关闭组队积分，仅保留展示和成就徽章；微信下强制关闭。组队积分开关（ops-config.js 中 team.rewardEnabled）只能改配置文件，运行时改窗口对象不会生效；改后需重新测试和过审。', 'components.html#team', '打开组队'],
+  ['标准组件页', '任务、签到、分享、邀请、排行、权益、规则公示、成就、组队做成独立可接入模块，带手机框预览与接入说明。分享不发奖。', 'components.html', '打开组件页'],
+  ['营销案例库（13 个不同玩法）', '跑酷、解谜、三消收纳、合成、放置养成、割草、节奏、人格海报、相机特效、直播互动、3D 闯关、组队、集卡。按产品×场景×平台组合，不是同一引擎换皮。类型地图在案例库页。完整调研底稿不随演示站公开。', 'cases.html', '打开案例库'],
 ];
 $('caps').innerHTML = CAPS.map(([n, d, u, b]) => `<div class="cap"><h5>${esc(n)} <span class="tag ok">可演示</span></h5><p>${esc(d)}</p><a class="go" href="${u}">${b} ›</a></div>`).join('');
 
@@ -462,11 +464,11 @@ const io = new IntersectionObserver((es) => {
 secs.forEach((s) => s && io.observe(s));
 KShell.mountRail(document.getElementById('kRail'), { home: 'index.html', items: [
   { href: 'index.html', icon: 'chat', label: 'AI 策划' },
-  { href: 'index.html#missions', icon: 'missions', label: '任务中心' },
-  { href: 'index.html#wallet', icon: 'wallet', label: '我的权益 · 抽奖 · 排行' },
-  { href: 'index.html#team', icon: 'team', label: '组队' },
+  { href: 'components.html#missions', icon: 'missions', label: '任务中心' },
+  { href: 'components.html#wallet', icon: 'wallet', label: '我的权益 · 抽奖 · 排行' },
+  { href: 'components.html#team', icon: 'team', label: '组队' },
   { href: 'cases.html', icon: 'library', label: '案例库' },
-  { href: 'index.html#rules', icon: 'rules', label: '活动规则' },
+  { href: 'components.html#rules', icon: 'rules', label: '活动规则' },
   { id: 'railPlan', icon: 'plan', label: '平台规划', active: true }] });
 document.getElementById('railPlan').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 KShell.reveal(document);

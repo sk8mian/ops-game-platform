@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<script src="../brand-vi.js"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<link rel="stylesheet" href="play.css"/>
+
+<script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+<style>#win.hide{display:none}</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+CaseShell.mount('c-wire');
+
+
+const app = document.getElementById('app');
+const LEVELS = [
+  { w:5,h:5,s:[0,2],t:[4,2], walls:[[2,0],[2,1],[2,3]] },
+  { w:6,h:6,s:[0,0],t:[5,5], walls:[[1,1],[1,2],[2,2],[3,1],[4,3],[2,4]] },
+  { w:7,h:7,s:[0,3],t:[6,3], walls:[[2,1],[2,2],[2,3],[2,4],[4,2],[4,3],[4,4],[4,5],[3,0],[3,6]] }
+];
+let lv=0, on=new Set();
+function key(x,y){return x+','+y;}
+function render(){
+  const L=LEVELS[lv], cells=[];
+  for(let y=0;y<L.h;y++) for(let x=0;x<L.w;x++){
+    const k=key(x,y), wall=L.walls.some(w=>w[0]===x&&w[1]===y);
+    const isS=x===L.s[0]&&y===L.s[1], isT=x===L.t[0]&&y===L.t[1];
+    cells.push(`<button type="button" class="cell${wall?' wall':''}${on.has(k)?' on':''}${isS?' s':''}${isT?' t':''}" data-x="${x}" data-y="${y}" ${wall?'disabled':''}>${isS?'电':isT?'芯':''}</button>`);
+  }
+  app.innerHTML = `<div class="play"><div class="play-bar"><span>关卡 <b>${lv+1}/3</b></span><span>把电源连到芯片，线不能走墙</span></div>
+    <div class="grid" style="grid-template-columns:repeat(${L.w},1fr)">${cells.join('')}</div>
+    <p class="hint">黄框是电源，绿框是芯片。点格子铺线，连通即过关。示例科普，非官方参数。</p>
+    <div class="play-dock"><button type="button" class="ghost" id="resetBtn">清空</button><button type="button" id="checkBtn">检查通路</button></div>
+    <div class="play-cover hide" id="win"><h2 id="winTitle">通路接通</h2><p id="winMsg"></p><button class="cs-cta" id="nextBtn" type="button">下一关</button></div>
+  </div>`;
+  app.querySelectorAll('.cell:not(.wall)').forEach(b=>b.onclick=()=>{
+    const k=key(+b.dataset.x,+b.dataset.y); if(on.has(k)) on.delete(k); else on.add(k); b.classList.toggle('on', on.has(k));
+  });
+  document.getElementById('resetBtn').onclick=()=>{ on=new Set([key(L.s[0],L.s[1]), key(L.t[0],L.t[1])]); render(); };
+  document.getElementById('checkBtn').onclick=check;
+}
+function neigh(x,y){return [[x+1,y],[x-1,y],[x,y+1],[x,y-1]];}
+function check(){
+  const L=LEVELS[lv];
+  const start=key(L.s[0],L.s[1]), goal=key(L.t[0],L.t[1]);
+  on.add(start); on.add(goal);
+  const seen=new Set(), q=[start];
+  while(q.length){
+    const k=q.pop(); if(seen.has(k)) continue; seen.add(k);
+    const [x,y]=k.split(',').map(Number);
+    neigh(x,y).forEach(([nx,ny])=>{
+      const kk=key(nx,ny);
+      if(on.has(kk) && !seen.has(kk)) q.push(kk);
+    });
+  }
+  if(seen.has(goal)){
+    document.getElementById('win').classList.remove('hide');
+    document.getElementById('winMsg').textContent = lv===2 ? '三关都接通了。这是示例关卡。' : '通路正确，进入下一关。';
+    document.getElementById('nextBtn').textContent = lv===2 ? '完成' : '下一关';
+    document.getElementById('nextBtn').onclick=()=>{
+      if(lv<2){ lv++; on=new Set(); const N=LEVELS[lv]; on.add(key(N.s[0],N.s[1])); on.add(key(N.t[0],N.t[1])); render(); }
+      else { document.getElementById('win').dataset.done='1'; document.getElementById('winTitle').textContent='科普关卡完成'; }
+    };
+  } else {
+    const n=document.querySelector('.hint'); n.textContent='还没接通。从电源开始，上下左右相邻的亮格才能传电。';
+  }
+}
+on=new Set(['0,2','4,2']);
+render();
+// expose a helper so tests can auto-solve a shortest path
+window.__solveWire = function(){
+  const L=LEVELS[lv];
+  const wall=new Set(L.walls.map(w=>key(w[0],w[1])));
+  const start=key(L.s[0],L.s[1]), goal=key(L.t[0],L.t[1]);
+  const prev={}, q=[start]; const seen=new Set([start]);
+  while(q.length){
+    const k=q.shift(); if(k===goal) break;
+    const [x,y]=k.split(',').map(Number);
+    neigh(x,y).forEach(([nx,ny])=>{
+      if(nx<0||ny<0||nx>=L.w||ny>=L.h) return;
+      const kk=key(nx,ny); if(wall.has(kk)||seen.has(kk)) return;
+      seen.add(kk); prev[kk]=k; q.push(kk);
+    });
+  }
+  on=new Set(); let cur=goal; while(cur){ on.add(cur); cur=prev[cur]; }
+  render();
+};
+
+</script>
+<script src="../compliance-ui.js"></script>
+</body>
+</html>

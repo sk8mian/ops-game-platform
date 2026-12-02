@@ -1,5 +1,7 @@
 /* index.html 布局 v2：左侧图标栏 + 顶栏 + 三栏（历史 | 对话 | 预览）。规范见 DESIGN.md §布局与栅格 */
-.app{margin-left:var(--rail);max-width:none;height:var(--vvh,100%);display:flex;flex-direction:column}
+.app{margin-left:var(--rail);max-width:none;height:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html,body{height:var(--vvh,100%)}
+body{display:flex;flex-direction:column;overflow:hidden}
 header.k-topbar{flex:none;height:calc(var(--topbar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--gutter) 0;gap:12px}
 .tb-left{display:flex;align-items:center;gap:12px;min-width:0}
 .menu-btn{display:grid}
@@ -136,11 +138,16 @@ details.spec h6{color:var(--text);font-size:12px;font-weight:600;margin:12px 0 2
   .hbtn.model-pill{width:44px;height:44px;padding:0;justify-content:center}
   .hbtn.model-pill span{display:none}
   .intro .k-mini-metrics{margin-top:16px}
+  /* 首页没有 .k-app：对话区必须自己为底部导航留白 */
+  /* 页脚 #cmp-foot 是 body 的 flex 子项，由它为底栏留白，避免和 .app 双重留白 */
+  .app{padding-bottom:0}
+  .main{padding-bottom:8px}
 }
 @media (max-height:620px){.k-brand{margin-bottom:8px}.k-rail-btn{margin:1px 0}.k-rail-ver{display:none}}
 @media (max-height:330px){header.k-topbar{display:none}}
 body.kb .k-rail{display:none}
-body.kb .app{margin-left:0}
+body.kb .app{margin-left:0;padding-bottom:0}
+body.kb .k-proto-foot,body.kb #cmp-foot{display:none}
 
 /* 对话列较窄时：页头改为上下排列；方向卡 ≥600 三列 */
 @container (max-width:760px){.intro{display:block}.intro .k-mini-metrics{margin-top:16px}}

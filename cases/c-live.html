@@ -1,87 +1,73 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="robots" content="noindex,nofollow"/>
-<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
-<link rel="icon" href="../favicon.ico" sizes="any"/>
 <meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>案例</title>
-<script src="../brand-vi.js" data-game="c-live"></script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<script src="../brand-vi.js"></script>
 <link rel="stylesheet" href="case-shell.css"/>
-<style>
-.live{display:flex;flex-direction:column;flex:1;min-height:480px}
-.stage{position:relative;height:210px;background:radial-gradient(circle at 50% 40%,#123 0%,#050816 70%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;overflow:hidden}
-.pulse{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid var(--vi-primary);animation:p 2.4s ease-out infinite;opacity:.5}
-@keyframes p{from{transform:scale(.4);opacity:.7}to{transform:scale(1.6);opacity:0}}
-.live-tag{position:absolute;left:10px;top:10px;font-size:11px;background:#c23;color:#fff;border-radius:4px;padding:2px 6px}
-.dock{padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px}
-.comments{height:88px;overflow:auto;font-size:12px;color:var(--vi-muted);border:1px solid var(--vi-line);border-radius:8px;padding:8px}
-</style>
-</head>
-<body>
-<div id="app">
-<div class="live">
-  <div class="stage" id="stage"><span class="live-tag">演示直播中</span><div class="pulse"></div><strong>芯锐新品发布会（示意画面）</strong></div>
-  <div class="dock">
-    <div id="comments" class="comments" aria-live="polite"></div>
-    <form id="cmtForm" onsubmit="return false" style="display:flex;gap:6px">
-      <input id="cmt" maxlength="20" placeholder="本机评论，不上行" style="flex:1;min-height:44px;border-radius:8px;border:1px solid var(--vi-line);background:transparent;color:inherit;padding:0 10px;font-size:16px"/>
-      <button class="cs-btn" id="sendCmt" type="button">发送</button>
-    </form>
-    <p style="margin:0;font-size:12px;color:var(--vi-muted)">更看重哪项？（本机计票）</p>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button class="cs-btn" data-vote="性能" type="button">性能</button>
-      <button class="cs-btn" data-vote="能效" type="button">能效</button>
-      <button class="cs-btn" data-vote="轻薄" type="button">轻薄</button>
-    </div>
-    <p id="voteMsg" style="margin:0;font-size:13px"></p>
-    <button class="cs-cta" id="bagBtn" type="button">演示福袋</button>
-    <p id="bagMsg" style="margin:0;font-size:13px"></p>
-  </div>
-</div>
-</div>
+<link rel="stylesheet" href="play.css"/>
 <script src="../ops-config.js"></script>
 <script src="sandbox.js"></script>
-<script src="../ops-engine.js"></script>
-<script src="../ops-ui.js"></script>
 <script src="catalog.js"></script>
 <script src="case-shell.js"></script>
-
+<style>#end.hide{display:none} input{font:inherit}</style>
+</head>
+<body>
+<div id="app"></div>
 <script>
 CaseShell.mount('c-live');
 
-(function(){
-  const box=document.getElementById('comments');
-  const prefix=(window.OPS_CONFIG&&OPS_CONFIG.cases&&OPS_CONFIG.cases.livePrefix)||'模拟评论';
-  const sim=[prefix+' · 欢迎来到示例发布会',prefix+' · 这是模拟评论，不是真实直播',prefix+' · 卖点卡很好懂',prefix+' · 想看能效对比'];
-  let i=0;
-  function add(t){ const p=document.createElement('div'); p.textContent=t; box.appendChild(p); box.scrollTop=box.scrollHeight; }
-  sim.forEach(add);
-  setInterval(()=>{ add(sim[i%sim.length]); i++; if(box.children.length>20) box.removeChild(box.firstChild); }, 2800);
-  document.getElementById('sendCmt').onclick=()=>{
-    const v=document.getElementById('cmt').value.trim(); if(!v) return;
-    const f=window.Ops&&Ops.filterText?Ops.filterText(v,20):{ok:true,text:v};
-    if(!f.ok){ document.getElementById('voteMsg').textContent=f.msg; return; }
-    add('我：'+f.text+'（仅本机）'); document.getElementById('cmt').value='';
-  };
-  const votes={性能:0,能效:0,轻薄:0}; let voted=false;
-  document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{
-    if(voted) return;
-    votes[b.dataset.vote]++; voted=true;
-    const t=Object.keys(votes).map(k=>k+' '+votes[k]).join(' · ');
-    document.getElementById('voteMsg').textContent='已投票（本机演示）：'+t;
-  });
-  const bag=document.getElementById('bagBtn'); let left=5, bagOn=false;
-  bag.onclick=()=>{
-    if(bagOn) return; bagOn=true; left=5; bag.disabled=true;
-    const iv=setInterval(()=>{
-      left--; bag.textContent=left>0?('开奖倒计时 '+left):'揭晓';
-      if(left<=0){ clearInterval(iv); bag.disabled=false; bag.textContent='已开奖（演示）';
-        document.getElementById('bagMsg').textContent='演示结果：示例壁纸包。演示用，正式活动需后端开奖防刷并公示概率。'+'未满 18 周岁请在监护人陪同下参与，具体口径以正式活动规则为准。'; }
-    },400);
-  };
-})();
+const app=document.getElementById('app');
+app.innerHTML=`<div class="play">
+  <div style="position:relative;background:#0b1020;min-height:180px;padding:16px">
+    <div style="font-size:12px;color:#8c9cc4">模拟直播画面 · 非正式官方界面</div>
+    <div style="margin-top:18px;font-size:22px;font-weight:800">芯锐 AI PC 发布会（示例）</div>
+    <div id="clock" style="margin-top:8px;color:#f6c887">福袋倒计时 --</div>
+  </div>
+  <div id="comments" style="flex:1;min-height:120px;overflow:auto;padding:8px 10px;font-size:12px;color:#c8cbd4"></div>
+  <div style="padding:8px 10px;border-top:1px solid rgba(120,170,255,.2)">
+    <div class="hint" style="padding:0 0 6px">卖点投票（示例，非正式参数）</div>
+    <div class="play-dock" style="padding:0">
+      <button type="button" id="voteA">投票 · 能效核</button>
+      <button type="button" id="voteB">投票 · NPU</button>
+    </div>
+    <div class="hint" id="voteMsg" style="padding:6px 0 0">当前票数仅计本机。</div>
+  </div>
+  <div style="padding:8px 10px" class="play-dock">
+    <input id="kwInput" placeholder="输入口令：芯锐发布" autocomplete="off" style="flex:2;min-height:44px;border-radius:8px;border:1px solid rgba(120,170,255,.3);background:#101630;color:inherit;padding:0 10px"/>
+    <button type="button" id="kwGo">发送</button>
+  </div>
+  <div class="play-dock" style="padding-top:0"><button type="button" id="bagBtn">参与演示福袋</button></div>
+  <p class="hint">演示抽奖需后端防刷。奖品与概率为示例。评论为模拟评论。不收集个人信息。口令互动在微信内的规则待核实。</p>
+  <div class="play-cover hide" id="end"><h2 id="endTitle">演示开奖</h2><p id="endMsg"></p><button class="cs-cta" id="closeEnd" type="button">知道了</button></div>
+</div>`;
+const sim=['模拟评论 · 画面很清楚','模拟评论 · 想了解能效表现','模拟评论 · 这是模拟评论，不是真实直播','模拟评论 · 预约通道在哪里（示例）'];
+const box=document.getElementById('comments'); let i=0, va=0,vb=0, joined=false, left=8;
+function add(t){ const p=document.createElement('div'); p.textContent=t; box.appendChild(p); box.scrollTop=box.scrollHeight; }
+add(sim[0]); add(sim[1]);
+setInterval(()=>{ i++; add(sim[i%sim.length]); },2600);
+function ticks(){
+  left=Math.max(0,left-1); document.getElementById('clock').textContent = left>0 ? ('演示福袋倒计时 '+left+' 秒') : '演示已开奖';
+  if(left===0){
+    const el=document.getElementById('end'); el.classList.remove('hide'); el.dataset.done='1';
+    document.getElementById('endTitle').textContent='演示开奖（非正式）';
+    document.getElementById('endMsg').textContent= joined ? '演示结果：示例壁纸包。演示用，正式活动需后端开奖防刷并公示概率。未满 18 周岁请在监护人陪同下参与，具体口径以正式活动规则为准。' : '你没有参与本轮演示福袋。';
+  } else setTimeout(ticks,1000);
+}
+setTimeout(ticks,400);
+document.getElementById('voteA').onclick=()=>{ va++; document.getElementById('voteMsg').textContent=`能效核 ${va} · NPU ${vb}（仅本机，示例）`; };
+document.getElementById('voteB').onclick=()=>{ vb++; document.getElementById('voteMsg').textContent=`能效核 ${va} · NPU ${vb}（仅本机，示例）`; };
+document.getElementById('kwGo').onclick=()=>{
+  const v=document.getElementById('kwInput').value.trim();
+  add('我：'+v);
+  if(v.includes('芯锐发布')){ joined=true; add('系统：口令正确，已登记演示福袋（示例）。'); }
+  else add('系统：口令不对。试试「芯锐发布」。');
+};
+document.getElementById('bagBtn').onclick=()=>{ joined=true; add('系统：已点击参与演示福袋。'); };
+document.getElementById('closeEnd').onclick=()=>document.getElementById('end').classList.add('hide');
 
 </script>
 <script src="../compliance-ui.js"></script>

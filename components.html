@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="favicon.ico" sizes="any"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#121216"/>
+<title>标准组件 · 运营游戏工坊</title>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="stylesheet" href="skin-plan.css"/>
+<link rel="stylesheet" href="components/components.css"/>
+<script src="shell.js"></script>
+</head>
+<body>
+<aside class="k-rail" id="kRail" aria-label="主导航"></aside>
+<div class="k-app">
+<header class="k-topbar">
+  <div class="k-wordmark">运营游戏工坊<span>/ 标准组件</span></div>
+  <div class="k-top-actions"><span class="k-dot"></span><span class="upd">更新于 2026-12-02（台北时间）</span><a class="k-link" href="index.html">返回工坊 ↗</a></div>
+</header>
+<main>
+  <div class="k-page-intro">
+    <div>
+      <nav class="k-breadcrumb" aria-label="位置"><a href="index.html">工坊</a><span>/</span><span>标准组件</span></nav>
+      <span class="k-eyebrow">STANDARD COMPONENTS</span>
+      <h1>可复用的活动组件</h1>
+      <p>任务、签到、分享、邀请、排行榜、权益/卡包、规则公示、成就、组队，作为小程序或小游戏的一部分独立接入。桌面在左侧切换组件，手机在页面底部切换（平台导航也改在底部，不挡住预览）。中间是可交互预览，右侧是配置与接入说明。分享不发奖励；组队积分受 <code>team.rewardEnabled</code> 控制。桌面布局遵循 Kairos 设计规范（左侧图标栏 + 顶栏 + 内容）。游戏内界面仍走品牌 VI。</p>
+    </div>
+  </div>
+  <div class="cmp-layout">
+    <nav class="cmp-nav" id="cmpNav" aria-label="组件列表"></nav>
+    <div class="phone" id="phone">
+      <div class="phone-bar"><span id="phoneTitle">预览</span><span class="muted">示意机框</span></div>
+      <div class="phone-body" id="phoneBody"></div>
+    </div>
+    <aside class="cmp-side" id="cmpSide"></aside>
+  </div>
+</main>
+<nav class="btab" id="btab" aria-label="组件快捷入口"></nav>
+</div>
+<script src="ops-config.js"></script>
+<script src="ops-engine.js"></script>
+<script src="ops-ui.js"></script>
+<script src="ops-team.js"></script>
+<script src="components/preview.js"></script>
+<script>
+KShell.mountRail(document.getElementById('kRail'), { home: 'index.html', items: [
+  { href: 'index.html', icon: 'chat', label: 'AI 策划' },
+  { href: 'cases.html', icon: 'library', label: '案例库' },
+  { href: 'components.html', icon: 'blocks', label: '标准组件', active: true },
+  { href: 'plan.html', icon: 'plan', label: '平台规划' }
+]});
+KShell.reveal(document);
+CmpPreview.boot();
+</script>
+<script src="compliance-ui.js"></script>
+</body>
+</html>

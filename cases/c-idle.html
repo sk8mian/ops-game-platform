@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>案例</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<script src="../brand-vi.js"></script>
+<link rel="stylesheet" href="case-shell.css"/>
+<link rel="stylesheet" href="play.css"/>
+
+<script src="../ops-config.js"></script>
+<script src="sandbox.js"></script>
+<script src="catalog.js"></script>
+<script src="case-shell.js"></script>
+<style>#end.hide{display:none}</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+CaseShell.mount('c-idle');
+
+const app=document.getElementById('app');
+const KEY='ops_case_idle_v1';
+const GOAL=40;
+let s={ power:0, click:1, auto:0, npu:0 };
+try{ const raw=localStorage.getItem(KEY); if(raw) s=Object.assign(s,JSON.parse(raw)); }catch(e){}
+let settled=false;
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} }
+function cost(k){ return k=== 'click' ? 10*Math.pow(1.35,s.click) : k==='auto' ? 40*Math.pow(1.4,s.auto) : 80*Math.pow(1.5,s.npu); }
+function paint(){
+  const el=document.getElementById('pow'); if(el) el.textContent=Math.floor(s.power);
+  const g=document.getElementById('goal'); if(g) g.textContent=Math.min(GOAL, Math.floor(s.power))+' / '+GOAL;
+}
+function showSettle(){
+  settled=true;
+  const el=document.getElementById('end');
+  if(!el) return;
+  el.classList.remove('hide');
+  el.dataset.done='1';
+  document.getElementById('endMsg').textContent='今日示范目标 '+GOAL+' 算力已达成。当前算力 '+Math.floor(s.power)+'，能效核 '+s.click+'，自动 '+s.auto+'，NPU '+s.npu+'（示例参数，非正式产品能力）。可继续养成。';
+}
+function maybeSettle(){ if(!settled && Math.floor(s.power)>=GOAL) showSettle(); }
+function render(){
+  app.innerHTML=`<div class="play" style="padding:12px;gap:10px">
+    <p class="hint" style="padding:0">示例养成，不是正式算力参数。数据只存在本机沙箱。今日示范目标：产出 ${GOAL} 算力后可看结算。</p>
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:12px;color:var(--vi-muted)">当前算力</div>
+      <div id="pow" style="font-size:40px;font-weight:800;color:var(--vi-primary-light)">${Math.floor(s.power)}</div>
+      <div class="hint" style="padding:0">点击 +${s.click} · 自动 +${(s.auto+s.npu*2).toFixed(1)}/秒 · 今日目标 <span id="goal">${Math.min(GOAL, Math.floor(s.power))} / ${GOAL}</span></div>
+    </div>
+    <button class="cs-cta" id="tapBtn" type="button" style="max-width:none">点击产出算力</button>
+    <div class="play-dock" style="padding:0;flex-direction:column">
+      <button type="button" id="upgClick">升级能效核（${Math.ceil(cost('click'))}）</button>
+      <button type="button" id="upgAuto">升级自动产出（${Math.ceil(cost('auto'))}）</button>
+      <button type="button" id="upgNpu">升级 NPU（${Math.ceil(cost('npu'))}）</button>
+      <button type="button" id="settleBtn">查看今日结算</button>
+    </div>
+    <p class="hint" style="padding:0" id="msg">底部 tab 为小程序形态示意，可切换查看。</p>
+    <div class="play-cover hide" id="end"><h2>今日结算</h2><p id="endMsg"></p><button class="cs-cta" id="closeEnd" type="button">继续养成</button></div>
+  </div>`;
+  document.getElementById('tapBtn').onclick=()=>{ s.power+=s.click; save(); paint(); maybeSettle(); };
+  const buy=(k,field)=>{ const c=cost(k); if(s.power<c){ document.getElementById('msg').textContent='算力还不够（示例）。'; return; } s.power-=c; s[field]+=1; save(); const keep=settled; render(); settled=keep; if(keep) document.getElementById('end').classList.add('hide'); };
+  document.getElementById('upgClick').onclick=()=>buy('click','click');
+  document.getElementById('upgAuto').onclick=()=>buy('auto','auto');
+  document.getElementById('upgNpu').onclick=()=>buy('npu','npu');
+  document.getElementById('settleBtn').onclick=()=>{ if(Math.floor(s.power)<GOAL){ document.getElementById('msg').textContent='还没达到今日示范目标 '+GOAL+' 算力。'; return; } showSettle(); };
+  document.getElementById('closeEnd').onclick=()=>{ document.getElementById('end').classList.add('hide'); };
+}
+render();
+setInterval(()=>{ s.power += (s.auto + s.npu*2)/5; save(); paint(); maybeSettle(); },200);
+document.addEventListener('click', (e)=>{
+  const tab=e.target.closest && e.target.closest('.cs-tab');
+  if(!tab) return;
+  document.querySelectorAll('.cs-tab').forEach(t=>t.classList.toggle('on', t===tab));
+  const i=+tab.dataset.tab; const msg=document.getElementById('msg');
+  if(!msg) return;
+  msg.textContent = i===1 ? '任务为示意：每日点满 20 次算力（不发分享奖）。' : i===2 ? '卡包为示意：正式到店券需后端发券。' : i===3 ? '我的：仅本机沙箱数据，可在组件页清除。' : '首页：点击养成。';
+});
+window.__idleSettle = function(){ s.power=Math.max(s.power,GOAL); save(); paint(); showSettle(); };
+
+</script>
+<script src="../compliance-ui.js"></script>
+</body>
+</html>

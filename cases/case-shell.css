@@ -42,3 +42,20 @@ body{padding:calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-are
 .cs-pad{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
 .cs-pad h2{margin:0;font-size:20px}
 .cs-pad p{margin:0;color:var(--vi-muted,#8c9cc4);font-size:13px;line-height:1.55}
+
+/* 抖音 / 微信中性容器差异（不仿官方视觉） */
+.cs-dy{background:#16161c;justify-content:space-between}
+.cs-dy .src{font-size:11px;color:#c8cbd4;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-dy .side{flex:none;border:1px solid #5a5e6a;border-radius:10px;padding:3px 8px;font-size:11px;color:#e6e8f0}
+.cs-dy-foot{flex:none;display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--cs-line);background:#14151b}
+.cs-dy-foot span{flex:1;text-align:center;font-size:11px;color:#c8cbd4;border:1px solid #3a3d48;border-radius:8px;padding:8px 4px;min-height:36px;display:flex;align-items:center;justify-content:center}
+.cs-wx{background:#1e1e24}
+.cs-wx .wx-title{font-size:13px;font-weight:650;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-wx-hint{flex:none;font-size:10px;color:#8b909c;padding:2px 10px;background:#14151b;border-bottom:1px solid var(--cs-line)}
+.cs-tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--cs-line);background:#16161c;min-height:52px}
+.cs-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:#8b909c;font-size:10px;min-height:52px;cursor:pointer}
+.cs-tab i{width:18px;height:18px;border-radius:5px;border:1px solid #5a5e6a}
+.cs-tab.on{color:#e8f0ff}
+.cs-tab.on i{background:var(--vi-primary,#2ad4c4);border-color:transparent}
+.cs-phone.dy,.cs-phone.wxmp,.cs-phone.wxgame{width:min(390px,100%)}
+.cs-pill{font-size:12px}
