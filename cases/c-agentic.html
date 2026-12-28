@@ -3,297 +3,534 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>胡闹办公室：准点下班大作战 · 2.5D 等距像素办公室 · 芯锐星湖轻薄本（示例）</title>
+<title>胡闹办公室：准点下班大作战 · HD-2D 像素剧情版 · 芯锐星湖轻薄本（示例）</title>
 <script>
 /* ==========================================================================
-   运营游戏配置中心（规则、数值、卖点文案与多平台开关都在这里改）
+   运营游戏配置中心（3 幕剧情、6 个任务、6 大卖点卡与多平台模式都在这里改）
    ========================================================================== */
 window.GAME_CONFIG = {
   brandName: '芯锐 · 星湖轻薄本（示例）',
   gameTitle: '胡闹办公室：准点下班大作战',
-  platformMode: 'h5', // 'h5' | 'bilibili-toy' | 'douyin' | 'wechat'（也支持 URL ?mode=toy / douyin / wechat）
-  roundSeconds: 75,
-  rushLastSeconds: 15,
-  eventIntervalSec: 20,     // 每隔多少秒来一次办公突发事件
-  eventDurationSec: 10,     // 每次突发事件持续秒数
-  eventSpeedBoost: 1.5,     // 突发事件期间我方轻薄本速度倍率
-  eventScoreMult: 2.0,      // 突发事件期间完成得分倍率
-  matchSpeedMult: 2.0,      // 专长对口（同色）速度倍率
-  ultimateDurationSec: 6.0,
-  ultimateChargePerTask: 20,
-  ultimateChargeMatchBonus: 8,
-  baseScore: 100,
-  maxActiveTasks: 5,
+  platformMode: 'h5', // 'h5' | 'bilibili-toy' | 'douyin' | 'wechat'（也支持 ?mode=toy / douyin / wechat）
   soundEnabled: true,
-  robots: [
-    { id: 'blue', name: '文案Agent', role: '文案纪要', color: '#2f6fe0', light: '#8fb6ff', dark: '#1d3f8f', hair: '#3b2a24',
-      tasks: ['会议纪要', '周报撰写', '双语邮件'] },
-    { id: 'orange', name: 'PPT Agent', role: 'PPT设计', color: '#f28a2e', light: '#ffc48a', dark: '#a34d0c', hair: '#6b3a1e',
-      tasks: ['急件PPT', '发布会海报', '配图设计'] },
-    { id: 'green', name: '表格Agent', role: '表格开发', color: '#2fae72', light: '#8fe0b8', dark: '#176b45', hair: '#1f1b22',
-      tasks: ['表格整理', '脚本自动化', '线上修Bug'] }
+  autoAdvanceCardSec: 6.0, // 卖点解锁卡自动继续秒数（玩家也可随时点按钮立刻继续）
+  microAnimSec: 1.55,      // 每完成一个任务的同画风像素微动画时长
+  agents: [
+    { id: 'blue',   name: '文案Agent', short: '文案', role: '周报 / 双语纪要', color: '#3b82f6', light: '#93c5fd', dark: '#1d4ed8', glow: 'rgba(59,130,246,0.55)' },
+    { id: 'orange', name: 'PPT Agent', short: 'PPT', role: '多开演示 / 改稿', color: '#f97316', light: '#fdba74', dark: '#c2410c', glow: 'rgba(249,115,22,0.55)' },
+    { id: 'green',  name: '表格Agent', short: '表格', role: '报表 / 数据协同', color: '#10b981', light: '#6ee7b7', dark: '#047857', glow: 'rgba(16,185,129,0.55)' }
   ],
-  desks: [
-    { label: '文档桌', color: '#3b82f6' },
-    { label: '设计桌', color: '#f97316' },
-    { label: '研发桌', color: '#22a06b' },
-    { label: '剪辑桌', color: '#8b5cf6' },
-    { label: '会议桌', color: '#14b8c4' }
+  acts: [
+    {
+      id: 'office',
+      actNo: 1,
+      timeLabel: '14:00',
+      sceneName: '午后开放工位',
+      badge: '第 1 幕 · 14:00 午后开放工位',
+      introDur: 2.5,
+      introTitle: '第 1 幕 · 周五 14:00 午后工位',
+      introSub: '急件涌来！翻开银白星湖轻薄本，3 只本地 AI 分身从屏幕里「嗖」地就位！',
+      npcName: '隔壁厚重本同事',
+      tasks: [
+        {
+          id: 't1',
+          index: 1,
+          title: 'AI 起草季度周报',
+          hint: '点任务卡或派「文案Agent」秒出初稿',
+          recommend: ['blue'],
+          workSec: 1.45,
+          event: null,
+          microAnim: 'report',
+          microCaption: '✨ 像素周报自动排版飞出！',
+          sellingPoint: {
+            index: 1,
+            tag: '卖点 1/6 · 示例文案',
+            icon: '📝',
+            title: '本地 AI 秒出初稿',
+            shortTitle: '本地 AI 初稿',
+            desc: '大纲丢给本地 AI 助手，3 秒吐出完整季度周报初稿，写材料不再抓耳挠腮。',
+            color: '#3b82f6',
+            bg: '#eff6ff'
+          }
+        },
+        {
+          id: 't2',
+          index: 2,
+          title: '多开 PPT + 报表 + 视频会',
+          hint: '隔壁风扇狂响！派「PPT Agent」静音多开',
+          recommend: ['orange'],
+          workSec: 1.55,
+          event: {
+            kind: 'fan',
+            banner: '🌀 突发：高负载风扇狂响警报！',
+            npcLine: '呼呼呼…太吵啦！',
+            heroLine: '星湖轻薄本 · 安静如风',
+            dur: 1.5
+          },
+          microAnim: 'silent',
+          microCaption: '🤫 静音微风波纹 · 安静不降频！',
+          sellingPoint: {
+            index: 2,
+            tag: '卖点 2/6 · 示例文案',
+            icon: '🤫',
+            title: '图书馆级静音多开',
+            shortTitle: '静音多开',
+            desc: 'PPT、大表、视频会一起跑依然安静不降频，隔壁厚重本呼呼响，你这边安静如风。',
+            color: '#06b6d4',
+            bg: '#ecfeff'
+          }
+        }
+      ]
+    },
+    {
+      id: 'meeting',
+      actNo: 2,
+      timeLabel: '16:00',
+      sceneName: '地下无网会议室',
+      badge: '第 2 幕 · 16:00 地下无网会议室',
+      introDur: 2.1,
+      introTitle: '第 2 幕 · 16:00 地下无网会议室',
+      introSub: '单手合上星湖轻薄本迈入会议室——墙角 Wi-Fi 瞬间炸出红叉！',
+      npcName: '对座厚重本同事',
+      tasks: [
+        {
+          id: 't3',
+          index: 3,
+          title: '断网现场整理双语纪要',
+          hint: '没网也不慌！派「文案Agent」离线出纪要',
+          recommend: ['blue'],
+          workSec: 1.55,
+          event: {
+            kind: 'wifi',
+            banner: '📶 突发：会议室断网 · 路由器炸红叉！',
+            npcLine: '404…连不上网啊！',
+            heroLine: '离线 AI 绿标 · 照常跑',
+            dur: 1.5
+          },
+          microAnim: 'offline',
+          microCaption: '🛡️ 离线绿盾亮起 · 双语纪要自动生成！',
+          sellingPoint: {
+            index: 3,
+            tag: '卖点 3/6 · 示例文案',
+            icon: '🛡️',
+            title: '离线 AI 断网照跑',
+            shortTitle: '离线 AI',
+            desc: '地下会议室没网也不慌，本地 AI 模型断网照常秒出双语会议纪要。',
+            color: '#10b981',
+            bg: '#ecfdf5'
+          }
+        },
+        {
+          id: 't4',
+          index: 4,
+          title: '客户突袭大改 8 版方案',
+          hint: '点任务卡派「PPT + 表格」双 Agent 并行冲刺！',
+          recommend: ['orange', 'green'],
+          workSec: 1.6,
+          event: null,
+          microAnim: 'multiagent',
+          microCaption: '⚡ 多路 Agent 光流同步改稿！',
+          sellingPoint: {
+            index: 4,
+            tag: '卖点 4/6 · 示例文案',
+            icon: '⚡',
+            title: '多 Agent 并行提速',
+            shortTitle: '多 Agent 协同',
+            desc: '1 个人 1 台轻薄本，同时跑多路 AI 助手协同改 PPT 与数据表，效率直接翻倍。',
+            color: '#f97316',
+            bg: '#fff7ed'
+          }
+        }
+      ]
+    },
+    {
+      id: 'train',
+      actNo: 3,
+      timeLabel: '17:40',
+      sceneName: '夕阳高铁车厢',
+      badge: '第 3 幕 · 17:40 夕阳高铁车厢',
+      introDur: 2.2,
+      introTitle: '第 3 幕 · 17:40 夕阳高铁车厢',
+      introSub: '拎本登上晚霞高铁！邻座厚重本只剩 3% 电量，疯狂找插座失败……',
+      npcName: '邻座厚重本乘客',
+      tasks: [
+        {
+          id: 't5',
+          index: 5,
+          title: '不插电算完超大财务报表',
+          hint: '车厢没插座！派「表格Agent」满电稳跑',
+          recommend: ['green'],
+          workSec: 1.55,
+          event: {
+            kind: 'battery',
+            banner: '🔌 突发：高铁没插座 · 邻座 3% 黑屏！',
+            npcLine: '哪有插座？！黑屏了…',
+            heroLine: '剩余 91% 电量 · 稳如泰山',
+            dur: 1.55
+          },
+          microAnim: 'battery',
+          microCaption: '🔋 91% 满电续航光环 · 稳稳算完！',
+          sellingPoint: {
+            index: 5,
+            tag: '卖点 5/6 · 示例文案',
+            icon: '🔋',
+            title: '不插电全天超长续航',
+            shortTitle: '超长续航',
+            desc: '从早工位到晚高铁，不带充电器也能稳稳撑满全天高强度办公。',
+            color: '#eab308',
+            bg: '#fefce8'
+          }
+        },
+        {
+          id: 't6',
+          index: 6,
+          title: '18:00 终稿交付 · 单手合盖下班！',
+          hint: '终极冲刺！点任务卡召唤 3 只 AI 分身齐飞收官',
+          recommend: ['blue', 'orange', 'green'],
+          workSec: 1.65,
+          event: null,
+          microAnim: 'finale',
+          microCaption: '🎉 DONE! 单手拎本 · 18:00 准点下班！',
+          sellingPoint: {
+            index: 6,
+            tag: '卖点 6/6 · 示例文案',
+            icon: '💼',
+            title: '单手拎走极致轻薄',
+            shortTitle: '极致轻薄',
+            desc: '超轻薄银白机身，单手合盖拎起就走，18:00 准点潇洒下班！',
+            color: '#6366f1',
+            bg: '#eef2ff'
+          }
+        }
+      ]
+    }
   ],
-  events: {
-    power: { name: '插线板跳闸·电量告急', icon: '🔌', banner: '🔌 插线板跳闸 · 电量告急！', sub: '厚重本同事黑屏喊「谁有充电器！」· 星湖轻薄本不插电照跑 1.5×', npc: '谁有充电器！', point: '全天超长续航' },
-    wifi:  { name: '公司 Wi-Fi 炸了', icon: '📶', banner: '📶 公司 Wi-Fi 炸了！', sub: '路由器闪红叉 · 普通本 404 转圈 · 本地 AI 照常秒出周报 1.5×', npc: '404…连不上', point: '离线 AI 办公' },
-    fan:   { name: '安静办公·风扇警报', icon: '🌀', banner: '🌀 安静办公 · 风扇警报！', sub: '厚重本风扇狂转「呼呼呼太吵了」· 星湖轻薄本安静多开不降频 1.5×', npc: '呼呼呼太吵了', point: '图书馆级静音' }
-  },
-  sellingPoints: [
-    { tag: '卖点 01 · 示例文案', title: '全天超长续航 · 不插电照跑', desc: '插线板一跳闸，厚重本同事到处找充电器；星湖轻薄本电量依旧充足，一整天开会、写稿、改表都不用惦记插座。', color: '#f59e0b', bg: '#fff7e0', icon: '🔋' },
-    { tag: '卖点 02 · 示例文案', title: '图书馆级静音散热', desc: '高负载多开时依然安静，不像厚重本风扇呼呼狂转。安静办公不吵同事，也不降频。', color: '#0ea5b7', bg: '#e3f8fa', icon: '🤫' },
-    { tag: '卖点 03 · 示例文案', title: '轻薄便携 · 拎起就走', desc: '银白色超轻薄机身，单手就能拎着在工位、会议室和茶水间之间穿梭，下班也能轻松带走。', color: '#6366f1', bg: '#eeeefe', icon: '💼' },
-    { tag: '卖点 04 · 示例文案', title: '离线 AI 办公 · 断网照样出活', desc: '公司 Wi-Fi 炸了，普通本只能 404 转圈；星湖轻薄本的本地 AI 助手照常秒出周报和会议纪要，文件不出本机。', color: '#2f6fe0', bg: '#e8f0ff', icon: '📡' }
-  ],
-  heroLabel: '你 · 星湖轻薄本',
-  npcLabel: '普通同事(单打独斗)',
-  // 3 段同画风像素过场动画（文案、时长都在这里改）
-  cutscenes: {
-    intro: {
-      duration: 3.5,
-      chapter: '过场 ① · 开场',
-      title: '周五 17:30 · 急件暴击',
-      subtitle: '周五 17:30 急件炸锅？翻开星湖轻薄本，本地召唤 3 个 AI 分身同时开干！',
-      pops: ['嗖！', '嗖！', '嗖！']
-    },
-    crisis: {
-      duration: 3.0,
-      chapter: '过场 ② · 突发危机',
-      leftTitle: '普通厚重本同事 · 单打独斗',
-      rightTitle: '你 · 星湖轻薄本 + 3 个 AI 分身',
-      power: { title: '插线板跳闸 · 电量告急', left: '没电交不了稿了！', right: '电量 95% · 全天续航', subtitle: '跳闸停电？厚重本黑屏趴窝，星湖轻薄本全天续航，3 个 AI 分身照样出稿！' },
-      wifi:  { title: '公司 Wi-Fi 炸了', left: '断网交不了稿了！', right: '本地 AI 离线照跑', subtitle: '断网了？普通本 404 转圈，星湖轻薄本本地 AI 离线照跑，文件不出本机！' },
-      fan:   { title: '安静办公 · 风扇警报', left: '呼呼呼太吵了！', right: '静音多开 · 不降频', subtitle: '厚重本风扇狂转吵翻天，星湖轻薄本图书馆级静音，AI 分身安静出稿！' }
-    },
-    ult: {
-      duration: 2.8,
-      chapter: '过场 ③ · 大招',
-      title: '准点下班冲刺！',
-      stamp: 'DONE!',
-      subtitle: '不插电 · 不断网 · 不吵人 —— 18:00 准点下班！'
-    },
-    skipLabel: '跳过 ▶▶'
-  },
   demoPerks: [
-    { tier: '铜牌示例权益', minScore: 600, reward: '「准点下班徽章」数字纪念贴纸（示例）', prob: '55%' },
-    { tier: '银牌示例权益', minScore: 1600, reward: '芯锐星湖轻薄本电脑包优惠券（示例）', prob: '35%' },
-    { tier: '金牌示例权益', minScore: 2800, reward: '芯锐星湖轻薄本体检官盲盒抽奖资格（示例）', prob: '10%' }
+    '🎁 示例权益：星湖轻薄本「准点下班」限定桌面壁纸包（示例）',
+    '☕ 示例权益：周五续命咖啡 15 元抵扣券（示例）',
+    '🏅 示例权益：AI 效率先锋实体金属徽章抽奖资格（示例）'
   ]
 };
 </script>
 <style>
 :root {
-  --ink: #1e1b2e;
-  --paper: #fffaf1;
-  --cream: #f6ead6;
-  --wood: #d9a86c;
-  --blue: #2f6fe0;
-  --sky: #bfe3f7;
+  --ink: #171626;
+  --paper: #fffaf2;
+  --panel: rgba(20, 22, 38, 0.88);
+  --panel-border: rgba(255, 255, 255, 0.16);
   --gold: #f6c445;
-  --coral: #ef6a5b;
-  --text: #1e1b2e;
+  --blue: #3b82f6;
+  --orange: #f97316;
+  --green: #10b981;
+  --coral: #ef5350;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
 html, body {
-  margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
-  background: #f3e3c8; color: var(--text);
+  margin: 0; padding: 0; width: 100%; height: 100dvh; height: 100vh; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: #121320; color: #f8fafc;
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  user-select: none; -webkit-user-select: none; touch-action: none;
 }
-body { display: flex; flex-direction: column; }
-.app-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; overflow: hidden; }
-
-/* ===== 明亮科技像素 UI：2px 硬阴影 + 像素角标 ===== */
+body > *:not(.app-shell) { flex: 0 0 auto; }
+.app-shell {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: 100%;
+  overflow: hidden; background: #121320;
+}
+/* 顶部 HUD */
 .hud-top {
-  flex: none; background: var(--paper); border-bottom: 3px solid var(--ink);
-  padding: 6px 12px; display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; flex-wrap: wrap; z-index: 12;
+  flex: 0 0 auto; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+  padding: 7px 12px;
+  background: linear-gradient(180deg, #1b1d32 0%, #141628 100%);
+  border-bottom: 2px solid #2b2f4d;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.35);
 }
-.hud-left, .hud-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.px-tag {
-  position: relative; display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 10px; background: #fff; color: var(--ink);
-  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
-  font-weight: 900; font-size: 13px;
-}
-.px-tag::before, .px-tag::after {
-  content: ""; position: absolute; width: 4px; height: 4px; background: var(--gold); border: 1px solid var(--ink);
-}
-.px-tag::before { left: -3px; top: -3px; }
-.px-tag::after { right: -3px; bottom: -3px; }
-.px-tag.score { background: var(--gold); }
-.px-tag.combo { background: #ffd9b8; }
-.px-tag.timer { background: #e3f1fb; }
-.px-tag.timer.urgent { background: var(--coral); color: #fff; animation: pulseTag 0.55s infinite alternate; }
-@keyframes pulseTag { from { transform: scale(1); } to { transform: scale(1.06); } }
-
+.hud-left, .hud-right { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .back-link {
-  text-decoration: none; color: var(--ink); font-weight: 800; font-size: 12px;
-  background: #e8f0ff; border: 2px solid var(--ink); padding: 4px 9px; box-shadow: 2px 2px 0 var(--ink);
+  display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+  padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 800;
+  color: #e2e8f0; background: #262a45; border: 1.5px solid #3f466e;
+  white-space: nowrap;
+}
+.back-link:hover { background: #32385c; }
+.act-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 900;
+  background: linear-gradient(135deg, #2b3563, #1e2444);
+  border: 1.5px solid #5c7cfa; color: #dbeafe; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+/* 6 颗卖点收集槽 */
+.sp-slots {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border-radius: 6px; background: #1e2238; border: 1.5px solid #363d61;
+  white-space: nowrap;
+}
+.sp-slots-lbl { font-size: 11px; font-weight: 900; color: #cbd5e1; margin-right: 2px; }
+.sp-dot {
+  width: 14px; height: 14px; border-radius: 4px;
+  background: #2b3152; border: 1.5px solid #495280;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 900; color: #64748b;
+  transition: transform 0.25s, background 0.25s, box-shadow 0.25s;
+}
+.sp-dot.lit {
+  background: var(--gold); border-color: #fff3c4; color: #171626;
+  box-shadow: 0 0 8px rgba(246,196,69,0.75); transform: scale(1.1);
 }
 .hud-btn, .hud-select {
-  background: #fff; color: var(--ink); border: 2px solid var(--ink);
-  padding: 4px 10px; font-weight: 900; font-size: 12px; cursor: pointer;
-  box-shadow: 2px 2px 0 var(--ink); font-family: inherit;
+  padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 800;
+  color: #f8fafc; background: #262a45; border: 1.5px solid #3f466e;
+  cursor: pointer; font-family: inherit; white-space: nowrap;
 }
-.hud-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
-.hud-btn.sell { background: var(--blue); color: #fff; }
-.hud-select option { background: #fff; color: var(--ink); }
+.hud-btn.sell { background: #3b2d12; border-color: #f6c445; color: #fde68a; }
+.hud-btn:hover { filter: brightness(1.12); }
 
+/* 舞台区：100% 铺满 */
 .stage-wrap {
-  flex: 1; min-height: 0; position: relative; width: 100%; overflow: hidden;
-  background: #f7ecd9;
+  position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden;
+  background: #0f111c;
 }
-#gameCanvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+#gameCanvas {
+  display: block; width: 100%; height: 100%; cursor: pointer;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
 
+/* 顶部事件横幅 / 跳过按钮 */
+.event-toast {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 14; pointer-events: none;
+  padding: 7px 16px; border-radius: 8px;
+  background: rgba(20, 22, 38, 0.92); border: 2px solid #f6c445;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  font-size: 13px; font-weight: 900; color: #fde68a;
+  white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis;
+  transition: opacity 0.25s, transform 0.25s;
+}
+.event-toast.hidden { opacity: 0; transform: translate(-50%, -10px); }
+
+.skip-btn {
+  position: absolute; top: 12px; right: 12px; z-index: 18;
+  padding: 6px 12px; border-radius: 6px;
+  background: rgba(20, 22, 38, 0.85); color: #fde68a;
+  border: 2px solid #f6c445; font-size: 12px; font-weight: 900;
+  cursor: pointer; font-family: inherit;
+}
+.skip-btn.hidden { display: none; }
+
+/* 卖点解锁卡（微动画播完后在舞台中下方弹出，不遮挡上方特写主角！） */
+.unlock-wrap {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  z-index: 22; width: min(500px, calc(100% - 20px));
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.unlock-wrap.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 18px); }
+.unlock-card {
+  position: relative; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.55), 4px 4px 0 var(--ink);
+  padding: 13px 16px 14px;
+}
+.unlock-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.unlock-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 900; color: #fff; background: #3b82f6;
+}
+.unlock-progress { font-size: 12px; font-weight: 900; color: #475569; }
+.unlock-body { display: flex; align-items: center; gap: 12px; }
+.unlock-icon {
+  flex: 0 0 46px; width: 46px; height: 46px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 24px;
+  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  background: #fef3c7;
+}
+.unlock-text { flex: 1 1 auto; min-width: 0; }
+.unlock-title { font-size: 17px; font-weight: 900; color: #171626; margin-bottom: 3px; line-height: 1.2; }
+.unlock-desc { font-size: 12.5px; font-weight: 700; color: #334155; line-height: 1.45; }
+.unlock-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.unlock-bar-bg { flex: 1; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; border: 1px solid #cbd5e1; }
+.unlock-bar-fill { height: 100%; width: 100%; background: #3b82f6; transition: width 0.1s linear; }
+.unlock-next-btn {
+  flex: 0 0 auto; padding: 7px 16px; border-radius: 8px;
+  background: var(--gold); color: var(--ink);
+  border: 2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  font-size: 13px; font-weight: 900; cursor: pointer; font-family: inherit;
+}
+.unlock-next-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+/* 底部 AI 分身指挥栏 */
 .hud-bottom {
-  flex: none; background: var(--paper); border-top: 3px solid var(--ink);
-  padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 12;
+  flex: 0 0 auto; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 12px;
+  background: linear-gradient(180deg, #171a2d 0%, #111322 100%);
+  border-top: 2px solid #2b2f4d;
 }
-.bot-roster { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; overflow-x: auto; }
-.bot-chip {
-  display: flex; align-items: center; gap: 7px; padding: 5px 10px;
-  background: #fff; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); cursor: pointer; flex: none;
+.task-banner-mini {
+  flex: 0 1 280px; min-width: 0;
+  display: flex; flex-direction: column; gap: 2px;
 }
-.bot-chip.selected { background: var(--gold); transform: translateY(-2px); }
-.bot-chip.busy { opacity: 0.8; }
-.bot-dot { width: 14px; height: 14px; border: 2px solid var(--ink); box-shadow: inset -2px -2px 0 rgba(0,0,0,0.18); }
-.bot-meta { line-height: 1.15; }
-.bot-name { font-size: 12px; font-weight: 900; }
-.bot-status { font-size: 10px; font-weight: 700; color: #6b6478; }
-
-.ult-btn {
-  position: relative; overflow: hidden; flex: none; min-width: 210px;
-  height: 40px; border: 2px solid var(--ink); background: #e8f0ff;
-  color: #3b4a6b; font-weight: 900; font-size: 13px;
-  cursor: pointer; box-shadow: 2px 2px 0 var(--ink); font-family: inherit;
+.task-mini-kicker { font-size: 10.5px; font-weight: 800; color: #94a3b8; }
+.task-mini-title {
+  font-size: 13px; font-weight: 900; color: #fef08a;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.ult-btn:disabled { cursor: default; }
-.ult-btn.ready { background: #fff; color: var(--ink); animation: ultPulse 0.7s infinite alternate; }
-@keyframes ultPulse {
-  from { box-shadow: 2px 2px 0 var(--ink), 0 0 0 rgba(47,111,224,0); }
-  to { box-shadow: 2px 2px 0 var(--ink), 0 0 0 4px rgba(47,111,224,0.35); }
+.agent-dock {
+  flex: 1 1 auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px;
 }
-.ult-fill { position: absolute; inset: 0 auto 0 0; width: 0%; background: linear-gradient(90deg, #8fb6ff, #bfe3f7 60%, #f6c445); transition: width 0.18s ease-out; }
-.ult-label { position: relative; z-index: 2; }
-
-.skip-cut {
-  position: absolute; top: 10px; right: 10px; z-index: 30;
-  background: #fffaf1; color: #1e1b2e; border: 2px solid #1e1b2e; box-shadow: 3px 3px 0 #1e1b2e;
-  padding: 6px 12px; font-weight: 900; font-size: 13px; cursor: pointer; font-family: inherit;
+.agent-btn {
+  position: relative; flex: 1 1 0; max-width: 195px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 9px;
+  background: #202540; border: 2px solid #39426b; color: #f8fafc;
+  cursor: pointer; font-family: inherit; text-align: left;
+  transition: transform 0.12s, border-color 0.2s, box-shadow 0.2s;
 }
-.skip-cut.hidden { display: none; }
-.skip-cut:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #1e1b2e; }
-
-.overlay {
-  position: absolute; inset: 0; z-index: 20;
+.agent-btn:hover { background: #272e50; }
+.agent-btn:active { transform: translateY(1px); }
+.agent-btn.recommended {
+  border-color: #f6c445;
+  box-shadow: 0 0 0 2px rgba(246,196,69,0.28), 0 0 14px rgba(246,196,69,0.32);
+  background: #292d4d;
+}
+.agent-btn.busy { opacity: 0.72; }
+.agent-dot {
+  flex: 0 0 26px; width: 26px; height: 26px; border-radius: 7px;
+  border: 2px solid rgba(255,255,255,0.65);
   display: flex; align-items: center; justify-content: center;
-  padding: 14px; background: rgba(255, 246, 230, 0.42);
+  font-size: 13px; font-weight: 900; color: #fff;
+}
+.agent-meta { min-width: 0; flex: 1; }
+.agent-name { font-size: 12.5px; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+.agent-role { font-size: 10.5px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-badge {
+  position: absolute; top: -8px; right: 6px;
+  padding: 1px 6px; border-radius: 999px;
+  background: #f6c445; color: #171626; border: 1.5px solid #171626;
+  font-size: 9.5px; font-weight: 900; display: none;
+}
+.agent-btn.recommended .rec-badge { display: inline-block; }
+
+/* 弹窗层（标题 / 卖点图鉴 / 通关结算） */
+.overlay {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center; padding: 14px;
+  background: rgba(11, 13, 24, 0.74); backdrop-filter: blur(4px);
 }
 .overlay.hidden { display: none; }
-.overlay.title-mode { background: rgba(255, 246, 230, 0.28); }
-
+.overlay.title-mode { background: radial-gradient(circle at 50% 42%, rgba(20,24,46,0.45), rgba(10,12,24,0.82)); }
 .title-hero {
-  text-align: center; max-width: 600px; width: 100%;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-  background: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
-  padding: 16px 18px 18px; position: relative;
+  width: 100%; max-width: 560px; text-align: center;
+  background: rgba(255, 250, 242, 0.96); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 14px;
+  box-shadow: 0 18px 45px rgba(0,0,0,0.5), 6px 6px 0 var(--ink);
+  padding: 20px 22px 22px; display: flex; flex-direction: column; align-items: center; gap: 11px;
 }
-.title-hero::before, .title-hero::after, .card::before, .card::after {
-  content: ""; position: absolute; width: 8px; height: 8px; background: var(--gold); border: 2px solid var(--ink);
-}
-.title-hero::before, .card::before { left: -5px; top: -5px; }
-.title-hero::after, .card::after { right: -5px; bottom: -5px; }
 .kicker {
-  display: inline-block; background: var(--blue); color: #fff;
-  font-weight: 900; font-size: 12px; letter-spacing: 0.6px;
-  padding: 4px 12px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  background: #e0e7ff; color: #1e3a8a; border: 1.5px solid #1e3a8a;
+  font-size: 11px; font-weight: 900; letter-spacing: 0.4px;
 }
 .arcade-title {
-  margin: 0; font-size: clamp(30px, 5.6vw, 48px); font-weight: 900;
-  letter-spacing: 2px; line-height: 1.1; color: #23407f;
-  text-shadow: 3px 3px 0 #f6c445, 4px 4px 0 var(--ink);
+  margin: 0; font-size: clamp(26px, 5vw, 40px); font-weight: 900;
+  letter-spacing: 2px; line-height: 1.1; color: #1e3a8a;
+  text-shadow: 3px 3px 0 #f6c445;
 }
-.arcade-sub { margin: 0; font-size: clamp(13px, 2.1vw, 16px); font-weight: 800; color: #3d3650; line-height: 1.5; max-width: 500px; }
-.tip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 540px; }
-.tip-box {
-  background: #fff; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
-  padding: 8px 6px; font-size: 12px; font-weight: 800; color: #3d3650; line-height: 1.35;
+.arcade-sub { margin: 0; font-size: 13.5px; font-weight: 800; color: #334155; line-height: 1.55; max-width: 470px; }
+.act-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.act-chip {
+  background: #fff; border: 2px solid var(--ink); border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--ink); padding: 7px 6px;
+  font-size: 11.5px; font-weight: 800; color: #334155; line-height: 1.35;
 }
-.tip-box b { color: var(--blue); display: block; font-size: 13px; margin-bottom: 2px; }
-
-.card {
-  position: relative; width: 100%; max-width: 560px; max-height: 94%;
-  overflow-y: auto; background: var(--paper); border: 3px solid var(--ink);
-  box-shadow: 5px 5px 0 var(--ink); padding: 18px 20px; color: var(--ink);
-}
-.card.wide { max-width: 860px; }
-.card h2 { margin: 10px 0 12px; font-size: 21px; font-weight: 900; color: #23407f; }
-.close-x {
-  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
-  background: var(--coral); color: #fff; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-weight: 900; cursor: pointer;
-}
+.act-chip b { display: block; color: #1e3a8a; font-size: 12.5px; margin-bottom: 2px; }
 .cta-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 11px 26px; background: var(--gold); color: var(--ink);
+  padding: 11px 28px; border-radius: 10px;
+  background: var(--gold); color: var(--ink);
   border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
   font-size: 16px; font-weight: 900; cursor: pointer; font-family: inherit;
 }
 .cta-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-.cta-btn.secondary { background: #e8f0ff; color: var(--ink); font-size: 14px; padding: 9px 18px; }
+.cta-btn.secondary { background: #e8f0ff; font-size: 13.5px; padding: 8px 16px; }
 
-.sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-.sp-card { border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 10px 12px; text-align: left; }
-.sp-tag { font-size: 11px; font-weight: 900; letter-spacing: 0.6px; margin-bottom: 4px; }
-.sp-title { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-.sp-desc { font-size: 12.5px; color: #4a4458; line-height: 1.5; }
+.card {
+  position: relative; width: 100%; max-width: 620px; max-height: 94%;
+  overflow-y: auto; background: var(--paper); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--ink); padding: 18px 20px;
+}
+.card.wide { max-width: 880px; }
+.card h2 { margin: 8px 0 12px; font-size: 20px; font-weight: 900; color: #1e3a8a; }
+.close-x {
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 8px;
+  background: var(--coral); color: #fff; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  font-weight: 900; cursor: pointer;
+}
+.sp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
+.sp-card {
+  border: 2px solid var(--ink); border-radius: 9px; box-shadow: 2px 2px 0 var(--ink);
+  padding: 9px 11px; text-align: left;
+}
+.sp-card.locked { opacity: 0.55; filter: grayscale(0.45); }
+.sp-tag { font-size: 10.5px; font-weight: 900; margin-bottom: 3px; }
+.sp-title { font-size: 14px; font-weight: 900; display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+.sp-desc { font-size: 12px; color: #334155; line-height: 1.45; }
 
-.res-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
+.res-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; align-items: start; margin-top: 10px; }
 .res-hero {
   display: flex; align-items: center; justify-content: space-between;
-  background: var(--gold); color: var(--ink); border: 2px solid var(--ink);
+  background: var(--gold); color: var(--ink); border: 2px solid var(--ink); border-radius: 10px;
   box-shadow: 3px 3px 0 var(--ink); padding: 10px 14px; margin-bottom: 10px;
 }
-.res-rank { font-size: 20px; font-weight: 900; }
-.res-score { font-size: 28px; font-weight: 900; }
-.res-map { display: grid; gap: 7px; margin-bottom: 10px; }
-.res-map-item { background: #fff; border: 2px solid var(--ink); padding: 8px 10px; font-size: 12.5px; line-height: 1.45; }
-.tag-sp { color: var(--blue); font-weight: 900; font-size: 11.5px; }
-.perk-box { background: #fff7e0; border: 2px dashed #c9962a; padding: 9px 11px; margin-bottom: 12px; }
-.perk-note { font-size: 11px; color: #8a6410; font-weight: 800; margin-bottom: 6px; }
-.perk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+.res-rank { font-size: 19px; font-weight: 900; }
+.res-score { font-size: 26px; font-weight: 900; }
+.res-sp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+.res-sp-item {
+  background: #fff; border: 2px solid var(--ink); border-radius: 8px;
+  padding: 7px 9px; font-size: 11.5px; line-height: 1.38;
+}
+.res-sp-item b { display: block; font-size: 12.5px; color: #1e3a8a; margin-bottom: 2px; }
+.perk-box { background: #fff7e0; border: 2px dashed #c9962a; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.perk-note { font-size: 11px; color: #8a6410; font-weight: 800; margin-bottom: 5px; }
+.perk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; }
 .res-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .badge-wrap {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
-  background: #e8f0ff; border: 2px solid var(--ink); padding: 10px;
+  background: #e8f0ff; border: 2px solid var(--ink); border-radius: 10px; padding: 10px;
 }
-#badgeCanvas { width: 100%; max-width: 240px; height: auto; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+#badgeCanvas { width: 100%; max-width: 230px; height: auto; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); border-radius: 6px; }
 
-@media (max-width: 720px) {
-  .overlay { padding: 8px; }
-  .card { padding: 12px 12px; }
-  .card.wide .badge-wrap { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-  .card.wide #badgeCanvas { max-width: 120px; }
-  .res-map-item { padding: 6px 8px; font-size: 12px; }
-  .hud-top { padding: 5px 8px; gap: 5px; }
-  .px-tag { padding: 3px 8px; font-size: 11.5px; }
-  .hud-btn, .hud-select { padding: 3px 7px; font-size: 11px; }
-  .back-link { padding: 3px 6px; }
-  .hud-bottom { padding: 6px 8px; flex-direction: column; align-items: stretch; gap: 6px; }
-  .ult-btn { width: 100%; min-width: 0; height: 36px; font-size: 12px; }
-  .bot-chip { padding: 4px 7px; flex: 1; }
-  .bot-roster { overflow: visible; }
-  .res-grid { grid-template-columns: 1fr; }
-  .sp-grid { grid-template-columns: 1fr; }
-  .tip-row { gap: 5px; }
-  .tip-box { font-size: 11px; padding: 6px 4px; }
-  .title-hero { padding: 12px 10px 14px; gap: 8px; }
+/* 手机竖屏响应式 */
+@media (max-width: 760px) {
+  .hud-top { padding: 5px 7px; gap: 4px; flex-wrap: wrap; }
+  .hud-left { flex: 1 1 auto; gap: 4px; }
+  .hud-right { gap: 4px; }
+  .back-link { padding: 3px 6px; font-size: 11px; }
+  .act-pill { padding: 3px 7px; font-size: 11px; }
+  .sp-slots { padding: 3px 6px; gap: 3px; }
+  .sp-slots-lbl { display: none; }
+  .sp-dot { width: 12px; height: 12px; font-size: 8px; }
+  .hud-btn, .hud-select { padding: 3px 6px; font-size: 11px; }
+  .hud-bottom { flex-direction: column; align-items: stretch; gap: 5px; padding: 6px 8px; }
+  .task-banner-mini { flex: 0 0 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; }
+  .task-mini-title { font-size: 12px; }
+  .agent-dock { justify-content: space-between; gap: 5px; }
+  .agent-btn { padding: 5px 6px; gap: 5px; max-width: none; }
+  .agent-dot { flex: 0 0 22px; width: 22px; height: 22px; font-size: 11px; }
+  .agent-name { font-size: 11.5px; }
+  .agent-role { display: none; }
+  .unlock-card { padding: 10px 12px; }
+  .unlock-title { font-size: 15px; }
+  .unlock-desc { font-size: 11.5px; }
+  .res-grid, .sp-grid, .res-sp-grid { grid-template-columns: 1fr; }
+  .card { padding: 13px 13px; }
+  .card.wide #badgeCanvas { max-width: 150px; }
+  .title-hero { padding: 14px 12px 16px; gap: 8px; }
+  .act-strip { gap: 5px; }
+  .act-chip { font-size: 10.5px; padding: 5px 4px; }
 }
 </style>
 </head>
@@ -303,12 +540,19 @@ body { display: flex; flex-direction: column; }
   <header class="hud-top">
     <div class="hud-left">
       <a class="back-link" href="../cases.html">← 案例库</a>
-      <div class="px-tag score"><span>⭐ <b id="uiScore">0</b></span></div>
-      <div class="px-tag combo"><span>🔥 <b id="uiCombo">0×</b></span></div>
-      <div class="px-tag timer" id="uiTimerPill"><span>⏱ <b id="uiTimer">75</b>s</span></div>
+      <div class="act-pill" id="uiActBadge">第 1 幕 · 14:00 午后开放工位</div>
+      <div class="sp-slots" title="卖点收集进度">
+        <span class="sp-slots-lbl">卖点</span>
+        <span class="sp-dot" data-slot="1">1</span>
+        <span class="sp-dot" data-slot="2">2</span>
+        <span class="sp-dot" data-slot="3">3</span>
+        <span class="sp-dot" data-slot="4">4</span>
+        <span class="sp-dot" data-slot="5">5</span>
+        <span class="sp-dot" data-slot="6">6</span>
+      </div>
     </div>
     <div class="hud-right">
-      <button class="hud-btn sell" id="btnSell" type="button">✨ 轻薄本卖点</button>
+      <button class="hud-btn sell" id="btnSell" type="button">✨ 图鉴 <span id="uiSpCount">0/6</span></button>
       <select class="hud-select" id="selPlatform" aria-label="平台模式">
         <option value="h5">标准 H5</option>
         <option value="bilibili-toy">B站 Toy 纯净</option>
@@ -321,64 +565,89 @@ body { display: flex; flex-direction: column; }
 
   <main class="stage-wrap" id="stageWrap">
     <canvas id="gameCanvas"></canvas>
-    <button class="skip-cut hidden" id="btnSkipCut" type="button">跳过 ▶▶</button>
+    <div class="event-toast hidden" id="eventToast"></div>
+    <button class="skip-btn hidden" id="btnSkip" type="button">跳过 ▶▶</button>
 
-    <div class="overlay title-mode" id="startOverlay">
-      <div class="title-hero">
-        <div class="kicker">芯锐 · 星湖轻薄本办公实测（示例）· 2.5D 等距像素办公室</div>
-        <h1 class="arcade-title">胡闹办公室</h1>
-        <p class="arcade-sub"><b>准点下班大作战</b><br>你 1 个人 + 1 台星湖轻薄本，召唤 3 个 AI 分身同时清空急件！<br>断电、断网、风扇狂响都不怕，本地 AI 照样稳稳出活。</p>
-        <div class="tip-row">
-          <div class="tip-box"><b>👆 3 秒上手</b>点任务工位自动派 AI 分身<br>或把分身拖到工位</div>
-          <div class="tip-box"><b>🎯 专长 2×</b>蓝·文案Agent 橙·PPT<br>绿·表格Agent</div>
-          <div class="tip-box"><b>🏃 准点下班冲刺</b>进度满格一键释放<br>3 个分身疾风秒清积压</div>
+    <!-- 每完成 1 个任务弹出的卖点解锁卡 -->
+    <div class="unlock-wrap hidden" id="unlockWrap">
+      <div class="unlock-card">
+        <div class="unlock-head">
+          <span class="unlock-pill" id="ulTag">卖点 1/6 · 示例文案</span>
+          <span class="unlock-progress" id="ulProg">已解锁 1 / 6</span>
         </div>
-        <button class="cta-btn" id="btnStart" type="button">▶ 开始上班（75 秒）</button>
+        <div class="unlock-body">
+          <div class="unlock-icon" id="ulIcon">📝</div>
+          <div class="unlock-text">
+            <div class="unlock-title" id="ulTitle">本地 AI 秒出初稿</div>
+            <div class="unlock-desc" id="ulDesc">大纲丢给本地 AI 助手，3 秒吐出完整初稿。</div>
+          </div>
+        </div>
+        <div class="unlock-foot">
+          <div class="unlock-bar-bg"><div class="unlock-bar-fill" id="ulBar"></div></div>
+          <button class="unlock-next-btn" id="btnUnlockNext" type="button">继续下一项 ▶</button>
+        </div>
       </div>
     </div>
 
+    <!-- 标题页 -->
+    <div class="overlay title-mode" id="startOverlay">
+      <div class="title-hero">
+        <div class="kicker">芯锐 · 星湖轻薄本（示例）· HD-2D 像素三幕短剧情</div>
+        <h1 class="arcade-title">胡闹办公室</h1>
+        <p class="arcade-sub"><b>准点下班大作战 · 1 人指挥 3 只 AI 分身</b><br>连闯 3 个真实办公场景，每完成 1 项急件解锁 1 段像素微动画与轻薄本卖点！</p>
+        <div class="act-strip">
+          <div class="act-chip"><b>第 1 幕 · 14:00</b>午后开放工位<br>AI 秒出稿 · 静音多开</div>
+          <div class="act-chip"><b>第 2 幕 · 16:00</b>地下无网会议室<br>离线 AI · 多分身并行</div>
+          <div class="act-chip"><b>第 3 幕 · 17:40</b>夕阳高铁车厢<br>超长续航 · 单手拎走</div>
+        </div>
+        <button class="cta-btn" id="btnStart" type="button">▶ 开始 3 幕下班大作战</button>
+      </div>
+    </div>
+
+    <!-- 6 大卖点图鉴弹窗 -->
     <div class="overlay hidden" id="sellOverlay">
       <div class="card">
         <button class="close-x" id="btnCloseSell" type="button" aria-label="关闭">✕</button>
-        <div class="kicker">芯锐 · 星湖轻薄本（示例）四大办公卖点</div>
-        <h2>为什么你能 1 个人准点下班？</h2>
+        <div class="kicker">芯锐 · 星湖轻薄本（示例）· 6 大真实办公卖点图鉴</div>
+        <h2>一边通关，一边解锁 6 大卖点</h2>
         <div class="sp-grid" id="sellGrid"></div>
-        <button class="cta-btn secondary" id="btnCloseSell2" type="button">继续回到办公室</button>
+        <button class="cta-btn secondary" id="btnCloseSell2" type="button">返回场景</button>
       </div>
     </div>
 
+    <!-- 完美通关结算页 -->
     <div class="overlay hidden" id="resultOverlay">
       <div class="card wide">
-        <div class="kicker">下班打卡 · 今日战报 · 芯锐星湖轻薄本（示例）</div>
+        <div class="kicker">18:00 准点打卡 · 3 幕全通战报 · 芯锐星湖轻薄本（示例）</div>
         <div class="res-grid">
           <div>
             <div class="res-hero">
               <div>
-                <div style="font-size:11px;font-weight:900;opacity:0.8;">本局称号</div>
-                <div class="res-rank" id="resRank">S+ 准点下班达人</div>
+                <div style="font-size:11px;font-weight:900;opacity:0.85;">本局称号</div>
+                <div class="res-rank" id="resRank">S+ 准点下班传奇</div>
               </div>
               <div style="text-align:right;">
-                <div style="font-size:11px;font-weight:900;opacity:0.8;">总分</div>
-                <div class="res-score" id="resScore">0</div>
+                <div style="font-size:11px;font-weight:900;opacity:0.85;">效率分 / 卖点</div>
+                <div class="res-score" id="resScore">6/6</div>
               </div>
             </div>
-            <div class="res-map" id="resMap"></div>
+            <div class="res-sp-grid" id="resSpGrid"></div>
             <div class="perk-box" id="perkBox">
               <div class="perk-note">🎁 示例权益（演示用，正式活动需后端防刷 · 不收集个人信息）</div>
               <div class="perk-row">
-                <div id="perkText" style="font-weight:800;">达到 600 分可试抽示例权益</div>
-                <button class="hud-btn" id="btnDemoDraw" type="button" style="background:#f6c445;">🎲 演示抽奖</button>
+                <div id="perkText" style="font-weight:800;">6/6 卖点已集齐！可试抽 1 次示例权益</div>
+                <button class="hud-btn" id="btnDemoDraw" type="button" style="background:#f6c445;color:#171626;border-color:#171626;">🎲 演示抽奖</button>
               </div>
             </div>
             <div class="res-actions">
-              <button class="cta-btn" id="btnReplay" type="button">🔄 再来一局</button>
-              <button class="cta-btn secondary" id="btnResSell" type="button">✨ 看轻薄本卖点</button>
+              <button class="cta-btn" id="btnReplay" type="button">🔄 重玩 3 幕剧情</button>
+              <button class="cta-btn secondary" id="btnResSell" type="button">✨ 查看 6/6 卖点图鉴</button>
             </div>
           </div>
           <div class="badge-wrap">
-            <div style="font-size:12px;font-weight:900;color:#23407f;">🪪 准点下班 · 像素工牌战报</div>
+            <div style="font-size:12px;font-weight:900;color:#1e3a8a;">🪪 18:00 准点下班通行证</div>
             <canvas id="badgeCanvas" width="600" height="800"></canvas>
-            <button class="cta-btn secondary" id="btnSaveBadge" type="button">💾 保存工牌战报 PNG</button>
+            <button class="cta-btn secondary" id="btnSaveBadge" type="button">💾 保存通行证 PNG</button>
           </div>
         </div>
       </div>
@@ -386,1878 +655,1425 @@ body { display: flex; flex-direction: column; }
   </main>
 
   <footer class="hud-bottom">
-    <div class="bot-roster" id="botRoster"></div>
-    <button class="ult-btn" id="btnUlt" type="button" disabled>
-      <div class="ult-fill" id="ultFill"></div>
-      <span class="ult-label" id="ultLabel">🏃 准点下班进度 0%</span>
-    </button>
+    <div class="task-banner-mini">
+      <div class="task-mini-kicker" id="uiTaskKicker">当前急件</div>
+      <div class="task-mini-title" id="uiTaskTitle">准备翻开星湖轻薄本…</div>
+    </div>
+    <div class="agent-dock" id="agentDock"></div>
   </footer>
 </div>
+
 <script>
 (() => {
   'use strict';
   const CFG = window.GAME_CONFIG;
-  const qs = new URLSearchParams(location.search);
-  const qMode = qs.get('mode');
+
+  const urlParams = new URLSearchParams(location.search);
+  const qMode = urlParams.get('mode');
   if (qMode === 'toy' || qMode === 'bilibili-toy') CFG.platformMode = 'bilibili-toy';
   else if (qMode === 'douyin' || qMode === 'wechat' || qMode === 'h5') CFG.platformMode = qMode;
 
-  /* ===== 1. Web Audio 像素音效 ===== */
-  const SFX = (() => {
-    let ac = null;
-    function ctx() {
-      if (!CFG.soundEnabled) return null;
-      if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); }
-      if (ac.state === 'suspended') ac.resume().catch(() => {});
-      return ac;
-    }
-    function tone(freq, dur, type, vol, slideTo) {
-      const a = ctx(); if (!a) return;
-      const o = a.createOscillator(), g = a.createGain();
-      o.type = type || 'square';
-      const t = a.currentTime;
-      o.frequency.setValueAtTime(freq, t);
-      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-      g.gain.setValueAtTime(vol || 0.08, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g); g.connect(a.destination);
-      o.start(t); o.stop(t + dur);
-    }
-    const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
-    return {
-      pop() { tone(440, 0.07, 'square', 0.05, 660); },
-      dash() { tone(320, 0.11, 'triangle', 0.08, 740); },
-      tick() { tone(760 + Math.random() * 140, 0.03, 'square', 0.025); },
-      complete(combo, isMatch) {
-        const f = PENTA[Math.min(combo, PENTA.length - 1)];
-        tone(f, 0.12, 'square', 0.07);
-        if (isMatch) setTimeout(() => tone(f * 1.5, 0.16, 'triangle', 0.09), 55);
-      },
-      miss() { tone(240, 0.22, 'sawtooth', 0.07, 120); },
-      event() { tone(300, 0.16, 'sawtooth', 0.07, 150); setTimeout(() => tone(220, 0.22, 'sawtooth', 0.07, 110), 130); },
-      ultimate() { [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'square', 0.07), i * 55)); },
-      finish() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.08), i * 85)); }
-    };
-  })();
-
-  /* ===== 2. DOM & 平台切换 ===== */
+  const stageWrap = document.getElementById('stageWrap');
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
-  const stageWrap = document.getElementById('stageWrap');
-  const uiScore = document.getElementById('uiScore');
-  const uiCombo = document.getElementById('uiCombo');
-  const uiTimer = document.getElementById('uiTimer');
-  const uiTimerPill = document.getElementById('uiTimerPill');
-  const ultFill = document.getElementById('ultFill');
-  const ultLabel = document.getElementById('ultLabel');
-  const btnUlt = document.getElementById('btnUlt');
-  const botRoster = document.getElementById('botRoster');
-  const selPlatform = document.getElementById('selPlatform');
-  const btnSound = document.getElementById('btnSound');
+  const uiActBadge = document.getElementById('uiActBadge');
+  const uiSpCount = document.getElementById('uiSpCount');
+  const uiTaskKicker = document.getElementById('uiTaskKicker');
+  const uiTaskTitle = document.getElementById('uiTaskTitle');
+  const eventToast = document.getElementById('eventToast');
+  const btnSkip = document.getElementById('btnSkip');
+  const unlockWrap = document.getElementById('unlockWrap');
+  const ulTag = document.getElementById('ulTag');
+  const ulProg = document.getElementById('ulProg');
+  const ulIcon = document.getElementById('ulIcon');
+  const ulTitle = document.getElementById('ulTitle');
+  const ulDesc = document.getElementById('ulDesc');
+  const ulBar = document.getElementById('ulBar');
+  const btnUnlockNext = document.getElementById('btnUnlockNext');
   const startOverlay = document.getElementById('startOverlay');
   const sellOverlay = document.getElementById('sellOverlay');
+  const sellGrid = document.getElementById('sellGrid');
   const resultOverlay = document.getElementById('resultOverlay');
+  const resRank = document.getElementById('resRank');
+  const resScore = document.getElementById('resScore');
+  const resSpGrid = document.getElementById('resSpGrid');
   const perkBox = document.getElementById('perkBox');
+  const perkText = document.getElementById('perkText');
+  const btnDemoDraw = document.getElementById('btnDemoDraw');
+  const selPlatform = document.getElementById('selPlatform');
+  const btnSound = document.getElementById('btnSound');
+  const agentDock = document.getElementById('agentDock');
+  const badgeCanvas = document.getElementById('badgeCanvas');
+  const spDots = Array.from(document.querySelectorAll('.sp-dot'));
 
-  selPlatform.value = CFG.platformMode;
-  function syncPlatformUI() {
-    CFG.platformMode = selPlatform.value;
-    perkBox.style.display = CFG.platformMode === 'bilibili-toy' ? 'none' : 'block';
-  }
-  syncPlatformUI();
-  selPlatform.addEventListener('change', syncPlatformUI);
-  btnSound.addEventListener('click', () => {
-    CFG.soundEnabled = !CFG.soundEnabled;
-    btnSound.textContent = CFG.soundEnabled ? '🔊' : '🔇';
-    if (CFG.soundEnabled) SFX.pop();
-  });
-  document.getElementById('sellGrid').innerHTML = CFG.sellingPoints.map(sp => (
-    '<div class="sp-card" style="background:' + sp.bg + ';">' +
-    '<div class="sp-tag" style="color:' + sp.color + ';">' + sp.tag + '</div>' +
-    '<div class="sp-title"><span>' + sp.icon + '</span><span>' + sp.title + '</span></div>' +
-    '<div class="sp-desc">' + sp.desc + '</div></div>'
-  )).join('');
-
-  /* ===== 3. 低分辨率硬像素缓冲 + ply2d 多层精灵堆叠 ===== */
+  const WORLD_W = 480;
+  const WORLD_H = 240;
   const pxCanvas = document.createElement('canvas');
-  const px = pxCanvas.getContext('2d');
-  const INK = '#1e1b2e';
-  function makeCanvas(w, h) {
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    const g = c.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    return { c, g };
+  pxCanvas.width = WORLD_W;
+  pxCanvas.height = WORLD_H;
+  const pctx = pxCanvas.getContext('2d');
+  pctx.imageSmoothingEnabled = false;
+
+  let audioCtx = null;
+  function playTone(freq, dur, type, vol, delay) {
+    if (!CFG.soundEnabled) return;
+    type = type || 'triangle'; vol = vol || 0.08; delay = delay || 0;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t0 = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    } catch (_) {}
   }
-  function outlineCanvas(src) {
-    const w = src.width + 2, h = src.height + 2;
-    const { c, g } = makeCanvas(w, h);
-    const sd = src.getContext('2d').getImageData(0, 0, src.width, src.height).data;
-    const out = g.createImageData(w, h), od = out.data;
-    const solid = (x, y) => x >= 0 && y >= 0 && x < src.width && y < src.height && sd[(y * src.width + x) * 4 + 3] > 20;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const sx = x - 1, sy = y - 1, idx = (y * w + x) * 4;
-      if (solid(sx, sy)) {
-        const si = (sy * src.width + sx) * 4;
-        od[idx] = sd[si]; od[idx + 1] = sd[si + 1]; od[idx + 2] = sd[si + 2]; od[idx + 3] = 255;
-      } else if (solid(sx - 1, sy) || solid(sx + 1, sy) || solid(sx, sy - 1) || solid(sx, sy + 1)) {
-        od[idx] = 30; od[idx + 1] = 27; od[idx + 2] = 46; od[idx + 3] = 255;
-      }
-    }
-    g.putImageData(out, 0, 0);
-    return c;
+  function sfxDispatch() { playTone(523, 0.1, 'triangle', 0.08, 0); playTone(784, 0.12, 'triangle', 0.08, 0.07); }
+  function sfxComplete() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.09, i * 0.075));
   }
-  function bakeStack(w, h, fns) {
-    return fns.map(fn => { const { c, g } = makeCanvas(w, h); fn(g, w, h); return outlineCanvas(c); });
-  }
-  function drawStack(slices, x, y, o) {
-    o = o || {};
-    const bob = o.bob || 0, rx = Math.round(x), ry = Math.round(y - bob);
-    const step = o.zStep || 1;
-    if (o.alpha != null) px.globalAlpha = o.alpha;
-    const sc = o.scale || 1;
-    for (let z = 0; z < slices.length; z++) {
-      const sl = slices[z];
-      if (sc !== 1) px.drawImage(sl, Math.round(rx - sl.width * sc / 2), Math.round(ry - z * step * sc - sl.height * sc / 2), Math.round(sl.width * sc), Math.round(sl.height * sc));
-      else px.drawImage(sl, rx - (sl.width >> 1), Math.round(ry - z * step) - (sl.height >> 1));
-    }
-    if (o.alpha != null) px.globalAlpha = 1;
-  }
-  const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  function sfxEvent() { playTone(220, 0.18, 'sawtooth', 0.05, 0); playTone(185, 0.22, 'sawtooth', 0.05, 0.14); }
+  function sfxScene() { playTone(392, 0.14, 'sine', 0.07, 0); playTone(587, 0.2, 'sine', 0.07, 0.1); }
 
-  const SPRITES = {};
-  function bakeFlat(w, h, fn) { const { c, g } = makeCanvas(w, h); fn(g, w, h); return [outlineCanvas(c)]; }
-  function buildSprites() {
-    // 3 只悬浮 AI 分身：圆润像素小机甲 / 电子宠物形态（头顶天线、发光面屏、小短手、悬浮推进光），绝不是人类同事
-    SPRITES.mates = {};
-    CFG.robots.forEach((rc) => {
-      SPRITES.mates[rc.id] = bakeFlat(20, 24, (g) => {
-        // 天线
-        R(g, '#cfd8e6', 9, 2, 2, 3);
-        R(g, '#ffffff', 8, 0, 4, 2); R(g, rc.light, 9, 0, 2, 1);
-        // 头（圆润）
-        R(g, rc.color, 4, 4, 12, 9); R(g, rc.color, 3, 6, 14, 5);
-        R(g, rc.light, 5, 5, 4, 1);
-        // 侧耳
-        R(g, rc.dark, 1, 7, 2, 3); R(g, rc.dark, 17, 7, 2, 3);
-        // 发光面屏 + 眼睛
-        R(g, '#14203c', 5, 6, 10, 5);
-        R(g, '#eafcff', 7, 7, 2, 3); R(g, '#eafcff', 11, 7, 2, 3);
-        R(g, rc.light, 8, 8, 1, 1); R(g, rc.light, 12, 8, 1, 1);
-        // 身体
-        R(g, rc.dark, 5, 13, 10, 6); R(g, rc.color, 6, 13, 8, 5);
-        R(g, rc.light, 6, 13, 2, 3);
-        // 小短手
-        R(g, rc.light, 3, 14, 2, 3); R(g, rc.light, 15, 14, 2, 3);
-        // 胸口核心
-        R(g, '#ffffff', 9, 15, 2, 2);
-        // 悬浮推进光
-        R(g, rc.light, 8, 19, 4, 2); R(g, '#ffffff', 9, 19, 2, 1);
-      });
-    });
+  const dust = Array.from({ length: 34 }, (_, i) => ({
+    x: (i * 47) % WORLD_W,
+    y: 25 + ((i * 31) % (WORLD_H - 60)),
+    vx: 2.5 + (i % 5) * 1.1,
+    vy: -1.5 + (i % 3) * 1.1,
+    r: 1 + (i % 2),
+    ph: i * 0.7
+  }));
 
-    // 主角「你」：唯一真人打工人（棕色头发、白衬衫、工牌、坐姿打字），两帧打字动作
-    const heroFns = (tap) => [
-      g => { R(g, '#2f3a5c', 5, 14, 12, 4); },
-      g => { R(g, '#3b4a75', 4, 12, 14, 4); },
-      g => { R(g, '#f4f6fa', 5, 9, 12, 6); R(g, '#d5dbe6', 5, 13, 12, 2); },
-      g => {
-        R(g, '#ffffff', 4, 8, 14, 5);
-        R(g, '#c9d3e3', 10, 8, 2, 5);
-        // 工牌挂绳 + 工牌
-        R(g, '#2f6fe0', 9, 8, 1, 3); R(g, '#2f6fe0', 12, 8, 1, 3);
-        R(g, '#f6c445', 9, 11, 4, 3); R(g, '#ffffff', 10, 12, 2, 1);
-        // 手臂伸向键盘
-        R(g, '#ffffff', 2, 10, 3, 4); R(g, '#ffffff', 17, 10, 3, 4);
-        R(g, '#f6cfa8', 2, 13 + tap, 3, 2); R(g, '#f6cfa8', 17, 14 - tap, 3, 2);
-      },
-      g => { R(g, '#f6cfa8', 9, 7, 4, 2); },
-      g => { R(g, '#f6cfa8', 6, 3, 10, 6); R(g, '#2a2230', 8, 6, 1, 2); R(g, '#2a2230', 13, 6, 1, 2); R(g, '#f29b8a', 6, 8, 1, 1); R(g, '#f29b8a', 15, 8, 1, 1); R(g, '#d9826a', 10, 8, 2, 1); },
-      g => { R(g, '#7a4a2a', 5, 1, 12, 4); R(g, '#7a4a2a', 5, 4, 2, 4); R(g, '#7a4a2a', 15, 4, 2, 3); R(g, '#9a6440', 7, 1, 4, 1); },
-      g => { R(g, '#7a4a2a', 6, 0, 10, 3); R(g, '#9a6440', 8, 0, 3, 1); R(g, '#7a4a2a', 6, 3, 10, 1); }
-    ];
-    SPRITES.hero = [bakeStack(22, 20, heroFns(0)), bakeStack(22, 20, heroFns(1))];
-    // 主角单手拎起超薄轻薄本（大招过场用）
-    SPRITES.heroCarry = bakeStack(24, 22, [
-      g => { R(g, '#2a2636', 7, 18, 4, 2); R(g, '#2a2636', 13, 18, 4, 2); },
-      g => { R(g, '#2f3a5c', 7, 14, 4, 5); R(g, '#2f3a5c', 13, 14, 4, 5); },
-      g => { R(g, '#3b4a75', 6, 12, 12, 4); },
-      g => { R(g, '#ffffff', 6, 7, 12, 7); R(g, '#c9d3e3', 11, 7, 2, 6); R(g, '#f6c445', 10, 10, 4, 3); },
-      g => { R(g, '#ffffff', 3, 8, 3, 5); R(g, '#ffffff', 18, 7, 3, 3); R(g, '#f6cfa8', 18, 5, 3, 3); },
-      // 单手拎着的银白轻薄本（竖着、超薄）
-      g => { R(g, '#c9d1dc', 19, 2, 3, 12); R(g, '#eef2f7', 19, 2, 1, 12); R(g, '#8fb6ff', 21, 4, 1, 2); },
-      g => { R(g, '#f6cfa8', 9, 6, 6, 2); },
-      g => { R(g, '#f6cfa8', 7, 2, 10, 6); R(g, '#2a2230', 9, 5, 1, 2); R(g, '#2a2230', 14, 5, 1, 2); R(g, '#d9826a', 11, 7, 2, 1); },
-      g => { R(g, '#7a4a2a', 6, 0, 12, 4); R(g, '#7a4a2a', 6, 3, 2, 4); R(g, '#7a4a2a', 16, 3, 2, 3); R(g, '#9a6440', 8, 0, 4, 1); }
-    ]);
-
-    // 普通厚重本同事 NPC（灰衣、体型更宽、抱着黑色厚重本）
-    SPRITES.npc = bakeStack(22, 20, [
-      g => { R(g, '#2a2636', 6, 13, 4, 2); R(g, '#2a2636', 12, 13, 4, 2); },
-      g => { R(g, '#4b4f63', 6, 11, 10, 4); },
-      g => { R(g, '#6b7086', 4, 9, 14, 5); },
-      g => { R(g, '#7b8096', 4, 9, 14, 4); R(g, '#1f2230', 6, 10, 10, 3); R(g, '#3a3f52', 6, 10, 10, 1); },
-      g => { R(g, '#7b8096', 5, 9, 12, 3); R(g, '#f6cfa8', 4, 11, 2, 2); R(g, '#f6cfa8', 16, 11, 2, 2); },
-      g => { R(g, '#f6cfa8', 7, 7, 8, 5); R(g, '#2a2230', 8, 9, 1, 1); R(g, '#2a2230', 13, 9, 1, 1); },
-      g => { R(g, '#4a3a30', 6, 6, 10, 3); },
-      g => { R(g, '#4a3a30', 7, 6, 8, 2); }
-    ]);
-
-    // 工位：浅木桌 + 显示器 + 键盘 + 马克杯，桌前沿色条 = 功能色
-    SPRITES.desks = CFG.desks.map(dc => bakeStack(30, 24, [
-      g => { R(g, '#8a5a34', 4, 12, 2, 6); R(g, '#8a5a34', 24, 12, 2, 6); R(g, '#8a5a34', 14, 15, 2, 5); },
-      g => { R(g, '#9c6840', 3, 11, 24, 4); },
-      g => { R(g, '#e8c08a', 2, 8, 26, 5); R(g, '#f3d3a4', 2, 8, 26, 1); R(g, dc.color, 2, 12, 26, 1); },
-      g => { R(g, '#e8c08a', 2, 8, 26, 3); R(g, '#3a3f52', 11, 9, 8, 2); R(g, '#f8fafc', 21, 8, 3, 3); R(g, dc.color, 22, 9, 1, 1); },
-      g => { R(g, '#2b2f40', 8, 5, 12, 2); R(g, '#c9d1dc', 13, 7, 2, 2); },
-      g => { R(g, '#2b2f40', 7, 2, 14, 7); R(g, dc.color, 8, 3, 12, 5); R(g, '#ffffff', 9, 4, 5, 1); R(g, '#ffffff', 9, 6, 8, 1); },
-      g => { R(g, '#2b2f40', 7, 2, 14, 2); }
-    ]));
-    // 工学椅
-    SPRITES.chair = bakeStack(14, 14, [
-      g => { R(g, '#3a3f52', 6, 9, 2, 3); R(g, '#3a3f52', 3, 11, 8, 1); },
-      g => { R(g, '#4b5573', 3, 7, 8, 3); },
-      g => { R(g, '#5b6688', 3, 6, 8, 3); },
-      g => { R(g, '#4b5573', 4, 2, 6, 6); },
-      g => { R(g, '#5b6688', 4, 2, 6, 2); }
-    ]);
-
-    // 主角专属工位：浅木桌 + 发光银白「星湖轻薄本」（屏幕朝向玩家，微光）
-    SPRITES.heroDesk = bakeStack(40, 30, [
-      g => { R(g, '#8a5a34', 5, 18, 3, 7); R(g, '#8a5a34', 32, 18, 3, 7); },
-      g => { R(g, '#9c6840', 3, 15, 34, 5); },
-      g => { R(g, '#e8c08a', 2, 11, 36, 6); R(g, '#f3d3a4', 2, 11, 36, 1); R(g, '#2f6fe0', 2, 16, 36, 1); },
-      g => { R(g, '#e8c08a', 2, 11, 36, 3); R(g, '#dfe5ec', 13, 11, 14, 2); R(g, '#f8fafc', 31, 10, 4, 3); R(g, '#c2703e', 32, 9, 2, 2); R(g, '#ffffff', 4, 10, 5, 3); },
-      // 轻薄本底座（超薄）+ 屏幕
-      g => { R(g, '#c9d1dc', 12, 10, 16, 2); R(g, '#eef2f7', 12, 10, 16, 1); },
-      g => { R(g, '#b8c2d0', 13, 2, 14, 9); R(g, '#eef2f7', 13, 2, 14, 1); },
-      g => { R(g, '#1d3f8f', 14, 3, 12, 7); R(g, '#3f7ff0', 15, 4, 10, 5); R(g, '#bfe3ff', 16, 5, 5, 1); R(g, '#bfe3ff', 16, 7, 8, 1); R(g, '#ffffff', 22, 4, 2, 1); }
-    ]);
-
-    // 茶水间角：饮水机
-    SPRITES.water = bakeStack(12, 12, [
-      g => { R(g, '#dfe5ec', 3, 5, 6, 6); },
-      g => { R(g, '#eef2f7', 3, 4, 6, 6); R(g, '#2f6fe0', 4, 7, 1, 1); R(g, '#ef6a5b', 7, 7, 1, 1); },
-      g => { R(g, '#eef2f7', 3, 4, 6, 3); },
-      g => { R(g, '#9fd0f5', 4, 1, 4, 4); R(g, '#c8e8fb', 5, 1, 1, 3); },
-      g => { R(g, '#bfe3f7', 4, 0, 4, 2); }
-    ]);
-    // 零食架
-    SPRITES.snack = bakeStack(16, 12, [
-      g => { R(g, '#b98a55', 2, 4, 12, 7); },
-      g => { R(g, '#cfa06a', 2, 3, 12, 7); R(g, '#f6c445', 3, 5, 3, 2); R(g, '#ef6a5b', 7, 5, 3, 2); R(g, '#5fb56a', 11, 5, 2, 2); },
-      g => { R(g, '#cfa06a', 2, 3, 12, 3); R(g, '#8fb6ff', 3, 3, 3, 2); R(g, '#f6c445', 7, 3, 3, 2); },
-      g => { R(g, '#e2b27a', 2, 2, 12, 2); }
-    ]);
-    // 绿植：龟背竹
-    SPRITES.plantA = bakeStack(16, 16, [
-      g => { R(g, '#c2703e', 5, 10, 6, 5); R(g, '#a85a2e', 5, 13, 6, 2); },
-      g => { R(g, '#d9824c', 5, 9, 6, 3); },
-      g => { R(g, '#2f7d45', 3, 6, 10, 5); },
-      g => { R(g, '#3f9a55', 2, 4, 12, 5); R(g, '#2f7d45', 7, 5, 1, 3); },
-      g => { R(g, '#4fb566', 3, 3, 10, 4); R(g, '#2f7d45', 4, 4, 1, 2); R(g, '#2f7d45', 10, 4, 1, 2); },
-      g => { R(g, '#5fc776', 5, 2, 6, 3); }
-    ]);
-    // 绿植：琴叶榕
-    SPRITES.plantB = bakeStack(14, 14, [
-      g => { R(g, '#e8e2d6', 4, 9, 6, 4); },
-      g => { R(g, '#8a6a45', 6, 5, 2, 5); },
-      g => { R(g, '#3f8f4f', 3, 4, 8, 4); },
-      g => { R(g, '#4fae5f', 4, 2, 6, 4); },
-      g => { R(g, '#4fae5f', 2, 3, 4, 3); R(g, '#4fae5f', 8, 3, 4, 3); },
-      g => { R(g, '#6fc77a', 5, 0, 4, 3); }
-    ]);
-    // 豆袋沙发
-    SPRITES.bean = (col, hi) => bakeStack(18, 16, [
-      g => { R(g, col, 2, 8, 14, 5); },
-      g => { R(g, col, 2, 6, 14, 6); R(g, hi, 4, 7, 4, 2); },
-      g => { R(g, col, 3, 5, 12, 5); R(g, hi, 5, 6, 3, 1); },
-      g => { R(g, col, 5, 4, 8, 3); }
-    ]);
-    // 打印机
-    SPRITES.printer = bakeStack(18, 14, [
-      g => { R(g, '#b9c1cc', 2, 6, 14, 6); },
-      g => { R(g, '#d5dbe3', 2, 5, 14, 5); R(g, '#3a3f52', 4, 8, 10, 1); },
-      g => { R(g, '#e6ebf0', 2, 4, 14, 3); R(g, '#2fae72', 13, 5, 1, 1); },
-      g => { R(g, '#ffffff', 5, 1, 8, 4); R(g, '#9fb0c4', 6, 2, 6, 1); }
-    ]);
-    // 普通厚重本同事的角落桌
-    SPRITES.npcDesk = bakeStack(28, 22, [
-      g => { R(g, '#7a6a5a', 4, 12, 2, 5); R(g, '#7a6a5a', 22, 12, 2, 5); },
-      g => { R(g, '#9a8a78', 3, 10, 22, 4); },
-      g => { R(g, '#c9b8a2', 2, 8, 24, 4); },
-      g => { R(g, '#c9b8a2', 2, 7, 24, 2); R(g, '#2a2d3a', 8, 5, 12, 4); },
-      g => { R(g, '#1f2230', 7, 1, 14, 8); R(g, '#3b82f6', 8, 2, 12, 6); },
-      g => { R(g, '#1f2230', 7, 1, 14, 1); }
-    ]);
-    // 路由器
-    SPRITES.router = bakeStack(12, 10, [
-      g => { R(g, '#e6ebf0', 1, 5, 10, 3); },
-      g => { R(g, '#f4f7fa', 1, 4, 10, 3); R(g, '#2fae72', 3, 5, 1, 1); R(g, '#2fae72', 5, 5, 1, 1); },
-      g => { R(g, '#8a93a6', 2, 0, 1, 5); R(g, '#8a93a6', 9, 0, 1, 5); }
-    ]);
-    // 落地灯（会议角，暖光）
-    SPRITES.floorlamp = bakeStack(10, 10, [
-      g => { R(g, '#6b5a48', 3, 7, 4, 2); },
-      g => { R(g, '#8a7660', 4, 2, 2, 6); },
-      g => { R(g, '#8a7660', 4, 2, 2, 4); },
-      g => { R(g, '#f6d58a', 2, 0, 6, 3); },
-      g => { R(g, '#fbe6b0', 3, 0, 4, 2); }
-    ]);
-  }
-  buildSprites();
-
-  /* ===== 4. 状态与等距布局 ===== */
-  const state = {
-    phase: 'title', paused: false,
-    timeLeft: CFG.roundSeconds, elapsed: 0,
-    score: 0, combo: 0, maxCombo: 0, completed: 0, eventCompleted: 0, matchCompleted: 0, missed: 0,
-    battery: 96, energy: 0, ultLeft: 0,
-    eventType: null, eventLeft: 0, nextEventAt: CFG.eventIntervalSec, lastEvent: null, eventLog: { power: 0, wifi: 0, fan: 0 },
-    spawnCooldown: 0.55, firstTaskDone: false, shake: 0,
-    bannerText: '', bannerSub: '', bannerColor: '#f6c445', bannerTimer: 0,
-    isPortrait: false, pw: 384, ph: 216, scale: 1, ox: 0, oy: 0,
-    desks: [], robots: [], props: [], particles: [], floaters: [], trails: [],
-    selectedRobotId: null, dragging: null, hoverDeskId: null,
-    cutscene: null, crisisCutSeen: false, ultCutSeen: false,
-    hub: { x: 0, y: 0 }, npc: { x: 0, y: 0 }, router: { x: 0, y: 0 },
-    smokeAcc: 0, t: 0
+  const ANCHORS = {
+    office:  { npcX: 118, npcY: 164, heroX: 336, heroY: 164, taskX: 256, taskY: 64, laptopX: 312, laptopY: 158 },
+    meeting: { npcX: 122, npcY: 164, heroX: 336, heroY: 164, taskX: 256, taskY: 62, laptopX: 312, laptopY: 156 },
+    train:   { npcX: 128, npcY: 164, heroX: 334, heroY: 164, taskX: 254, taskY: 64, laptopX: 308, laptopY: 158 }
   };
 
-  // 房间网格：横向 N×M，2:1 等距
-  const room = { N: 12, M: 12, hw: 12, hh: 6, ox: 0, oy: 0, wallH: 44, slab: 12 };
-  function iso(gx, gy) {
-    return { x: room.ox + (gx - gy) * room.hw, y: room.oy + (gx + gy) * room.hh };
-  }
+  const state = {
+    phase: 'title',
+    time: 0,
+    actIdx: 0,
+    taskIdx: 0,
+    score: 0,
+    combo: 0,
+    startMs: 0,
+    elapsedSec: 0,
+    unlockedIds: new Set(),
+    phaseTimer: 0,
+    phaseDur: 0,
+    workProgress: 0,
+    workDur: 1.5,
+    activeAgents: [],
+    eventActive: null,
+    microKind: null,
+    microCaption: '',
+    cardCountdown: 0,
+    demoDrawn: false,
+    cw: 1280,
+    ch: 720,
+    dpr: 1,
+    isPortrait: false,
+    cam: { x: 240, y: 120, zoom: 1.0, tx: 240, ty: 120, tz: 1.0, shake: 0 },
+    agents: CFG.agents.map((a, i) => ({
+      id: a.id, x: 312 + (i - 1) * 24, y: 128 - (i === 1 ? 10 : 0),
+      tx: 312, ty: 128, homeDx: (i - 1) * 26, homeDy: i === 1 ? -46 : -34,
+      working: false, bob: i * 2.1
+    })),
+    particles: [],
+    taskHitRect: null,
+    fadeAlpha: 0
+  };
 
-  function applyDeskCoords(list) {
-    if (state.desks.length === 0) {
-      state.desks = list.map((c, i) => ({ id: i, ...c, label: CFG.desks[i].label, hue: CFG.desks[i].color, task: null, popAnim: 0, flash: 0, assignedRobotId: null }));
-    } else {
-      list.forEach((c, i) => Object.assign(state.desks[i], c));
-    }
-  }
+  function currentAct() { return CFG.acts[state.actIdx]; }
+  function currentTask() { return currentAct().tasks[state.taskIdx]; }
+  function currentAnchor() { return ANCHORS[currentAct().id]; }
 
-  function buildLayout(isPortrait) {
-    state.isPortrait = isPortrait;
-    let spots, props, hub, npc, router;
-    if (isPortrait) {
-      // 竖屏：陡一些的等距角，让房间纵向拉长铺满
-      room.N = 11; room.M = 11;
-      spots = [[2.2, 3.0], [5.4, 1.7], [8.7, 3.1], [1.8, 6.7], [9.0, 6.6]];
-      hub = [5.4, 5.3]; npc = [3.0, 9.5]; router = [0.6, 9.7];
-      props = [
-        ['water', 1.0, 1.1], ['snack', 2.7, 0.7], ['plantB', 9.9, 0.9],
-        ['plantA', 0.8, 8.8], ['printer', 10.0, 8.9],
-        ['bean1', 6.3, 9.6], ['bean2', 7.9, 9.8], ['floorlamp', 9.5, 10.3]
-      ];
-    } else {
-      room.N = 15; room.M = 11;
-      spots = [[2.8, 3.2], [7.0, 1.8], [11.6, 2.6], [2.3, 7.3], [6.4, 8.9]];
-      hub = [7.6, 5.3]; npc = [12.8, 8.7]; router = [14.4, 6.6];
-      props = [
-        ['water', 1.0, 1.0], ['snack', 3.4, 0.7], ['plantB', 13.8, 0.9],
-        ['plantA', 0.8, 9.7], ['printer', 14.0, 4.6],
-        ['bean1', 9.6, 9.5], ['bean2', 10.9, 9.8], ['floorlamp', 8.6, 10.2]
-      ];
-    }
-    // 自适应铺满：房间宽度占逻辑画布 ~96%（竖屏）/ ~90%（横屏），高度尽量铺满
-    const D = room.N + room.M;
-    const pw = state.pw, ph = state.ph;
-    const hw = (pw * (isPortrait ? 0.965 : 0.905)) / D;
-    room.hw = hw;
-    room.wallH = Math.round(hw * (isPortrait ? 3.4 : 2.7));
-    room.slab = Math.max(6, Math.round(hw * 0.75));
-    const topPad = isPortrait ? 8 : 14, botPad = isPortrait ? 6 : 4;
-    let hh = (ph - topPad - botPad - room.wallH - room.slab - 3) / D;
-    hh = Math.max(hw * 0.34, Math.min(hw * (isPortrait ? 1.9 : 0.72), hh));
-    room.hh = hh;
-    const roomH = D * hh + room.wallH + room.slab + 3;
-    const top = topPad + Math.max(0, (ph - topPad - botPad - roomH) * 0.5);
-    room.oy = top + room.wallH + 3;
-    room.ox = pw / 2 - (room.N - room.M) * hw / 2;
-
-    applyDeskCoords(spots.map(([gx, gy]) => { const p = iso(gx, gy); return { gx, gy, x: p.x, y: p.y }; }));
-    const hp = iso(hub[0], hub[1]); state.hub = { x: hp.x, y: hp.y, gx: hub[0], gy: hub[1] };
-    const np = iso(npc[0], npc[1]); state.npc = { x: np.x, y: np.y };
-    const rp = iso(router[0], router[1]); state.router = { x: rp.x, y: rp.y };
-    state.props = props.map(([type, gx, gy]) => { const p = iso(gx, gy); return { type, x: p.x, y: p.y }; });
-
-    pxCanvas.width = state.pw; pxCanvas.height = state.ph;
-    px.imageSmoothingEnabled = false;
-
-    const k = SS();
-    const offs = [[-24 * k, 4 * k], [24 * k, 4 * k], [0, 24 * k]];
-    state.robots.forEach((r, i) => {
-      r.homeX = state.hub.x + offs[i][0];
-      r.homeY = state.hub.y + offs[i][1];
-      if (r.state === 'idle') { r.x = r.homeX; r.y = r.homeY; }
-      else if (r.targetDeskId !== null && state.desks[r.targetDeskId]) {
-        const d = state.desks[r.targetDeskId];
-        r.tx = d.x; r.ty = d.y + 13 * k;
-        if (r.state === 'working') { r.x = r.tx; r.y = r.ty; }
-      }
+  function buildAgentDock() {
+    agentDock.innerHTML = '';
+    CFG.agents.forEach(a => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'agent-btn';
+      btn.dataset.agentId = a.id;
+      btn.innerHTML =
+        '<span class="rec-badge">推荐 2×</span>' +
+        '<span class="agent-dot" style="background:' + a.color + '">' + a.short[0] + '</span>' +
+        '<span class="agent-meta"><div class="agent-name">' + a.name + '</div><div class="agent-role">' + a.role + '</div></span>';
+      btn.addEventListener('click', () => handleDispatch(a.id));
+      agentDock.appendChild(btn);
     });
-  }
-
-  function initMates() {
-    state.robots = CFG.robots.map((rc, i) => ({
-      id: rc.id, name: rc.name, role: rc.role, color: rc.color, light: rc.light,
-      x: 0, y: 0, homeX: 0, homeY: 0, tx: 0, ty: 0,
-      state: 'idle', targetDeskId: null, bobPhase: i * 2.1, happyTimer: 0, tickAcc: 0, dustAcc: 0, face: 1
-    }));
-  }
-
-  function resizeCanvas() {
-    const rect = stageWrap.getBoundingClientRect();
-    const w = Math.max(200, rect.width), h = Math.max(200, rect.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const portrait = h > w * 1.02;
-    // 逻辑像素密度：保持硬像素颗粒感，同时让逻辑画布比例 = 舞台比例（不再留边）
-    const pxPer = portrait ? 1.3 : 2.6;
-    state.pw = Math.round(w / pxPer); state.ph = Math.round(h / pxPer);
-    buildLayout(portrait);
-    state.scale = w / state.pw;
-    state.ox = 0; state.oy = 0;
-  }
-  const pxToScreen = (x, y) => ({ x: state.ox + x * state.scale, y: state.oy + y * state.scale });
-  function clientToPx(cx, cy) {
-    const rect = canvas.getBoundingClientRect();
-    return { x: (cx - rect.left - state.ox) / state.scale, y: (cy - rect.top - state.oy) / state.scale };
-  }
-
-  /* ===== 5. 玩法逻辑 ===== */
-  function renderRoster() {
-    botRoster.innerHTML = state.robots.map(r => {
-      const sel = state.selectedRobotId === r.id ? ' selected' : '';
-      const busy = r.state !== 'idle' && r.state !== 'returning' ? ' busy' : '';
-      const st = r.state === 'working' ? '干活中…' : r.state === 'moving' ? '冲刺中' : '空闲待命';
-      return '<div class="bot-chip' + sel + busy + '" data-bot="' + r.id + '"><div class="bot-dot" style="background:' + r.color + ';"></div>' +
-        '<div class="bot-meta"><div class="bot-name">' + r.name + '</div><div class="bot-status">' + st + '</div></div></div>';
-    }).join('');
-    botRoster.querySelectorAll('.bot-chip').forEach(el => el.addEventListener('click', () => {
-      if (state.phase !== 'playing') return;
-      const id = el.getAttribute('data-bot');
-      state.selectedRobotId = state.selectedRobotId === id ? null : id;
-      SFX.pop(); renderRoster();
-    }));
-  }
-
-  function showBanner(text, sub, color, dur) {
-    state.bannerText = text; state.bannerSub = sub || ''; state.bannerColor = color || '#f6c445'; state.bannerTimer = dur || 3.2;
-  }
-  function addFloater(x, y, text, color, size) {
-    state.floaters.push({ x, y, vy: -20, text, color: color || '#f6c445', size: size || 16, life: 1.05, maxLife: 1.05 });
-  }
-  function spawnParticles(x, y, color, count, speed, kind) {
-    for (let i = 0; i < count; i++) {
-      const up = kind === 'smoke' || kind === 'steam';
-      const a = up ? (-Math.PI / 2 + (Math.random() - 0.5) * 0.9) : Math.random() * Math.PI * 2;
-      const sp = (0.35 + Math.random() * 0.85) * (speed || 42);
-      state.particles.push({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (up ? 12 : 14),
-        size: up ? 3 + Math.random() * 3 : 2 + Math.random() * 2,
-        color: Array.isArray(color) ? color[i % color.length] : color,
-        life: (up ? 0.65 : 0.4) + Math.random() * 0.35, maxLife: up ? 1.0 : 0.75, kind: kind || ''
-      });
-    }
-  }
-
-  function spawnTask(forcedIdx) {
-    const free = state.desks.filter(d => !d.task);
-    if (!free.length) return false;
-    const desk = free[Math.floor(Math.random() * free.length)];
-    const rc = CFG.robots[typeof forcedIdx === 'number' ? forcedIdx : Math.floor(Math.random() * CFG.robots.length)];
-    const title = rc.tasks[Math.floor(Math.random() * rc.tasks.length)];
-    const duration = state.elapsed > 40 ? 13.5 : (state.elapsed < 15 ? 19 : 16);
-    desk.task = { type: rc.id, color: rc.color, light: rc.light, title, workNeeded: 2.25, workDone: 0, timeLeft: duration, maxTime: duration };
-    desk.popAnim = 1; desk.assignedRobotId = null;
-    SFX.pop();
-    spawnParticles(desk.x, desk.y - 8, [rc.color, '#f6c445', '#ffffff'], 7, 36);
-    return true;
-  }
-
-  function dispatchMateToDesk(mate, desk) {
-    if (!mate || !desk || !desk.task) return false;
-    if (desk.assignedRobotId && desk.assignedRobotId !== mate.id) return false;
-    if (mate.targetDeskId !== null && state.desks[mate.targetDeskId] && state.desks[mate.targetDeskId].assignedRobotId === mate.id) {
-      state.desks[mate.targetDeskId].assignedRobotId = null;
-    }
-    mate.targetDeskId = desk.id;
-    mate.tx = desk.x; mate.ty = desk.y + 13 * SS();
-    mate.state = 'moving';
-    mate.face = desk.x >= mate.x ? 1 : -1;
-    desk.assignedRobotId = mate.id;
-    state.selectedRobotId = null;
-    SFX.dash(); renderRoster();
-    return true;
-  }
-
-  function smartDispatchDesk(desk) {
-    if (!desk || !desk.task || desk.assignedRobotId) return false;
-    const avail = state.robots.filter(r => r.state === 'idle' || r.state === 'returning');
-    if (!avail.length) { addFloater(desk.x, desk.y - 16, 'AI 分身都在忙!', '#ef6a5b', 14); return false; }
-    if (state.selectedRobotId) {
-      const sel = avail.find(r => r.id === state.selectedRobotId);
-      if (sel) return dispatchMateToDesk(sel, desk);
-    }
-    const match = avail.find(r => r.id === desk.task.type);
-    if (match) return dispatchMateToDesk(match, desk);
-    avail.sort((a, b) => Math.hypot(a.x - desk.x, a.y - desk.y) - Math.hypot(b.x - desk.x, b.y - desk.y));
-    return dispatchMateToDesk(avail[0], desk);
-  }
-
-  function completeDeskTask(desk, mate, viaUlt) {
-    const t = desk.task;
-    if (!t) return;
-    const isMatch = viaUlt || (mate && mate.id === t.type);
-    const inEvent = state.eventLeft > 0;
-    state.combo += 1;
-    state.maxCombo = Math.max(state.maxCombo, state.combo);
-    state.completed += 1;
-    state.firstTaskDone = true;
-    if (isMatch) state.matchCompleted += 1;
-    if (inEvent) state.eventCompleted += 1;
-    let pts = CFG.baseScore + Math.min(state.combo, 12) * 20;
-    if (isMatch) pts = Math.round(pts * 1.5);
-    if (inEvent) pts = Math.round(pts * CFG.eventScoreMult);
-    state.score += pts;
-    if (!viaUlt) state.energy = Math.min(100, state.energy + CFG.ultimateChargePerTask + (isMatch ? CFG.ultimateChargeMatchBonus : 0));
-    desk.task = null; desk.assignedRobotId = null; desk.flash = 1;
-    state.shake = Math.max(state.shake, isMatch ? 2.6 : 1.4);
-    SFX.complete(state.combo, isMatch);
-    spawnParticles(desk.x, desk.y - 6, [t.color, '#f6c445', '#ffffff', '#8fb6ff'], 14, 52);
-    const tag = viaUlt ? '🏃 冲刺秒清 +' + pts : (inEvent ? '✨ 稳稳出活 +' + pts : (isMatch ? '专长 2× +' + pts : '完成 +' + pts));
-    addFloater(desk.x, desk.y - 18, tag, isMatch || inEvent ? '#d98a00' : '#23407f', isMatch ? 16 : 14);
-    if (mate) { mate.happyTimer = 0.45; mate.targetDeskId = null; mate.state = 'returning'; }
-    syncHUD(); renderRoster();
-  }
-
-  function triggerUltimate() {
-    if (state.phase !== 'playing' || state.energy < 100 || state.ultLeft > 0) return;
-    if (!state.ultCutSeen) {
-      state.ultCutSeen = true;
-      beginCutscene('ult');
-      return;
-    }
-    triggerUltimateNow();
-  }
-  function triggerUltimateNow() {
-    state.energy = 0;
-    state.ultLeft = CFG.ultimateDurationSec;
-    state.shake = 3;
-    SFX.ultimate();
-    showBanner('准点下班冲刺！', '不插电 · 不断网 · 不吵人 · 轻薄全开自动秒清积压急件', '#2f6fe0', 3.4);
-    spawnParticles(state.hub.x, state.hub.y - 6, ['#8fb6ff', '#f6c445', '#ffffff'], 26, 70);
-    syncHUD();
-  }
-
-  function startEvent(forced) {
-    if (!state.crisisCutSeen && state.phase === 'playing') {
-      state.crisisCutSeen = true;
-      const keys0 = Object.keys(CFG.events).filter(k => k !== state.lastEvent);
-      const t0 = forced || keys0[Math.floor(Math.random() * keys0.length)];
-      state.pendingEvent = t0;
-      beginCutscene('crisis', t0);
-      return;
-    }
-    startEventNow(forced);
-  }
-  function startEventNow(forced) {
-    const keys = Object.keys(CFG.events).filter(k => k !== state.lastEvent);
-    const type = forced || keys[Math.floor(Math.random() * keys.length)];
-    state.eventType = type; state.lastEvent = type;
-    state.eventLeft = CFG.eventDurationSec;
-    state.eventLog[type] += 1;
-    state.shake = 2.5;
-    SFX.event();
-    const ev = CFG.events[type];
-    showBanner(ev.banner, ev.sub, '#ef6a5b', 3.4);
   }
 
   function syncHUD() {
-    uiScore.textContent = String(state.score);
-    uiCombo.textContent = state.combo + '×';
-    const sec = Math.max(0, Math.ceil(state.timeLeft));
-    uiTimer.textContent = String(sec);
-    uiTimerPill.classList.toggle('urgent', sec <= CFG.rushLastSeconds && state.phase === 'playing');
-    const pct = Math.round(state.energy);
-    ultFill.style.width = (state.ultLeft > 0 ? (state.ultLeft / CFG.ultimateDurationSec) * 100 : pct) + '%';
-    if (state.ultLeft > 0) {
-      btnUlt.disabled = true; btnUlt.classList.add('ready');
-      ultLabel.textContent = '🏃 准点下班冲刺中 ' + state.ultLeft.toFixed(1) + 's';
-    } else if (pct >= 100) {
-      btnUlt.disabled = false; btnUlt.classList.add('ready');
-      ultLabel.textContent = '🏃 点击释放 · 准点下班冲刺！';
+    const act = currentAct();
+    const task = currentTask();
+    uiActBadge.textContent = act.badge;
+    uiSpCount.textContent = state.unlockedIds.size + '/6';
+    spDots.forEach(dot => {
+      const n = Number(dot.dataset.slot);
+      dot.classList.toggle('lit', state.unlockedIds.has(n));
+    });
+    if (state.phase === 'ready') {
+      uiTaskKicker.textContent = '急件 ' + task.index + '/6 · 点击任务卡或派分身';
+      uiTaskTitle.textContent = '📌 ' + task.title;
+    } else if (state.phase === 'working') {
+      uiTaskKicker.textContent = '本地 AI 极速处理中…';
+      uiTaskTitle.textContent = '⚡ ' + task.title;
+    } else if (state.phase === 'micro' || state.phase === 'card') {
+      uiTaskKicker.textContent = '卖点已解锁 (' + state.unlockedIds.size + '/6)';
+      uiTaskTitle.textContent = '✨ ' + task.sellingPoint.title;
+    } else if (state.phase === 'event') {
+      uiTaskKicker.textContent = '突发办公痛点！';
+      uiTaskTitle.textContent = task.event ? task.event.banner : act.sceneName;
+    } else if (state.phase === 'intro') {
+      uiTaskKicker.textContent = act.badge;
+      uiTaskTitle.textContent = act.introTitle;
+    } else if (state.phase === 'result') {
+      uiTaskKicker.textContent = '18:00 准点打卡';
+      uiTaskTitle.textContent = '🎉 6/6 卖点全部解锁！';
+    }
+    const recs = (state.phase === 'ready' && task) ? task.recommend : [];
+    Array.from(agentDock.querySelectorAll('.agent-btn')).forEach(btn => {
+      const id = btn.dataset.agentId;
+      btn.classList.toggle('recommended', recs.includes(id));
+      btn.classList.toggle('busy', state.phase !== 'ready');
+    });
+    btnSkip.classList.toggle('hidden', !(state.phase === 'intro' || state.phase === 'event'));
+  }
+
+  function showToast(text) {
+    if (!text) { eventToast.classList.add('hidden'); return; }
+    eventToast.textContent = text;
+    eventToast.classList.remove('hidden');
+  }
+
+  function setCameraTarget(x, y, zoom) {
+    state.cam.tx = x;
+    state.cam.ty = y;
+    state.cam.tz = zoom;
+  }
+
+  function getOverviewCam() {
+    const an = currentAnchor();
+    if (state.isPortrait) {
+      return { x: an.heroX - 42, y: 126, zoom: 1.06 };
+    }
+    return { x: WORLD_W * 0.5, y: WORLD_H * 0.5, zoom: 1.0 };
+  }
+
+  function resetAgentsHome() {
+    const an = currentAnchor();
+    state.agents.forEach(ag => {
+      ag.working = false;
+      ag.tx = an.laptopX + ag.homeDx;
+      ag.ty = an.laptopY + ag.homeDy;
+    });
+  }
+
+  function startNewGame() {
+    startOverlay.classList.add('hidden');
+    resultOverlay.classList.add('hidden');
+    sellOverlay.classList.add('hidden');
+    unlockWrap.classList.add('hidden');
+    state.actIdx = 0;
+    state.taskIdx = 0;
+    state.score = 0;
+    state.combo = 0;
+    state.unlockedIds.clear();
+    state.demoDrawn = false;
+    state.startMs = performance.now();
+    state.eventActive = null;
+    enterActIntro(0);
+  }
+
+  function enterActIntro(actIdx) {
+    state.actIdx = actIdx;
+    state.taskIdx = 0;
+    state.eventActive = null;
+    state.phase = 'intro';
+    const act = currentAct();
+    const an = currentAnchor();
+    state.phaseTimer = 0;
+    state.phaseDur = act.introDur;
+    state.fadeAlpha = 1.0;
+    state.agents.forEach(ag => {
+      ag.x = an.laptopX;
+      ag.y = an.laptopY - 4;
+      ag.tx = an.laptopX + ag.homeDx;
+      ag.ty = an.laptopY + ag.homeDy;
+      ag.working = false;
+    });
+    const ov = getOverviewCam();
+    state.cam.x = ov.x - 24;
+    state.cam.y = ov.y;
+    state.cam.zoom = 1.12;
+    setCameraTarget(an.heroX - 30, 128, state.isPortrait ? 1.15 : 1.18);
+    showToast('🎬 ' + act.introTitle);
+    sfxScene();
+    syncHUD();
+  }
+
+  function enterCurrentTask() {
+    const task = currentTask();
+    const an = currentAnchor();
+    resetAgentsHome();
+    if (task.event) {
+      state.phase = 'event';
+      state.eventActive = task.event.kind;
+      state.phaseTimer = 0;
+      state.phaseDur = task.event.dur + 1.0;
+      setCameraTarget(an.npcX + 12, 134, state.isPortrait ? 1.32 : 1.48);
+      state.cam.shake = 5;
+      showToast(task.event.banner);
+      sfxEvent();
     } else {
-      btnUlt.disabled = true; btnUlt.classList.remove('ready');
-      ultLabel.textContent = '🏃 准点下班进度 ' + pct + '%';
-    }
-  }
-
-  function startGame() {
-    Object.assign(state, {
-      phase: 'playing', paused: false, timeLeft: CFG.roundSeconds, elapsed: 0, score: 0, combo: 0, maxCombo: 0,
-      completed: 0, eventCompleted: 0, matchCompleted: 0, missed: 0, battery: 96, energy: 0, ultLeft: 0,
-      eventType: null, eventLeft: 0, nextEventAt: CFG.eventIntervalSec, lastEvent: null, eventLog: { power: 0, wifi: 0, fan: 0 },
-      spawnCooldown: 0.25, firstTaskDone: false, selectedRobotId: null, dragging: null, particles: [], floaters: [], trails: []
-    });
-    state.desks.forEach(d => { d.task = null; d.assignedRobotId = null; d.popAnim = 0; d.flash = 0; });
-    state.robots.forEach(r => { r.state = 'idle'; r.targetDeskId = null; r.x = r.homeX; r.y = r.homeY; });
-    startOverlay.classList.add('hidden'); resultOverlay.classList.add('hidden'); sellOverlay.classList.add('hidden');
-    state.crisisCutSeen = false; state.ultCutSeen = false; state.pendingEvent = null;
-    beginCutscene('intro');
-    syncHUD(); renderRoster();
-  }
-
-  /* ===== 过场动画控制 ===== */
-  const btnSkipCut = document.getElementById('btnSkipCut');
-  btnSkipCut.textContent = (CFG.cutscenes && CFG.cutscenes.skipLabel) || '跳过 ▶▶';
-  function beginCutscene(kind, evType) {
-    const cc = CFG.cutscenes[kind] || {};
-    state.cutscene = { kind, t: 0, dur: cc.duration || 3.2, evType: evType || null };
-    state.phase = 'cutscene';
-    state.dragging = null;
-    btnSkipCut.classList.remove('hidden');
-    SFX.dash();
-  }
-  function endCutscene() {
-    const c = state.cutscene;
-    if (!c) return;
-    state.cutscene = null;
-    btnSkipCut.classList.add('hidden');
-    state.phase = 'playing';
-    if (c.kind === 'intro') {
-      spawnTask(0);
-      setTimeout(() => { if (state.phase === 'playing') spawnTask(1); }, 950);
-      showBanner('上班啦 · 1 台轻薄本 + 3 个 AI 分身就位！', '点任务工位自动派分身 · 或把分身拖到工位', '#2f6fe0', 2.8);
-    } else if (c.kind === 'crisis') {
-      startEventNow(state.pendingEvent || c.evType);
-      state.pendingEvent = null;
-    } else if (c.kind === 'ult') {
-      triggerUltimateNow();
-    }
-    syncHUD(); renderRoster();
-  }
-  btnSkipCut.addEventListener('click', (e) => { e.stopPropagation(); endCutscene(); });
-  btnSkipCut.addEventListener('pointerdown', (e) => e.stopPropagation());
-
-  function finishGame() {
-    if (state.phase === 'result') return;
-    state.phase = 'result'; state.dragging = null;
-    SFX.finish();
-    const s = state.score;
-    const rank = s >= 3000 ? 'S+ 准点下班超神' : s >= 2000 ? 'S 稳稳出活指挥官' : s >= 1200 ? 'A+ 高效 AI 指挥官' : s >= 600 ? 'A 轻薄办公新锐' : 'B 见习 AI 指挥官';
-    document.getElementById('resRank').textContent = rank;
-    document.getElementById('resScore').textContent = String(s);
-    const batLeft = Math.max(82, Math.round(state.battery));
-    const L = state.eventLog;
-    document.getElementById('resMap').innerHTML = [
-      '<div class="res-map-item">🔋 突发事件期间稳稳完成 <b>' + state.eventCompleted + '</b> 份急件（跳闸 ' + L.power + ' 次 · 断网 ' + L.wifi + ' 次 · 风扇警报 ' + L.fan + ' 次）<br><span class="tag-sp">→ 超长续航 · 离线 AI 办公 · 图书馆级静音（示例）</span></div>',
-      '<div class="res-map-item">⚡ 最高 <b>' + state.maxCombo + '×</b> 连击 · 专长对口 <b>' + state.matchCompleted + '</b> 单<br><span class="tag-sp">→ 1 台星湖轻薄本同时指挥 3 个 AI 分身（示例）</span></div>',
-      '<div class="res-map-item">💼 全程安静办公 · 电量剩余 <b>' + batLeft + '%</b> · 拎着轻薄本准点下班<br><span class="tag-sp">→ 轻薄便携 + 全天长续航（示例）</span></div>'
-    ].join('');
-    const eligible = CFG.demoPerks.filter(p => s >= p.minScore);
-    document.getElementById('perkText').textContent = eligible.length
-      ? '已解锁至「' + eligible[eligible.length - 1].tier + '」，点击右侧试抽'
-      : '本局得分 ' + s + '，可体验演示抽奖（示例）';
-    drawBadgeCanvas(rank, s, batLeft);
-    syncPlatformUI();
-    resultOverlay.classList.remove('hidden');
-  }
-
-  /* ===== 6. 像素工牌战报 ===== */
-  function drawBadgeCanvas(rank, score, batLeft) {
-    const bc = document.getElementById('badgeCanvas');
-    const g = bc.getContext('2d');
-    const W = bc.width, H = bc.height;
-    g.imageSmoothingEnabled = false;
-    g.fillStyle = '#fff6e6'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#bfe3f7'; g.fillRect(20, 20, W - 40, 330);
-    // 小办公室地板
-    g.fillStyle = '#e2b27a';
-    g.beginPath(); g.moveTo(W / 2, 150); g.lineTo(W - 60, 250); g.lineTo(W / 2, 345); g.lineTo(60, 250); g.closePath(); g.fill();
-    g.strokeStyle = '#1e1b2e'; g.lineWidth = 5; g.stroke();
-    g.fillStyle = '#c68a52';
-    g.beginPath(); g.moveTo(60, 250); g.lineTo(W / 2, 345); g.lineTo(W / 2, 362); g.lineTo(60, 267); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = '#a86f42';
-    g.beginPath(); g.moveTo(W - 60, 250); g.lineTo(W / 2, 345); g.lineTo(W / 2, 362); g.lineTo(W - 60, 267); g.closePath(); g.fill(); g.stroke();
-    const put = (slices, x, y, sc) => slices.forEach((sl, z) => g.drawImage(sl, Math.round(x - sl.width * sc / 2), Math.round(y - z * sc - sl.height * sc / 2), sl.width * sc, sl.height * sc));
-    put(SPRITES.heroDesk, W / 2, 236, 3);
-    const bx = [W / 2 - 120, W / 2, W / 2 + 120];
-    CFG.robots.forEach((rc, i) => {
-      put(SPRITES.mates[rc.id], bx[i], 300, 4);
-      g.fillStyle = '#1e1b2e'; g.fillRect(bx[i] - 40, 312, 80, 24);
-      g.fillStyle = '#ffffff'; g.font = '900 15px "PingFang SC", sans-serif'; g.textAlign = 'center';
-      g.fillText(rc.name, bx[i], 330);
-    });
-    g.strokeStyle = '#1e1b2e'; g.lineWidth = 8; g.strokeRect(14, 14, W - 28, H - 28);
-    g.fillStyle = '#2f6fe0'; g.fillRect(40, 40, W - 80, 64);
-    g.strokeStyle = '#1e1b2e'; g.lineWidth = 5; g.strokeRect(40, 40, W - 80, 64);
-    g.fillStyle = '#ffffff'; g.font = '900 28px "PingFang SC", sans-serif'; g.textAlign = 'center';
-    g.fillText('胡闹办公室 · 准点下班战报', W / 2, 82);
-    g.fillStyle = '#23407f'; g.font = '800 18px "PingFang SC", sans-serif';
-    g.fillText(CFG.brandName + ' · 办公实测', W / 2, 132);
-
-    g.fillStyle = '#f6c445'; g.fillRect(42, 380, W - 84, 104);
-    g.strokeRect(42, 380, W - 84, 104);
-    g.fillStyle = '#1e1b2e'; g.font = '900 32px "PingFang SC", sans-serif';
-    g.fillText(rank, W / 2, 422);
-    g.font = '900 40px "PingFang SC", sans-serif';
-    g.fillText('SCORE ' + score, W / 2, 470);
-
-    const L = state.eventLog;
-    const stats = [
-      ['🔋', '超长续航', '剩余电量 ' + batLeft + '% · 跳闸也不慌'],
-      ['🤫', '图书馆级静音', '安静多开不降频 · 风扇警报 ' + L.fan + ' 次'],
-      ['💼', '轻薄便携', '拎着轻薄本穿梭工位 · 准点下班'],
-      ['📡', '离线 AI 办公', '突发事件稳稳完成 ' + state.eventCompleted + ' 份 · 最高 ' + state.maxCombo + '× 连击']
-    ];
-    stats.forEach((s, i) => {
-      const y = 504 + i * 62;
-      g.fillStyle = '#ffffff'; g.fillRect(42, y, W - 84, 50);
-      g.strokeStyle = '#1e1b2e'; g.lineWidth = 3; g.strokeRect(42, y, W - 84, 50);
-      g.textAlign = 'left';
-      g.font = '900 22px "PingFang SC", sans-serif'; g.fillStyle = '#1e1b2e';
-      g.fillText(s[0] + ' ' + s[1], 58, y + 32);
-      g.font = '700 16px "PingFang SC", sans-serif'; g.fillStyle = '#4a4458';
-      g.fillText(s[2], 250, y + 32);
-    });
-    g.textAlign = 'center'; g.fillStyle = '#7a7288'; g.font = '700 14px "PingFang SC", sans-serif';
-    g.fillText('示例品牌互动战报 · 不收集个人信息 · 零外部依赖', W / 2, H - 26);
-  }
-
-  /* ===== 7. 更新 ===== */
-  function update(dt) {
-    state.t += dt;
-    if (state.cutscene) {
-      const c = state.cutscene;
-      c.t += dt;
-      if (c.kind === 'intro') {
-        state.robots.forEach(r => { r.bobPhase += dt * 5; });
-      }
-      if (c.t >= c.dur) endCutscene();
-      return;
-    }
-    if (state.phase === 'title') {
-      state.robots.forEach((r, i) => {
-        r.bobPhase += dt * 4;
-        const a = state.t * 0.6 + (i / 3) * Math.PI * 2;
-        const k = SS();
-        r.x = state.hub.x + Math.cos(a) * 30 * k;
-        r.y = state.hub.y + 8 * k + Math.sin(a) * 9 * k;
-      });
-      return;
-    }
-    if (state.phase !== 'playing' || state.paused) return;
-    state.elapsed += dt;
-    state.timeLeft -= dt;
-    state.battery = Math.max(84, 96 - (state.elapsed / CFG.roundSeconds) * 11);
-    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 14);
-    if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - dt);
-    if (state.timeLeft <= 0) { state.timeLeft = 0; syncHUD(); finishGame(); return; }
-
-    if (state.elapsed >= state.nextEventAt && state.eventLeft <= 0) {
-      startEvent();
-      state.nextEventAt += CFG.eventIntervalSec;
-    }
-    if (state.eventLeft > 0) {
-      state.eventLeft = Math.max(0, state.eventLeft - dt);
-      state.smokeAcc += dt;
-      if (state.smokeAcc >= 0.16) {
-        state.smokeAcc = 0;
-        if (state.eventType === 'fan') spawnParticles(state.npc.x + 4, state.npc.y - 16, ['#f4a58f', '#f8d3c4', '#ffffff'], 2, 14, 'steam');
-        else if (state.eventType === 'wifi') spawnParticles(state.npc.x, state.npc.y - 18, ['#94a3b8', '#cbd5e1'], 1, 10, 'smoke');
-        else spawnParticles(state.npc.x, state.npc.y - 14, ['#6b7280', '#9ca3af'], 1, 8, 'smoke');
-      }
-      if (state.eventLeft <= 0) state.eventType = null;
-    }
-
-    if (state.ultLeft > 0) {
-      state.ultLeft = Math.max(0, state.ultLeft - dt);
-      state.desks.forEach(d => {
-        if (d.task) {
-          d.task.workDone += dt * 4.2;
-          if (d.task.workDone >= d.task.workNeeded) {
-            completeDeskTask(d, state.robots.find(r => r.id === d.assignedRobotId) || null, true);
-          }
-        }
-      });
-    }
-
-    state.spawnCooldown -= dt;
-    const active = state.desks.filter(d => d.task).length;
-    const targetMax = state.timeLeft <= CFG.rushLastSeconds ? 5 : (state.elapsed < 15 ? 3 : 4);
-    if (state.spawnCooldown <= 0 && active < Math.min(targetMax, CFG.maxActiveTasks)) {
-      spawnTask();
-      state.spawnCooldown = state.timeLeft <= CFG.rushLastSeconds ? 1.5 : (state.elapsed < 20 ? 2.5 : 2.0);
-    }
-
-    state.desks.forEach(d => {
-      if (d.popAnim > 0) d.popAnim = Math.max(0, d.popAnim - dt * 5);
-      if (d.flash > 0) d.flash = Math.max(0, d.flash - dt * 3.5);
-      if (d.task) {
-        d.task.timeLeft -= dt;
-        if (d.task.timeLeft <= 0) {
-          d.task = null;
-          if (d.assignedRobotId) {
-            const rb = state.robots.find(r => r.id === d.assignedRobotId);
-            if (rb) { rb.state = 'returning'; rb.targetDeskId = null; }
-            d.assignedRobotId = null;
-          }
-          state.combo = 0; state.missed += 1; state.shake = 2;
-          SFX.miss();
-          addFloater(d.x, d.y - 14, '超时漏单!', '#ef6a5b', 14);
-          renderRoster();
-        }
-      }
-    });
-
-    const inEvent = state.eventLeft > 0;
-    const ult = state.ultLeft > 0;
-    state.robots.forEach(r => {
-      r.bobPhase += dt * (r.state === 'moving' ? 14 : r.state === 'working' ? 16 : 5);
-      if (r.happyTimer > 0) r.happyTimer = Math.max(0, r.happyTimer - dt);
-      if (r.state === 'moving') {
-        const dx = r.tx - r.x, dy = r.ty - r.y, dist = Math.hypot(dx, dy);
-        const speed = (inEvent ? 150 : 120) * (ult ? 1.6 : 1);
-        if (Math.abs(dx) > 0.5) r.face = dx > 0 ? 1 : -1;
-        r.dustAcc += dt;
-        if (r.dustAcc >= 0.05) {
-          r.dustAcc = 0;
-          state.trails.push({ x: r.x, y: r.y + 2, color: ult ? '#f6c445' : (inEvent ? '#8fb6ff' : r.light), life: ult ? 0.45 : 0.28, maxLife: ult ? 0.45 : 0.28 });
-        }
-        if (dist <= speed * dt + 2) { r.x = r.tx; r.y = r.ty; r.state = 'working'; renderRoster(); }
-        else { r.x += dx / dist * speed * dt; r.y += dy / dist * speed * dt; }
-      } else if (r.state === 'working') {
-        const d = state.desks[r.targetDeskId];
-        if (!d || !d.task) { r.state = 'returning'; r.targetDeskId = null; renderRoster(); }
-        else {
-          const isMatch = r.id === d.task.type;
-          d.task.workDone += dt * (isMatch ? CFG.matchSpeedMult : 1) * (inEvent ? CFG.eventSpeedBoost : 1);
-          r.tickAcc += dt;
-          if (r.tickAcc >= 0.16) { r.tickAcc = 0; SFX.tick(); spawnParticles(d.x, d.y - 8, [r.color, '#f6c445'], 2, 22); }
-          if (d.task.workDone >= d.task.workNeeded) completeDeskTask(d, r, false);
-        }
-      } else if (r.state === 'returning') {
-        const dx = r.homeX - r.x, dy = r.homeY - r.y, dist = Math.hypot(dx, dy);
-        if (Math.abs(dx) > 0.5) r.face = dx > 0 ? 1 : -1;
-        if (dist <= 110 * dt + 2) { r.x = r.homeX; r.y = r.homeY; r.state = 'idle'; renderRoster(); }
-        else { r.x += dx / dist * 110 * dt; r.y += dy / dist * 110 * dt; }
-      }
-    });
-
-    for (let i = state.particles.length - 1; i >= 0; i--) {
-      const p = state.particles[i];
-      p.life -= dt;
-      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      if (!p.kind) p.vy += 65 * dt;
-    }
-    for (let i = state.trails.length - 1; i >= 0; i--) { state.trails[i].life -= dt; if (state.trails[i].life <= 0) state.trails.splice(i, 1); }
-    for (let i = state.floaters.length - 1; i >= 0; i--) {
-      const f = state.floaters[i]; f.life -= dt; f.y += f.vy * dt;
-      if (f.life <= 0) state.floaters.splice(i, 1);
+      state.phase = 'ready';
+      const ov = getOverviewCam();
+      setCameraTarget(ov.x, ov.y, ov.zoom);
+      showToast('');
     }
     syncHUD();
   }
 
-  /* ===== 8. 渲染：等距像素办公室 ===== */
-  function quad(pts, fill, stroke) {
-    px.beginPath();
-    px.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) px.lineTo(pts[i].x, pts[i].y);
-    px.closePath();
-    if (fill) { px.fillStyle = fill; px.fill(); }
-    if (stroke) { px.strokeStyle = stroke; px.lineWidth = 1; px.stroke(); }
-  }
-  const up = (p, h) => ({ x: p.x, y: p.y - h });
-  const down = (p, h) => ({ x: p.x, y: p.y + h });
-
-  function drawRoom() {
-    const N = room.N, M = room.M, WH = room.wallH;
-    const B = iso(0, 0), Rt = iso(N, 0), L = iso(0, M), F = iso(N, M);
-    // 背景：温暖明亮的室内柔光
-    px.fillStyle = '#f8ecd8'; px.fillRect(0, 0, state.pw, state.ph);
-    px.fillStyle = '#f3e2c6';
-    for (let y = 0; y < state.ph; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < state.pw; x += 8) px.fillRect(x, y, 2, 2);
-
-    // 楼板切面（厚度）
-    quad([L, F, down(F, room.slab), down(L, room.slab)], '#c9a27a');
-    quad([F, Rt, down(Rt, room.slab), down(F, room.slab)], '#b08a64');
-    px.fillStyle = '#e8d3b4';
-    for (let k = 1; k < 3; k++) { // 木纹层线
-      px.beginPath(); px.moveTo(L.x, L.y + k * 4); px.lineTo(F.x, F.y + k * 4); px.lineTo(Rt.x, Rt.y + k * 4); px.strokeStyle = '#a8825c'; px.stroke();
-    }
-    quad([L, F, down(F, room.slab), down(L, room.slab)], null, INK);
-    quad([F, Rt, down(Rt, room.slab), down(F, room.slab)], null, INK);
-    px.fillStyle = INK; px.fillRect(Math.round(F.x), Math.round(F.y), 1, room.slab + 1);
-
-    // 两面后墙
-    quad([up(L, WH), up(B, WH), B, L], '#fbf1df');
-    quad([up(B, WH), up(Rt, WH), Rt, B], '#f3e4cc');
-    // 墙顶厚度
-    quad([up(L, WH), up(B, WH), up(up(B, WH), 3), up(up(L, WH), 3)], '#ffffff');
-    quad([up(B, WH), up(Rt, WH), up(up(Rt, WH), 3), up(up(B, WH), 3)], '#fffaf0');
-    // 踢脚线
-    quad([L, B, up(B, 5), up(L, 5)], '#d9a86c');
-    quad([B, Rt, up(Rt, 5), up(B, 5)], '#c9965c');
-
-    // 左后墙：超大落地窗（浅蓝白天 + 淡云）
-    const wA = 0.12 * M, wB = 0.86 * M;
-    const p1 = iso(0, wA), p2 = iso(0, wB);
-    const winTop = WH - 8, winBot = 9;
-    quad([up(p1, winTop), up(p2, winTop), up(p2, winBot), up(p1, winBot)], '#ffffff');
-    const inA = iso(0, wA + 0.25), inB = iso(0, wB - 0.25);
-    quad([up(inA, winTop - 2), up(inB, winTop - 2), up(inB, winBot + 2), up(inA, winBot + 2)], '#a9dcf7');
-    // 窗外淡云
-    px.fillStyle = '#f4fbff';
-    for (const [gg, hh, ww] of [[0.3, 0.72, 8], [0.62, 0.55, 10], [0.45, 0.36, 6]]) {
-      const c = iso(0, wA + (wB - wA) * gg);
-      const cy = c.y - winBot - (winTop - winBot) * hh + (c.x - inA.x) * 0; 
-      const yy = Math.round(iso(0, wA + (wB - wA) * gg).y - winBot - (winTop - winBot) * hh);
-      px.fillRect(Math.round(c.x) - (ww >> 1), yy, ww, 2);
-      px.fillRect(Math.round(c.x) - (ww >> 1) + 2, yy - 2, ww - 4, 2);
-    }
-    // 窗棂
-    px.strokeStyle = '#ffffff'; px.lineWidth = 2;
-    for (const f of [0.33, 0.66]) {
-      const c = iso(0, wA + (wB - wA) * f);
-      px.beginPath(); px.moveTo(c.x, c.y - winTop + 2); px.lineTo(c.x, c.y - winBot - 2); px.stroke();
-    }
-    const midL1 = iso(0, wA), midL2 = iso(0, wB);
-    px.beginPath(); px.moveTo(midL1.x, midL1.y - (winTop + winBot) / 2); px.lineTo(midL2.x, midL2.y - (winTop + winBot) / 2); px.stroke();
-    quad([up(p1, winTop), up(p2, winTop), up(p2, winBot), up(p1, winBot)], null, INK);
-
-    // 右后墙：白板、星湖轻薄本海报、时钟
-    const rAt = (f) => iso(N * f, 0);
-    // 白板
-    const b1 = rAt(0.08), b2 = rAt(0.40);
-    quad([up(b1, WH - 9), up(b2, WH - 9), up(b2, 17), up(b1, 17)], '#ffffff', INK);
-    px.strokeStyle = '#2f6fe0'; px.lineWidth = 1;
-    px.beginPath();
-    const bw = b2.x - b1.x;
-    px.moveTo(b1.x + 3, b1.y - 21 + 3 * 0.5);
-    px.lineTo(b1.x + bw * 0.35, b1.y - 27 + bw * 0.17);
-    px.lineTo(b1.x + bw * 0.6, b1.y - 24 + bw * 0.3);
-    px.lineTo(b1.x + bw * 0.9, b1.y - 34 + bw * 0.45);
-    px.stroke();
-    px.fillStyle = '#ef6a5b'; px.fillRect(Math.round(b1.x + 4), Math.round(b1.y - 36 + 2), 6, 1);
-    // 海报：银白轻薄本
-    const s1 = rAt(0.48), s2 = rAt(0.66);
-    quad([up(s1, WH - 8), up(s2, WH - 8), up(s2, 16), up(s1, 16)], '#dcecff', INK);
-    const sm = rAt(0.57);
-    px.fillStyle = '#eef2f7'; px.fillRect(Math.round(sm.x) - 6, Math.round(sm.y - 30), 12, 2);
-    px.fillStyle = '#c9d1dc'; px.fillRect(Math.round(sm.x) - 5, Math.round(sm.y - 36), 10, 6);
-    px.fillStyle = '#8fb6ff'; px.fillRect(Math.round(sm.x) - 4, Math.round(sm.y - 35), 8, 4);
-    px.fillStyle = '#2f6fe0'; px.fillRect(Math.round(s1.x) + 3, Math.round(s1.y - 22), Math.round(s2.x - s1.x) - 6, 2);
-    // 时钟
-    const ck = rAt(0.78);
-    const ccx = Math.round(ck.x), ccy = Math.round(ck.y - WH + 15);
-    px.fillStyle = INK; px.fillRect(ccx - 5, ccy - 5, 10, 10);
-    px.fillStyle = '#ffffff'; px.fillRect(ccx - 4, ccy - 4, 8, 8);
-    px.fillStyle = INK; px.fillRect(ccx, ccy - 3, 1, 3); px.fillRect(ccx, ccy, 3, 1);
-    // 书架（挂在右墙下方靠前处，用立体小架）
-    const sh1 = rAt(0.86), sh2 = rAt(0.98);
-    quad([up(sh1, 30), up(sh2, 30), up(sh2, 8), up(sh1, 8)], '#b9824f', INK);
-    const cols = ['#ef6a5b', '#f6c445', '#2f6fe0', '#2fae72', '#8b5cf6'];
-    for (let row = 0; row < 2; row++) {
-      for (let k = 0; k < 5; k++) {
-        const f = 0.875 + k * 0.022;
-        const c = rAt(f);
-        px.fillStyle = cols[(k + row) % cols.length];
-        px.fillRect(Math.round(c.x), Math.round(c.y - 19 + row * 10 + k * 0.5), 2, 7);
+  function handleDispatch(clickedAgentId) {
+    if (state.phase !== 'ready') return;
+    const task = currentTask();
+    const an = currentAnchor();
+    let chosen = [];
+    let isMatch = true;
+    if (clickedAgentId === 'auto') {
+      chosen = task.recommend.slice();
+    } else if (task.recommend.length >= 2) {
+      if (task.recommend.includes(clickedAgentId)) {
+        chosen = task.recommend.slice();
+      } else {
+        chosen = [clickedAgentId, task.recommend[0]];
+        isMatch = false;
       }
+    } else {
+      chosen = [clickedAgentId];
+      isMatch = task.recommend.includes(clickedAgentId);
     }
+    state.activeAgents = chosen;
+    state.workProgress = 0;
+    state.workDur = isMatch ? task.workSec * 0.78 : task.workSec * 1.1;
+    state.combo = isMatch ? state.combo + 1 : 1;
+    state.score += isMatch ? 220 + state.combo * 20 : 150;
+    state.phase = 'working';
 
-    // 地板：原木拼板
-    for (let gx = 0; gx < N; gx++) for (let gy = 0; gy < M; gy++) {
-      const a = iso(gx, gy), b = iso(gx + 1, gy), c = iso(gx + 1, gy + 1), d = iso(gx, gy + 1);
-      const tone = (gx + Math.floor(gy / 2)) % 2 === 0 ? '#e6b67c' : '#dfaa6e';
-      quad([a, b, c, d], tone);
-      px.strokeStyle = '#cf9a60'; px.lineWidth = 1;
-      px.beginPath(); px.moveTo(a.x, a.y); px.lineTo(b.x, b.y); px.stroke();
-    }
-    // 浅蓝灰科技地毯区（中央矩形）
-    const c0 = N * 0.28, c1 = N * 0.74, d0 = M * 0.28, d1 = M * 0.76;
-    quad([iso(c0, d0), iso(c1, d0), iso(c1, d1), iso(c0, d1)], '#c3d3e2');
-    quad([iso(c0 + 0.3, d0 + 0.3), iso(c1 - 0.3, d0 + 0.3), iso(c1 - 0.3, d1 - 0.3), iso(c0 + 0.3, d1 - 0.3)], null, '#a9bccf');
-    // 阳光斜射光斑
-    px.globalAlpha = 0.38;
-    for (let k = 0; k < 3; k++) {
-      const gy0 = 1.2 + k * 2.6;
-      quad([iso(0.2, gy0), iso(3.6, gy0 + 0.6), iso(4.4, gy0 + 2.0), iso(0.8, gy0 + 1.4)], '#fff1b8');
-    }
-    px.globalAlpha = 1;
-    // 地板外轮廓
-    quad([B, Rt, F, L], null, INK);
-
-    // 网线：路由器 → 角落厚重本
-    px.strokeStyle = state.eventType === 'wifi' && state.eventLeft > 0 ? '#ef6a5b' : '#6b7280';
-    px.lineWidth = 1;
-    px.beginPath();
-    px.moveTo(state.router.x, state.router.y + 2);
-    const mx = (state.router.x + state.npc.x) / 2, my = Math.max(state.router.y, state.npc.y) + 8;
-    px.quadraticCurveTo(mx, my, state.npc.x + 8, state.npc.y + 2);
-    px.stroke();
+    chosen.forEach((id, idx) => {
+      const ag = state.agents.find(a => a.id === id);
+      if (ag) {
+        ag.working = true;
+        const spread = (idx - (chosen.length - 1) / 2) * 26;
+        ag.tx = an.taskX + spread;
+        ag.ty = an.taskY + 12;
+      }
+    });
+    setCameraTarget(an.heroX - 38, 124, state.isPortrait ? 1.16 : 1.18);
+    showToast(isMatch ? '⚡ 专长对口 2× 极速处理中！' : '✨ AI 分身协同处理中…');
+    sfxDispatch();
+    syncHUD();
   }
 
-  const SS = () => Math.max(1, Math.min(2.2, room.hw / (state.isPortrait ? 7.4 : 9.6)));
-  function shadow(x, y, rx) {
-    px.globalAlpha = 0.18; px.fillStyle = '#1e1b2e';
-    px.beginPath(); px.ellipse(Math.round(x), Math.round(y + 1), rx, Math.max(2, rx * 0.4), 0, 0, Math.PI * 2); px.fill();
-    px.globalAlpha = 1;
+  function enterMicroAnim() {
+    const task = currentTask();
+    const an = currentAnchor();
+    state.phase = 'micro';
+    state.phaseTimer = 0;
+    state.phaseDur = CFG.microAnimSec;
+    state.microKind = task.microAnim;
+    state.microCaption = task.microCaption;
+    state.unlockedIds.add(task.sellingPoint.index);
+    resetAgentsHome();
+    setCameraTarget(an.heroX - 18, 134, state.isPortrait ? 1.38 : 1.52);
+    state.cam.shake = 3;
+    spawnBurst(an.laptopX, an.laptopY - 12, task.sellingPoint.color, 20);
+    showToast(task.microCaption);
+    sfxComplete();
+    syncHUD();
   }
 
-  function drawNpcScreen() {
-    // 在 NPC 显示器上叠状态（屏幕区域大约在桌面上方）
-    const x = Math.round(state.npc.x), y = Math.round(state.npc.y);
-    const ev = state.eventLeft > 0 ? state.eventType : null;
-    if (ev === 'power') {
-      px.fillStyle = '#0d0f16'; px.fillRect(x - 6, y - 20, 12, 6);
-      px.fillStyle = '#ef4444'; px.fillRect(x - 2, y - 18, 4, 2);
-    } else if (ev === 'wifi') {
-      px.fillStyle = '#1d4ed8'; px.fillRect(x - 6, y - 20, 12, 6);
-      px.fillStyle = '#ffffff';
-      const k = Math.floor(state.t * 6) % 4;
-      for (let i = 0; i < k; i++) px.fillRect(x - 4 + i * 2, y - 17, 1, 1);
-    } else if (ev === 'fan') {
-      px.fillStyle = '#f97316'; px.fillRect(x - 6, y - 20, 12, 6);
-      px.fillStyle = '#fff7ed';
-      const k = Math.floor(state.t * 10) % 3;
-      px.fillRect(x - 3 + k * 2, y - 18, 2, 2);
+  function enterUnlockCard() {
+    const task = currentTask();
+    const sp = task.sellingPoint;
+    state.phase = 'card';
+    state.cardCountdown = CFG.autoAdvanceCardSec;
+    ulTag.textContent = sp.tag;
+    ulTag.style.background = sp.color;
+    ulProg.textContent = '已解锁 ' + state.unlockedIds.size + ' / 6';
+    ulIcon.textContent = sp.icon;
+    ulIcon.style.background = sp.bg;
+    ulTitle.textContent = sp.title;
+    ulDesc.textContent = sp.desc;
+    ulBar.style.background = sp.color;
+    ulBar.style.width = '100%';
+    const isLast = (state.actIdx === CFG.acts.length - 1 && state.taskIdx === currentAct().tasks.length - 1);
+    btnUnlockNext.textContent = isLast ? '🎉 18:00 打卡下班 ▶' : (state.taskIdx === 1 ? '前往下一场景 ▶' : '继续下一项 ▶');
+    unlockWrap.classList.remove('hidden');
+    showToast('');
+    syncHUD();
+  }
+
+  function advanceAfterCard() {
+    if (state.phase !== 'card') return;
+    unlockWrap.classList.add('hidden');
+    const act = currentAct();
+    if (state.taskIdx + 1 < act.tasks.length) {
+      state.taskIdx += 1;
+      enterCurrentTask();
+    } else if (state.actIdx + 1 < CFG.acts.length) {
+      enterActIntro(state.actIdx + 1);
+    } else {
+      enterResult();
+    }
+  }
+
+  function enterResult() {
+    state.phase = 'result';
+    state.elapsedSec = Math.max(1, Math.round((performance.now() - state.startMs) / 1000));
+    const ov = getOverviewCam();
+    setCameraTarget(ov.x, ov.y, ov.zoom);
+    showToast('');
+    syncHUD();
+
+    const rank = state.score >= 1500 ? 'S+ 准点下班传奇' : 'S 效率特工';
+    resRank.textContent = rank;
+    resScore.textContent = state.score + ' · 6/6';
+
+    const allSp = CFG.acts.flatMap(a => a.tasks.map(t => t.sellingPoint));
+    resSpGrid.innerHTML = allSp.map(sp =>
+      '<div class="res-sp-item" style="border-left:5px solid ' + sp.color + ';">' +
+      '<b>' + sp.icon + ' ' + sp.index + '/6 · ' + sp.title + '</b>' + sp.desc + '</div>'
+    ).join('');
+
+    perkBox.style.display = CFG.platformMode === 'bilibili-toy' ? 'none' : 'block';
+    perkText.textContent = '6/6 卖点已集齐！可试抽 1 次示例权益';
+    btnDemoDraw.disabled = false;
+    btnDemoDraw.textContent = '🎲 演示抽奖';
+
+    renderBadgeCanvas(rank, state.score, state.elapsedSec);
+    resultOverlay.classList.remove('hidden');
+  }
+
+  function renderSellModal() {
+    const allSp = CFG.acts.flatMap(a => a.tasks.map(t => t.sellingPoint));
+    sellGrid.innerHTML = allSp.map(sp => {
+      const unlocked = state.unlockedIds.has(sp.index);
+      return '<div class="sp-card ' + (unlocked ? '' : 'locked') + '" style="background:' + sp.bg + ';">' +
+        '<div class="sp-tag" style="color:' + sp.color + ';">' + sp.tag + (unlocked ? ' · 已解锁' : ' · 游玩解锁') + '</div>' +
+        '<div class="sp-title">' + sp.icon + ' ' + sp.title + '</div>' +
+        '<div class="sp-desc">' + sp.desc + '</div></div>';
+    }).join('');
+  }
+
+  function spawnBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const spd = 24 + Math.random() * 48;
+      state.particles.push({
+        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 14,
+        life: 0.7 + Math.random() * 0.5, maxLife: 1.2,
+        color: i % 3 === 0 ? '#fef08a' : color, size: 2 + (i % 2)
+      });
+    }
+  }
+
+  function renderBadgeCanvas(rank, score, sec) {
+    const bctx = badgeCanvas.getContext('2d');
+    const W = 600, H = 800;
+    const grad = bctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#1e2444');
+    grad.addColorStop(0.55, '#2b3a6e');
+    grad.addColorStop(1, '#f59e0b');
+    bctx.fillStyle = grad;
+    bctx.fillRect(0, 0, W, H);
+
+    bctx.fillStyle = '#fffaf2';
+    bctx.fillRect(36, 46, W - 72, H - 92);
+    bctx.strokeStyle = '#171626';
+    bctx.lineWidth = 8;
+    bctx.strokeRect(36, 46, W - 72, H - 92);
+
+    bctx.fillStyle = '#1e2444';
+    bctx.fillRect(W / 2 - 46, 68, 92, 16);
+
+    bctx.fillStyle = '#1e3a8a';
+    bctx.font = '900 22px "PingFang SC", sans-serif';
+    bctx.textAlign = 'center';
+    bctx.fillText('芯锐 · 星湖轻薄本（示例）', W / 2, 130);
+
+    bctx.fillStyle = '#171626';
+    bctx.font = '900 42px "PingFang SC", sans-serif';
+    bctx.fillText('准点下班通行证', W / 2, 186);
+
+    bctx.fillStyle = '#f6c445';
+    bctx.fillRect(76, 212, W - 152, 66);
+    bctx.strokeStyle = '#171626';
+    bctx.lineWidth = 4;
+    bctx.strokeRect(76, 212, W - 152, 66);
+    bctx.fillStyle = '#171626';
+    bctx.font = '900 30px "PingFang SC", sans-serif';
+    bctx.fillText(rank, W / 2, 256);
+
+    bctx.fillStyle = '#334155';
+    bctx.font = '800 22px "PingFang SC", sans-serif';
+    bctx.fillText('效率分 ' + score + '  ·  通关用时 ' + sec + 's  ·  解锁 6/6', W / 2, 320);
+
+    const allSp = CFG.acts.flatMap(a => a.tasks.map(t => t.sellingPoint));
+    allSp.forEach((sp, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const bx = 76 + col * 230;
+      const by = 356 + row * 94;
+      bctx.fillStyle = sp.bg;
+      bctx.fillRect(bx, by, 216, 78);
+      bctx.strokeStyle = '#171626';
+      bctx.lineWidth = 3;
+      bctx.strokeRect(bx, by, 216, 78);
+      bctx.fillStyle = sp.color;
+      bctx.fillRect(bx, by, 8, 78);
+      bctx.fillStyle = '#171626';
+      bctx.font = '900 20px "PingFang SC", sans-serif';
+      bctx.textAlign = 'left';
+      bctx.fillText(sp.icon + ' ' + sp.shortTitle, bx + 18, by + 35);
+      bctx.fillStyle = '#475569';
+      bctx.font = '700 15px "PingFang SC", sans-serif';
+      bctx.fillText('已验证 · 18:00 打卡', bx + 18, by + 62);
+    });
+
+    bctx.textAlign = 'center';
+    bctx.fillStyle = '#64748b';
+    bctx.font = '700 16px "PingFang SC", sans-serif';
+    bctx.fillText('工位 → 无网会议室 → 夕阳高铁 · 零隐私本地生成', W / 2, 696);
+    bctx.fillStyle = '#1e3a8a';
+    bctx.font = '900 18px "PingFang SC", sans-serif';
+    bctx.fillText('不插电 · 不断网 · 不吵人 · 单手拎走', W / 2, 728);
+  }
+
+  function getViewTransform() {
+    const coverScale = Math.max(state.cw / WORLD_W, state.ch / WORLD_H);
+    const baseScale = state.isPortrait ? (state.ch / WORLD_H) * 0.98 : coverScale;
+    const scale = baseScale * state.cam.zoom;
+    const halfVisW = (state.cw / 2) / scale;
+    const halfVisH = (state.ch / 2) / scale;
+    let cx = state.cam.x;
+    let cy = state.cam.y;
+    if (halfVisW * 2 < WORLD_W) {
+      cx = Math.max(halfVisW, Math.min(WORLD_W - halfVisW, cx));
+    } else {
+      cx = WORLD_W / 2;
+    }
+    if (halfVisH * 2 < WORLD_H) {
+      cy = Math.max(halfVisH, Math.min(WORLD_H - halfVisH, cy));
+    } else {
+      cy = WORLD_H / 2;
+    }
+    const sx = state.cam.shake > 0.05 ? (Math.random() - 0.5) * state.cam.shake * 2 : 0;
+    const sy = state.cam.shake > 0.05 ? (Math.random() - 0.5) * state.cam.shake * 2 : 0;
+    const ox = state.cw / 2 - cx * scale + sx;
+    const oy = state.ch / 2 - cy * scale + sy;
+    return { scale, ox, oy };
+  }
+
+  function worldToScreen(wx, wy, vt) {
+    return { x: vt.ox + wx * vt.scale, y: vt.oy + wy * vt.scale };
+  }
+
+  function pxRect(x, y, w, h, c) {
+    pctx.fillStyle = c;
+    pctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function drawPixelPerson(x, y, opts) {
+    const hair = opts.hair, shirt = opts.shirt, pants = opts.pants;
+    const skin = opts.skin || '#fcd5b5', mood = opts.mood || 'normal';
+    const typing = !!opts.typing, standing = !!opts.standing, holdLaptop = !!opts.holdLaptop;
+    const t = state.time;
+    const bob = standing ? Math.round(Math.sin(t * 7) * 1) : (typing ? Math.round(Math.sin(t * 14) * 0.6) : 0);
+    const bx = Math.round(x - 10);
+    const by = Math.round(y - 28 + bob);
+
+    if (!standing) {
+      pxRect(bx + 1, by + 6, 18, 16, '#272a3f');
+      pxRect(bx + 3, by + 8, 14, 12, '#3b4261');
+    }
+    pxRect(bx + 2, Math.round(y - 2), 16, 4, 'rgba(15,18,35,0.28)');
+
+    if (standing) {
+      pxRect(bx + 4, by + 20, 5, 8, pants);
+      pxRect(bx + 11, by + 20, 5, 8, pants);
+      pxRect(bx + 3, by + 26, 6, 2, '#1e293b');
+      pxRect(bx + 11, by + 26, 6, 2, '#1e293b');
+    } else {
+      pxRect(bx + 4, by + 20, 12, 6, pants);
+      pxRect(bx + 4, by + 25, 5, 3, '#1e293b');
+      pxRect(bx + 11, by + 25, 5, 3, '#1e293b');
+    }
+
+    pxRect(bx + 3, by + 11, 14, 10, shirt);
+    pxRect(bx + 4, by + 11, 5, 9, 'rgba(255,255,255,0.16)');
+    pxRect(bx + 14, by + 12, 3, 8, 'rgba(0,0,0,0.18)');
+    pxRect(bx + 8, by + 11, 4, 2, '#ffffff');
+
+    if (holdLaptop) {
+      pxRect(bx + 1, by + 12, 3, 8, shirt);
+      pxRect(bx + 16, by + 12, 3, 7, shirt);
+      pxRect(bx + 17, by + 18, 3, 3, skin);
+      pxRect(bx + 18, by + 14, 11, 8, '#e2e8f0');
+      pxRect(bx + 19, by + 15, 9, 6, '#f8fafc');
+      pxRect(bx + 22, by + 17, 3, 2, '#38bdf8');
+    } else if (typing) {
+      const ty1 = Math.sin(t * 22) > 0 ? 0 : 1;
+      pxRect(bx + 1, by + 13 + ty1, 4, 5, shirt);
+      pxRect(bx + 15, by + 13 + (1 - ty1), 4, 5, shirt);
+      pxRect(bx + 0, by + 17 + ty1, 3, 2, skin);
+      pxRect(bx + 17, by + 17 + (1 - ty1), 3, 2, skin);
+    } else if (mood === 'panic') {
+      const wy = Math.round(Math.sin(t * 18) * 2);
+      pxRect(bx + 0, by + 7 + wy, 3, 7, shirt);
+      pxRect(bx + 17, by + 7 - wy, 3, 7, shirt);
+      pxRect(bx + 0, by + 5 + wy, 3, 2, skin);
+      pxRect(bx + 17, by + 5 - wy, 3, 2, skin);
+    } else {
+      pxRect(bx + 1, by + 12, 3, 7, shirt);
+      pxRect(bx + 16, by + 12, 3, 7, shirt);
+    }
+
+    pxRect(bx + 4, by + 2, 12, 10, skin);
+    pxRect(bx + 4, by + 9, 12, 2, 'rgba(200,120,90,0.18)');
+    pxRect(bx + 3, by + 0, 14, 4, hair);
+    pxRect(bx + 3, by + 3, 3, 4, hair);
+    pxRect(bx + 14, by + 3, 3, 4, hair);
+    pxRect(bx + 5, by + 1, 5, 1, 'rgba(255,255,255,0.22)');
+
+    const blink = (Math.floor(t * 2.5) % 9 === 0) && mood === 'normal';
+    if (mood === 'happy') {
+      pxRect(bx + 6, by + 5, 2, 1, '#171626');
+      pxRect(bx + 12, by + 5, 2, 1, '#171626');
+      pxRect(bx + 8, by + 8, 4, 2, '#ef5350');
+      pxRect(bx + 5, by + 7, 2, 1, '#fda4af');
+      pxRect(bx + 13, by + 7, 2, 1, '#fda4af');
+    } else if (mood === 'panic') {
+      pxRect(bx + 6, by + 5, 2, 2, '#171626');
+      pxRect(bx + 12, by + 5, 2, 2, '#171626');
+      pxRect(bx + 8, by + 8, 4, 3, '#171626');
+      const sy = Math.floor((t * 16) % 6);
+      pxRect(bx + 16, by + 3 + sy, 2, 3, '#38bdf8');
+    } else {
+      if (!blink) {
+        pxRect(bx + 6, by + 5, 2, 2, '#171626');
+        pxRect(bx + 12, by + 5, 2, 2, '#171626');
+      } else {
+        pxRect(bx + 6, by + 6, 2, 1, '#171626');
+        pxRect(bx + 12, by + 6, 2, 1, '#171626');
+      }
+      pxRect(bx + 9, by + 8, 3, 1, '#b45309');
+    }
+  }
+
+  function drawStarlakeLaptop(x, y, glowColor) {
+    glowColor = glowColor || '#93c5fd';
+    const bx = Math.round(x - 10);
+    const by = Math.round(y - 8);
+    pxRect(bx + 1, by, 18, 9, '#e2e8f0');
+    pxRect(bx + 2, by + 1, 16, 7, '#0f172a');
+    pxRect(bx + 3, by + 2, 14, 5, glowColor);
+    pxRect(bx - 1, by + 9, 22, 2, '#f8fafc');
+    pxRect(bx, by + 11, 20, 1, '#94a3b8');
+  }
+
+  function drawChunkyLaptop(x, y, fault) {
+    const bx = Math.round(x - 12);
+    const by = Math.round(y - 10);
+    pxRect(bx, by, 22, 11, '#1e293b');
+    pxRect(bx + 1, by + 1, 20, 9, '#334155');
+    if (fault === 'wifi') {
+      pxRect(bx + 2, by + 2, 18, 7, '#dc2626');
+      pxRect(bx + 7, by + 4, 8, 3, '#fecaca');
+    } else if (fault === 'battery') {
+      pxRect(bx + 2, by + 2, 18, 7, '#09090b');
+      if (Math.sin(state.time * 10) > 0) pxRect(bx + 9, by + 4, 4, 3, '#ef4444');
+    } else if (fault === 'fan') {
+      pxRect(bx + 2, by + 2, 18, 7, '#fb923c');
+      const wy = Math.floor((state.time * 18) % 8);
+      pxRect(bx + 4, by - 4 - wy, 2, 3, '#f87171');
+      pxRect(bx + 12, by - 6 - ((wy + 4) % 8), 2, 3, '#fb923c');
+      pxRect(bx + 18, by - 3 - wy, 2, 3, '#fca5a5');
+    } else {
+      pxRect(bx + 2, by + 2, 18, 7, '#475569');
+    }
+    pxRect(bx - 2, by + 11, 26, 4, '#0f172a');
+    pxRect(bx - 1, by + 12, 24, 2, '#334155');
+  }
+
+  function drawPixelAgent(ag, cfg) {
+    const t = state.time;
+    const fy = Math.round(Math.sin(t * 4.5 + ag.bob) * 2.5);
+    const x = Math.round(ag.x - 6);
+    const y = Math.round(ag.y - 7 + fy);
+    pxRect(x + 2, y + 15, 8, 2, cfg.light);
+    pxRect(x + 5, y - 4, 2, 4, '#e2e8f0');
+    pxRect(x + 4, y - 6, 4, 2, cfg.light);
+    pxRect(x + 1, y, 10, 12, cfg.dark);
+    pxRect(x + 0, y + 2, 12, 8, cfg.color);
+    pxRect(x + 2, y + 1, 8, 3, cfg.light);
+    pxRect(x + 2, y + 4, 8, 5, '#0f172a');
+    if (ag.working) {
+      pxRect(x + 3, y + 6, 2, 1, '#fef08a');
+      pxRect(x + 7, y + 6, 2, 1, '#fef08a');
+    } else {
+      pxRect(x + 3, y + 5, 2, 2, '#ffffff');
+      pxRect(x + 7, y + 5, 2, 2, '#ffffff');
+    }
+  }
+
+  function drawScene1Office() {
+    const t = state.time;
+    const sky = pctx.createLinearGradient(0, 16, 0, 130);
+    sky.addColorStop(0, '#58b4f6');
+    sky.addColorStop(0.65, '#bae6fd');
+    sky.addColorStop(1, '#fef3c7');
+    pctx.fillStyle = sky;
+    pctx.fillRect(0, 0, WORLD_W, 135);
+
+    for (let i = 0; i < 4; i++) {
+      const cx = ((i * 130 + t * 5) % (WORLD_W + 60)) - 30;
+      const cy = 26 + (i % 2) * 16;
+      pxRect(cx, cy, 34, 8, '#ffffff');
+      pxRect(cx + 6, cy - 5, 20, 6, '#ffffff');
+      pxRect(cx + 2, cy + 6, 30, 3, '#e0f2fe');
+    }
+    const blds = [[20,66,28,64],[54,52,24,78],[84,74,34,56],[150,48,30,82],[188,62,26,68],[240,56,36,74],[300,44,28,86],[336,68,32,62],[396,54,30,76],[432,64,34,66]];
+    blds.forEach((b, i) => {
+      const bx = b[0], by = b[1], bw = b[2], bh = b[3];
+      pxRect(bx, by, bw, bh, i % 2 === 0 ? '#93c5fd' : '#7dd3fc');
+      pxRect(bx + 2, by + 2, 4, bh - 4, 'rgba(255,255,255,0.22)');
+      for (let wy = by + 8; wy < 122; wy += 10) {
+        pxRect(bx + 6, wy, 4, 4, '#e0f2fe');
+        if (bw > 26) pxRect(bx + 15, wy, 4, 4, '#fef9c3');
+      }
+    });
+    for (let tx = 0; tx < WORLD_W; tx += 44) {
+      pxRect(tx, 114, 34, 22, '#34d399');
+      pxRect(tx + 6, 108, 22, 10, '#6ee7b7');
+    }
+
+    pxRect(0, 0, WORLD_W, 20, '#3e2c23');
+    pxRect(0, 128, WORLD_W, 18, '#e7d5be');
+    pxRect(0, 128, WORLD_W, 3, '#c8ae8d');
+    pxRect(0, 20, 48, 126, '#f3e5d0');
+    pxRect(422, 20, 58, 126, '#f3e5d0');
+    for (let sx = 4; sx < 44; sx += 7) pxRect(sx, 24, 3, 118, '#d4b48c');
+    [48, 168, 294, 418].forEach(wx => pxRect(wx, 20, 5, 110, '#47362b'));
+    pxRect(48, 72, 375, 3, '#47362b');
+
+    pxRect(0, 146, WORLD_W, 94, '#d9b589');
+    for (let fy = 152; fy < WORLD_H; fy += 10) pxRect(0, fy, WORLD_W, 1, '#c39a6b');
+    for (let fx = 0; fx < WORLD_W; fx += 48) pxRect(fx, 146, 1, 94, 'rgba(120,78,40,0.18)');
+
+    [124, 244, 360].forEach(lx => {
+      pxRect(lx, 20, 2, 18, '#292524');
+      pxRect(lx - 8, 38, 18, 5, '#44403c');
+      pxRect(lx - 5, 43, 12, 3, '#fef08a');
+    });
+    pxRect(436, 36, 28, 28, '#fffbeb');
+    pxRect(438, 38, 24, 24, '#fef3c7');
+    pxRect(449, 43, 2, 8, '#171626');
+    pxRect(449, 49, 7, 2, '#ef4444');
+    pxRect(12, 126, 20, 22, '#b45309');
+    pxRect(10, 124, 24, 4, '#d97706');
+    pxRect(6, 102, 14, 22, '#15803d');
+    pxRect(16, 94, 16, 28, '#22c55e');
+    pxRect(22, 106, 12, 16, '#4ade80');
+    pxRect(428, 114, 44, 38, '#78350f');
+    pxRect(426, 112, 48, 4, '#a16207');
+    pxRect(438, 96, 22, 16, '#334155');
+    pxRect(442, 100, 14, 6, '#94a3b8');
+    const st = Math.floor((t * 8) % 6);
+    pxRect(446, 88 - st, 2, 4, 'rgba(255,255,255,0.7)');
+    pxRect(452, 86 - ((st + 3) % 6), 2, 4, 'rgba(255,255,255,0.55)');
+    pxRect(184, 88, 76, 44, '#f8fafc');
+    pxRect(182, 86, 80, 3, '#64748b');
+    pxRect(182, 130, 80, 3, '#64748b');
+    pxRect(192, 95, 14, 10, '#fde047');
+    pxRect(212, 97, 16, 10, '#93c5fd');
+    pxRect(234, 94, 14, 12, '#fda4af');
+    pxRect(202, 112, 24, 9, '#86efac');
+
+    pxRect(72, 160, 96, 6, '#92400e');
+    pxRect(76, 166, 6, 26, '#451a03');
+    pxRect(156, 166, 6, 26, '#451a03');
+    pxRect(274, 160, 116, 6, '#b45309');
+    pxRect(278, 166, 6, 26, '#78350f');
+    pxRect(378, 166, 6, 26, '#78350f');
+    pxRect(58, 152, 92, 46, 'rgba(255,248,214,0.16)');
+    pxRect(184, 152, 92, 46, 'rgba(255,248,214,0.16)');
+    pxRect(306, 152, 92, 46, 'rgba(255,248,214,0.16)');
+    pxRect(354, 152, 8, 8, '#f8fafc');
+    pxRect(356, 154, 4, 2, '#92400e');
+    pxRect(368, 152, 9, 8, '#d97706');
+    pxRect(369, 146, 7, 6, '#22c55e');
+    pxRect(371, 144, 3, 3, '#4ade80');
+
+    const an = ANCHORS.office;
+    const fanEvent = state.eventActive === 'fan';
+    drawPixelPerson(an.npcX, an.npcY, {
+      hair: '#3f3f46', shirt: '#64748b', pants: '#334155',
+      mood: fanEvent ? 'panic' : 'normal', typing: !fanEvent
+    });
+    drawChunkyLaptop(an.npcX + 20, an.npcY - 4, fanEvent ? 'fan' : null);
+
+    const heroHappy = state.phase === 'micro' || state.phase === 'card';
+    drawPixelPerson(an.heroX, an.heroY, {
+      hair: '#1e1b4b', shirt: '#3b82f6', pants: '#1e293b',
+      mood: heroHappy ? 'happy' : 'normal', typing: state.phase === 'working' || state.phase === 'ready'
+    });
+    drawStarlakeLaptop(an.laptopX, an.laptopY, heroHappy ? '#67e8f9' : '#93c5fd');
+  }
+
+  function drawScene2Meeting() {
+    const t = state.time;
+    const wifiDown = state.eventActive === 'wifi' || state.phase === 'intro' || state.phase === 'ready' || state.phase === 'working';
+    const bg = pctx.createLinearGradient(0, 0, 0, 150);
+    bg.addColorStop(0, '#0f172a');
+    bg.addColorStop(1, '#1e293b');
+    pctx.fillStyle = bg;
+    pctx.fillRect(0, 0, WORLD_W, 152);
+
+    for (let wx = 12; wx < WORLD_W; wx += 26) {
+      pxRect(wx, 24, 18, 120, 'rgba(51,65,85,0.45)');
+    }
+    pxRect(16, 28, 114, 116, '#16253b');
+    pxRect(14, 26, 118, 3, '#475569');
+    pxRect(14, 144, 118, 3, '#475569');
+    pxRect(72, 28, 3, 116, '#475569');
+    pxRect(30, 38, 28, 10, '#334155');
+    pxRect(34, 30, 2, 8, '#94a3b8');
+    pxRect(52, 30, 2, 8, '#94a3b8');
+    const blinkRed = Math.sin(t * 10) > 0;
+    pxRect(35, 42, 4, 3, blinkRed ? '#ef4444' : '#7f1d1d');
+    pxRect(43, 42, 4, 3, '#ef4444');
+    if (wifiDown) {
+      pxRect(64, 34, 16, 16, blinkRed ? 'rgba(239,68,68,0.9)' : 'rgba(185,28,28,0.65)');
+      pxRect(67, 37, 3, 3, '#ffffff');
+      pxRect(74, 37, 3, 3, '#ffffff');
+      pxRect(70, 40, 4, 4, '#ffffff');
+      pxRect(67, 44, 3, 3, '#ffffff');
+      pxRect(74, 44, 3, 3, '#ffffff');
+    }
+
+    pxRect(154, 26, 174, 96, '#0b1120');
+    pxRect(158, 30, 166, 88, '#172554');
+    pxRect(170, 40, 74, 6, '#38bdf8');
+    pxRect(170, 52, 50, 4, '#60a5fa');
+    [180, 202, 224, 246, 268, 290].forEach((bx, i) => {
+      const bh = 16 + ((i * 13 + 9) % 34);
+      pxRect(bx, 108 - bh, 12, bh, i % 2 === 0 ? '#3b82f6' : '#10b981');
+    });
+
+    pxRect(356, 36, 98, 24, '#0f172a');
+    pxRect(358, 38, 94, 20, '#1e293b');
+    pxRect(362, 42, 8, 12, '#38bdf8');
+    pxRect(376, 46, 68, 4, '#334155');
+    pxRect(60, 10, 140, 4, '#38bdf8');
+    pxRect(280, 10, 140, 4, '#38bdf8');
+
+    pxRect(0, 150, WORLD_W, 90, '#1e2436');
+    for (let fy = 156; fy < WORLD_H; fy += 12) pxRect(0, fy, WORLD_W, 1, '#29324a');
+
+    pxRect(54, 162, 372, 8, '#5c3a21');
+    pxRect(54, 162, 372, 2, '#855834');
+    pxRect(84, 170, 12, 30, '#3b2414');
+    pxRect(384, 170, 12, 30, '#3b2414');
+    pxRect(228, 154, 18, 8, '#38bdf8');
+    pxRect(252, 156, 6, 6, '#e2e8f0');
+
+    const an = ANCHORS.meeting;
+    const npcPanic = state.eventActive === 'wifi';
+    drawPixelPerson(an.npcX, an.npcY, {
+      hair: '#44403c', shirt: '#475569', pants: '#1e293b',
+      mood: npcPanic ? 'panic' : 'normal', typing: !npcPanic
+    });
+    drawChunkyLaptop(an.npcX + 22, an.npcY - 4, 'wifi');
+
+    const heroHappy = state.phase === 'micro' || state.phase === 'card';
+    drawPixelPerson(an.heroX, an.heroY, {
+      hair: '#1e1b4b', shirt: '#3b82f6', pants: '#0f172a',
+      mood: heroHappy ? 'happy' : 'normal', typing: state.phase === 'working' || state.phase === 'ready'
+    });
+    drawStarlakeLaptop(an.laptopX, an.laptopY, '#34d399');
+  }
+
+  function drawScene3Train() {
+    const t = state.time;
+    const sky = pctx.createLinearGradient(0, 20, 0, 136);
+    sky.addColorStop(0, '#3b2a66');
+    sky.addColorStop(0.38, '#c2410c');
+    sky.addColorStop(0.72, '#fb923c');
+    sky.addColorStop(1, '#fde047');
+    pctx.fillStyle = sky;
+    pctx.fillRect(0, 20, WORLD_W, 118);
+
+    pxRect(224, 62, 34, 34, '#fef08a');
+    pxRect(230, 56, 22, 46, '#fde047');
+
+    const mShift = (t * 36) % 160;
+    for (let mx = -160; mx < WORLD_W + 160; mx += 160) {
+      const bx = mx - mShift;
+      pxRect(bx, 98, 70, 38, '#581c87');
+      pxRect(bx + 16, 86, 42, 16, '#6b21a8');
+      pxRect(bx + 70, 104, 90, 32, '#4c1d95');
+      pxRect(bx + 96, 92, 46, 16, '#7e22ce');
+    }
+    pxRect(0, 118, WORLD_W, 20, '#b45309');
+    pxRect(0, 124, WORLD_W, 14, '#78350f');
+    const pShift = (t * 210) % 110;
+    for (let px = -110; px < WORLD_W + 110; px += 110) {
+      const gx = px - pShift;
+      pxRect(gx, 52, 4, 86, '#1f162b');
+      pxRect(gx - 6, 62, 16, 3, '#1f162b');
+    }
+    const lShift = (t * 140) % 80;
+    for (let lx = -80; lx < WORLD_W + 80; lx += 80) {
+      pxRect(lx - lShift, 116, 6, 3, '#fef08a');
+      pxRect(lx + 28 - lShift, 120, 4, 2, '#fb923c');
+    }
+
+    pxRect(0, 0, WORLD_W, 38, '#e2e8f0');
+    pxRect(0, 34, WORLD_W, 5, '#94a3b8');
+    pxRect(42, 20, 34, 14, '#334155'); pxRect(46, 22, 26, 10, '#475569'); pxRect(54, 17, 10, 3, '#94a3b8');
+    pxRect(386, 22, 28, 12, '#b45309'); pxRect(390, 24, 20, 8, '#d97706');
+    pxRect(154, 10, 172, 16, '#0f172a');
+    pxRect(158, 14, 164, 8, '#1e293b');
+    pxRect(166, 16, 26, 4, '#f59e0b');
+    pxRect(202, 16, 72, 4, '#38bdf8');
+    pxRect(284, 16, 30, 4, '#4ade80');
+    [0, 148, 308, 456].forEach(wx => pxRect(wx, 38, 24, 102, '#cbd5e1'));
+    [22, 170, 330].forEach(wx => pxRect(wx, 38, 3, 102, '#64748b'));
+    pxRect(0, 134, WORLD_W, 24, '#cbd5e1');
+    pxRect(0, 134, WORLD_W, 3, '#94a3b8');
+
+    pxRect(0, 158, WORLD_W, 82, '#334155');
+    pxRect(36, 166, 100, 56, 'rgba(251,146,60,0.22)');
+    pxRect(184, 166, 110, 56, 'rgba(251,146,60,0.26)');
+    pxRect(344, 166, 100, 56, 'rgba(251,146,60,0.22)');
+
+    pxRect(96, 126, 32, 56, '#1e3a8a');
+    pxRect(100, 130, 24, 24, '#2563eb');
+    pxRect(136, 160, 46, 5, '#f1f5f9');
+    pxRect(334, 126, 32, 56, '#1e3a8a');
+    pxRect(338, 130, 24, 24, '#2563eb');
+    pxRect(284, 160, 46, 5, '#f1f5f9');
+
+    const an = ANCHORS.train;
+    const batEvent = state.eventActive === 'battery';
+    drawPixelPerson(an.npcX, an.npcY, {
+      hair: '#57534e', shirt: '#475569', pants: '#1e293b',
+      mood: batEvent ? 'panic' : 'normal', typing: false
+    });
+    drawChunkyLaptop(an.npcX + 24, an.npcY - 4, 'battery');
+
+    const isFinale = state.microKind === 'finale' && (state.phase === 'micro' || state.phase === 'card' || state.phase === 'result');
+    const heroHappy = state.phase === 'micro' || state.phase === 'card' || state.phase === 'result';
+    drawPixelPerson(an.heroX, an.heroY, {
+      hair: '#1e1b4b', shirt: '#3b82f6', pants: '#0f172a',
+      mood: heroHappy ? 'happy' : 'normal',
+      typing: !isFinale && (state.phase === 'working' || state.phase === 'ready'),
+      standing: isFinale,
+      holdLaptop: isFinale
+    });
+    if (!isFinale) {
+      drawStarlakeLaptop(an.laptopX, an.laptopY, '#fde047');
     }
   }
 
   function renderPixelWorld() {
-    px.imageSmoothingEnabled = false;
-    if (state.cutscene) {
-      if (state.cutscene.kind === 'intro') drawCutsceneIntro(state.cutscene);
-      else if (state.cutscene.kind === 'crisis') drawCutsceneCrisis(state.cutscene);
-      else drawCutsceneUlt(state.cutscene);
-      return;
-    }
-    drawRoom();
-    const objs = [];
-    const add = (y, fn) => objs.push({ y, fn });
+    pctx.clearRect(0, 0, WORLD_W, WORLD_H);
+    const sceneId = currentAct().id;
+    if (sceneId === 'office') drawScene1Office();
+    else if (sceneId === 'meeting') drawScene2Meeting();
+    else drawScene3Train();
 
-    for (const p of state.props) {
-      add(p.y, () => {
-        shadow(p.x, p.y + 2, p.type.startsWith('bean') ? 8 : 6);
-        if (p.type === 'bean1') drawStack(SPRITES.bean('#f2a65a', '#f8c68c'), p.x, p.y - 3, { scale: SS() });
-        else if (p.type === 'bean2') drawStack(SPRITES.bean('#7fb3e6', '#a9cdf0'), p.x, p.y - 3, { scale: SS() });
-        else drawStack(SPRITES[p.type], p.x, p.y - 4, { scale: SS() });
-      });
-    }
-    add(state.router.y, () => {
-      drawStack(SPRITES.router, state.router.x, state.router.y - 3, { scale: SS() });
-      if (state.eventType === 'wifi' && state.eventLeft > 0 && Math.floor(state.t * 5) % 2 === 0) {
-        const x = Math.round(state.router.x), y = Math.round(state.router.y) - 12;
-        px.fillStyle = '#ef4444';
-        for (let k = 0; k < 5; k++) { px.fillRect(x - 2 + k, y - 2 + k, 1, 1); px.fillRect(x + 2 - k, y - 2 + k, 1, 1); }
-      }
-    });
-    // 主角专属工位：主角坐在桌子后方（先画），桌子与发光轻薄本在前
-    add(state.hub.y - 7 * SS(), () => {
-      const k = SS();
-      shadow(state.hub.x, state.hub.y - 2 * k, 8 * k);
-      const fr = Math.floor(state.t * 6) % 2;
-      drawStack(SPRITES.hero[fr], state.hub.x, state.hub.y - 15 * k, { scale: k });
-    });
-    add(state.hub.y, () => {
-      const k = SS();
-      shadow(state.hub.x, state.hub.y + 5 * k, 18 * k);
-      drawStack(SPRITES.heroDesk, state.hub.x, state.hub.y - 6 * k, { scale: k });
-      // 屏幕微光
-      px.globalAlpha = 0.25 + 0.15 * Math.sin(state.t * 4);
-      px.fillStyle = '#bfe3ff';
-      px.fillRect(Math.round(state.hub.x - 8 * k), Math.round(state.hub.y - 6 * k - 22 * k), Math.round(16 * k), Math.round(8 * k));
-      px.globalAlpha = 1;
-    });
-    state.desks.forEach((d, i) => {
-      // 椅子在桌子后方
-      add(d.y - 9, () => drawStack(SPRITES.chair, d.x + 11, d.y - 14, { scale: SS() }));
-      add(d.y, () => {
-        shadow(d.x, d.y + 4, 14 * SS());
-        const bob = d.task ? Math.sin(state.t * 5 + i) * 0.6 : 0;
-        drawStack(SPRITES.desks[i], d.x, d.y - 6, { bob, scale: SS() });
-        if (d.task) {
-          // 任务色小旗
-          const fx = Math.round(d.x - 13), fy = Math.round(d.y - 22);
-          px.fillStyle = INK; px.fillRect(fx, fy, 1, 9);
-          px.fillStyle = d.task.color; px.fillRect(fx + 1, fy, 5, 3);
-        }
-        if (d.flash > 0) {
-          px.globalAlpha = d.flash * 0.7; px.fillStyle = '#fff6c2';
-          px.fillRect(Math.round(d.x) - 14, Math.round(d.y) - 20, 28, 18);
-          px.globalAlpha = 1;
-        }
-        if (state.hoverDeskId === d.id && d.task && !d.assignedRobotId) {
-          px.strokeStyle = '#f6c445'; px.lineWidth = 1;
-          px.strokeRect(Math.round(d.x) - 16, Math.round(d.y) - 8, 32, 12);
+    const an = currentAnchor();
+    const isFinale = state.microKind === 'finale' && (state.phase === 'micro' || state.phase === 'card' || state.phase === 'result');
+
+    if (!isFinale) {
+      state.agents.forEach((ag, idx) => {
+        const cfg = CFG.agents[idx];
+        const steps = 14;
+        for (let s = 1; s < steps; s++) {
+          const u = s / steps;
+          const mx = an.laptopX + (ag.x - an.laptopX) * u;
+          const arc = Math.sin(u * Math.PI) * 14;
+          const my = (an.laptopY - 4) + (ag.y - (an.laptopY - 4)) * u - arc;
+          const pulse = ((Math.floor(state.time * 12) + s) % 4 === 0);
+          pxRect(mx, my, pulse ? 3 : 2, pulse ? 3 : 2, pulse ? '#ffffff' : cfg.light);
         }
       });
-    });
-    add(state.npc.y, () => {
-      shadow(state.npc.x, state.npc.y + 3, 13);
-      drawStack(SPRITES.npcDesk, state.npc.x, state.npc.y - 6, { scale: SS() });
-      drawNpcScreen();
-      const nk = SS();
-      drawStack(SPRITES.npc, state.npc.x - 1, state.npc.y + 11, { scale: nk, bob: Math.abs(Math.sin(state.t * (state.eventLeft > 0 ? 12 : 3))) * 1 });
-      // 像素汗滴：单打独斗手忙脚乱
-      const panic = state.eventLeft > 0;
-      px.fillStyle = '#5cc8ff';
-      const sw = Math.floor(state.t * (panic ? 8 : 3)) % 3;
-      const hx = Math.round(state.npc.x), hy = Math.round(state.npc.y + 11 - 22 * nk);
-      px.fillRect(hx + Math.round(9 * nk), hy + sw, 2, 3);
-      px.fillRect(hx + Math.round(9 * nk) + 1, hy + sw - 1, 1, 1);
-      if (panic) { px.fillRect(hx - Math.round(11 * nk), hy + 2 + ((sw + 1) % 3), 2, 3); px.fillRect(hx + Math.round(12 * nk), hy + 5 + ((sw + 2) % 3), 2, 2); }
+    }
+
+    state.agents.forEach((ag, idx) => drawPixelAgent(ag, CFG.agents[idx]));
+
+    state.particles.forEach(pt => {
+      pxRect(pt.x, pt.y, pt.size, pt.size, pt.color);
     });
 
-    for (const tr of state.trails) {
-      add(tr.y - 0.5, () => {
-        px.globalAlpha = (tr.life / tr.maxLife) * 0.8;
-        px.fillStyle = tr.color;
-        px.fillRect(Math.round(tr.x) - 2, Math.round(tr.y), 4, 2);
-        px.globalAlpha = 1;
-      });
-    }
-
-    const ult = state.ultLeft > 0;
-    state.robots.forEach(r => {
-      add(r.y, () => {
-        const k = SS();
-        const bob = Math.abs(Math.sin(r.bobPhase)) * (r.state === 'idle' ? 1.2 : 2) + 2; // 始终悬浮
-        if (ult) {
-          for (let q = 3; q >= 1; q--) {
-            drawStack(SPRITES.mates[r.id], r.x - r.face * q * 5, r.y + q * 1, { alpha: 0.28 - q * 0.06, bob, scale: k });
-          }
-        }
-        // 脚下浮空小光圈
-        const rx = Math.round(r.x), ry = Math.round(r.y + 2);
-        px.globalAlpha = 0.35; px.fillStyle = r.color;
-        px.fillRect(rx - Math.round(6 * k), ry, Math.round(12 * k), 1);
-        px.globalAlpha = 0.8; px.fillStyle = r.light;
-        px.fillRect(rx - Math.round(4 * k), ry, Math.round(8 * k), 1);
-        px.fillRect(rx - Math.round(6 * k), ry - 1, 1, 1); px.fillRect(rx + Math.round(6 * k) - 1, ry - 1, 1, 1);
-        px.globalAlpha = 1;
-        // 全息微光外圈
-        px.globalAlpha = 0.22 + 0.1 * Math.sin(state.t * 5 + r.bobPhase);
-        px.fillStyle = r.light;
-        const gw = Math.round(13 * k), gh = Math.round(20 * k);
-        px.fillRect(rx - gw, Math.round(r.y - 8 * k - bob - gh / 2), 1, gh);
-        px.fillRect(rx + gw - 1, Math.round(r.y - 8 * k - bob - gh / 2), 1, gh);
-        px.globalAlpha = 0.9;
-        drawStack(SPRITES.mates[r.id], r.x, r.y - 8 * k, { bob: bob + (r.happyTimer > 0 ? 3 : 0), scale: k });
-        px.globalAlpha = 1;
-        // 天线顶端闪烁
-        if (Math.floor(state.t * 4 + r.bobPhase) % 2 === 0) {
-          px.fillStyle = '#ffffff';
-          px.fillRect(rx, Math.round(r.y - 8 * k - bob - 12 * k), 1, 1);
-        }
-        if (state.selectedRobotId === r.id) {
-          px.strokeStyle = '#f6c445'; px.lineWidth = 1;
-          px.strokeRect(rx - Math.round(8 * k), ry - 3, Math.round(16 * k), 6);
-        }
-      });
+    dust.forEach(d => {
+      const a = (0.25 + 0.45 * (0.5 + 0.5 * Math.sin(state.time * 2 + d.ph))).toFixed(2);
+      pctx.fillStyle = sceneId === 'meeting' ? ('rgba(147,197,253,' + a + ')') : ('rgba(254,240,138,' + a + ')');
+      pctx.fillRect(Math.round(d.x), Math.round(d.y), d.r, d.r);
     });
-
-    if (state.dragging) {
-      const r = state.robots.find(q => q.id === state.dragging.robotId);
-      if (r) add(9999, () => drawStack(SPRITES.mates[r.id], state.dragging.x, state.dragging.y - 8, { alpha: 0.9, bob: 3, scale: SS() }));
-    }
-
-    // 冲刺：蓝白/暖金疾风线
-    if (ult) {
-      px.globalAlpha = 0.55;
-      for (let k = 0; k < 10; k++) {
-        const yy = (k * 23 + Math.floor(state.t * 90)) % state.ph;
-        const xx = (k * 47 + Math.floor(state.t * 160)) % state.pw;
-        px.fillStyle = k % 2 ? '#8fb6ff' : '#f6c445';
-        px.fillRect(xx, yy, 7, 1);
-      }
-      px.globalAlpha = 1;
-    }
-
-    for (const p of state.particles) {
-      add(p.y + 40, () => {
-        px.globalAlpha = Math.min(1, p.life / (p.maxLife * 0.5));
-        px.fillStyle = p.color;
-        const s = Math.max(1, Math.round(p.size));
-        px.fillRect(Math.round(p.x), Math.round(p.y), s, s);
-        px.globalAlpha = 1;
-      });
-    }
-
-    objs.sort((a, b) => a.y - b.y);
-    for (const o of objs) o.fn();
-    drawDataBeams();
   }
 
-  // 轻薄本屏幕 → 每只 AI 分身：动态流动的像素数据虚线 + 微光粒子
-  function laptopScreenPos() {
-    const k = SS();
-    return { x: state.hub.x, y: state.hub.y - 6 * k - 17 * k };
-  }
-  function drawDataBeams() {
-    if (state.phase === 'title') return;
-    const src = laptopScreenPos();
-    const k = SS();
-    state.robots.forEach((r, ri) => {
-      const tx = r.x, ty = r.y - 9 * k;
-      const dx = tx - src.x, dy = ty - src.y;
-      const dist = Math.hypot(dx, dy);
-      const n = Math.max(2, Math.floor(dist / 3));
-      // 轻微弧度
-      const cx = (src.x + tx) / 2 - dy * 0.12, cy = (src.y + ty) / 2 + dx * 0.12 - 4;
-      const busy = true;
-      for (let i = 1; i < n; i++) {
-        const f = i / n;
-        const x = (1 - f) * (1 - f) * src.x + 2 * (1 - f) * f * cx + f * f * tx;
-        const y = (1 - f) * (1 - f) * src.y + 2 * (1 - f) * f * cy + f * f * ty;
-        const flow = (i - Math.floor(state.t * (busy ? 16 : 9)) - ri * 2) % 4;
-        if (((flow % 4) + 4) % 4 >= 2) continue; // 虚线
-        px.globalAlpha = busy ? 0.95 : 0.7;
-        px.fillStyle = r.light;
-        px.fillStyle = r.color;
-        px.fillRect(Math.round(x), Math.round(y), 2, 2);
-      }
-      // 流动的亮粒子
-      for (let q = 0; q < 2; q++) {
-        const f = ((state.t * (busy ? 0.9 : 0.55) + q * 0.5 + ri * 0.17) % 1);
-        const x = (1 - f) * (1 - f) * src.x + 2 * (1 - f) * f * cx + f * f * tx;
-        const y = (1 - f) * (1 - f) * src.y + 2 * (1 - f) * f * cy + f * f * ty;
-        px.globalAlpha = 1; px.fillStyle = '#ffffff';
-        px.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
-        px.fillStyle = r.color; px.fillRect(Math.round(x), Math.round(y), 1, 1);
-      }
-      px.globalAlpha = 1;
-    });
-    // 屏幕发射点光斑
-    px.fillStyle = '#ffffff'; px.fillRect(Math.round(src.x) - 1, Math.round(src.y) - 1, 3, 3);
+  function renderHD2DLighting(vt) {
+    const sceneId = currentAct().id;
+    const an = currentAnchor();
+    const lp = worldToScreen(an.laptopX, an.laptopY - 4, vt);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    if (sceneId === 'office') {
+      const rayGrad = ctx.createLinearGradient(0, 0, state.cw * 0.75, state.ch);
+      rayGrad.addColorStop(0, 'rgba(255, 244, 196, 0.22)');
+      rayGrad.addColorStop(0.6, 'rgba(255, 232, 160, 0.08)');
+      rayGrad.addColorStop(1, 'rgba(255, 232, 160, 0)');
+      ctx.fillStyle = rayGrad;
+      [0.12, 0.42, 0.68].forEach(f => {
+        ctx.beginPath();
+        ctx.moveTo(state.cw * f, 0);
+        ctx.lineTo(state.cw * (f + 0.14), 0);
+        ctx.lineTo(state.cw * (f + 0.34), state.ch);
+        ctx.lineTo(state.cw * (f + 0.16), state.ch);
+        ctx.closePath();
+        ctx.fill();
+      });
+    } else if (sceneId === 'meeting') {
+      const spot = ctx.createRadialGradient(lp.x, lp.y, 10, lp.x, lp.y, Math.max(state.cw, state.ch) * 0.28);
+      spot.addColorStop(0, 'rgba(110, 231, 183, 0.34)');
+      spot.addColorStop(0.45, 'rgba(59, 130, 246, 0.14)');
+      spot.addColorStop(1, 'rgba(59, 130, 246, 0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, state.cw, state.ch);
+    } else {
+      const sunGrad = ctx.createLinearGradient(0, 0, state.cw, state.ch);
+      sunGrad.addColorStop(0, 'rgba(251, 146, 60, 0.26)');
+      sunGrad.addColorStop(0.55, 'rgba(253, 224, 71, 0.12)');
+      sunGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      ctx.fillStyle = sunGrad;
+      [0.08, 0.38, 0.68].forEach(f => {
+        ctx.beginPath();
+        ctx.moveTo(state.cw * f, 0);
+        ctx.lineTo(state.cw * (f + 0.18), 0);
+        ctx.lineTo(state.cw * (f + 0.36), state.ch);
+        ctx.lineTo(state.cw * (f + 0.14), state.ch);
+        ctx.closePath();
+        ctx.fill();
+      });
+    }
+
+    const laptopGlow = ctx.createRadialGradient(lp.x, lp.y, 4, lp.x, lp.y, 85 * (vt.scale / 3));
+    laptopGlow.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+    laptopGlow.addColorStop(0.5, 'rgba(147, 197, 253, 0.18)');
+    laptopGlow.addColorStop(1, 'rgba(147, 197, 253, 0)');
+    ctx.fillStyle = laptopGlow;
+    ctx.beginPath();
+    ctx.arc(lp.x, lp.y, 90 * (vt.scale / 3), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const vig = ctx.createLinearGradient(0, 0, 0, state.ch);
+    vig.addColorStop(0, 'rgba(10, 12, 24, 0.28)');
+    vig.addColorStop(0.14, 'rgba(10, 12, 24, 0)');
+    vig.addColorStop(0.86, 'rgba(10, 12, 24, 0)');
+    vig.addColorStop(1, 'rgba(10, 12, 24, 0.34)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, state.cw, state.ch);
   }
 
-  function outlined(text, x, y, font, fill, stroke, lw) {
-    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.lineWidth = lw || 4; ctx.strokeStyle = stroke || '#fffaf1';
-    ctx.strokeText(text, x, y);
-    ctx.fillStyle = fill || '#1e1b2e'; ctx.fillText(text, x, y);
+  function drawRoundBox(x, y, w, h, r, fill, stroke, lw) {
+    lw = lw || 2.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
   }
-  function pill(x, y, text, bg, fg, fs) {
-    ctx.font = '900 ' + (fs || 12) + 'px "PingFang SC", sans-serif';
-    const tw = ctx.measureText(text).width, pw = tw + 18, ph = (fs || 12) + 9;
-    ctx.fillStyle = '#1e1b2e'; ctx.fillRect(x - pw / 2 + 2, y - ph / 2 + 2, pw, ph);
-    ctx.fillStyle = bg; ctx.fillRect(x - pw / 2, y - ph / 2, pw, ph);
-    ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2; ctx.strokeRect(x - pw / 2, y - ph / 2, pw, ph);
-    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, x, y + 0.5);
-    return { pw, ph };
+
+  function renderWorldOverlays(vt) {
+    const act = currentAct();
+    const task = currentTask();
+    const an = currentAnchor();
+    const t = state.time;
+
+    const heroPos = worldToScreen(an.heroX, an.heroY + 14, vt);
+    const npcPos = worldToScreen(an.npcX, an.npcY + 14, vt);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.font = '900 12px "PingFang SC", sans-serif';
+    const hTag = '你 · 星湖轻薄本';
+    const hW = ctx.measureText(hTag).width + 16;
+    drawRoundBox(heroPos.x - hW / 2, heroPos.y, hW, 22, 6, 'rgba(30, 58, 138, 0.92)', '#93c5fd', 1.8);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(hTag, heroPos.x, heroPos.y + 11);
+
+    if (npcPos.x > -40 && npcPos.x < state.cw + 40) {
+      const nW = ctx.measureText(act.npcName).width + 14;
+      drawRoundBox(npcPos.x - nW / 2, npcPos.y, nW, 22, 6, 'rgba(30, 41, 59, 0.86)', '#64748b', 1.5);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(act.npcName, npcPos.x, npcPos.y + 11);
+    }
+
+    if (state.phase === 'event' && task.event) {
+      const npHead = worldToScreen(an.npcX, an.npcY - 36, vt);
+      const hrHead = worldToScreen(an.heroX, an.heroY - 36, vt);
+      ctx.font = '900 13px "PingFang SC", sans-serif';
+      const nw = ctx.measureText(task.event.npcLine).width + 20;
+      const sh = Math.sin(t * 28) * 2;
+      drawRoundBox(npHead.x - nw / 2 + sh, npHead.y - 16, nw, 28, 8, '#fff1f2', '#e11d48', 2.2);
+      ctx.fillStyle = '#be123c';
+      ctx.fillText(task.event.npcLine, npHead.x + sh, npHead.y - 2);
+
+      if (state.phaseTimer > task.event.dur * 0.85) {
+        const hw = ctx.measureText(task.event.heroLine).width + 20;
+        drawRoundBox(hrHead.x - hw / 2, hrHead.y - 16, hw, 28, 8, '#ecfdf5', '#10b981', 2.2);
+        ctx.fillStyle = '#047857';
+        ctx.fillText(task.event.heroLine, hrHead.x, hrHead.y - 2);
+      }
+    }
+
+    state.taskHitRect = null;
+    if (state.phase === 'ready' || state.phase === 'working') {
+      const tp = worldToScreen(state.isPortrait ? (an.heroX - 36) : an.taskX, an.taskY, vt);
+      const cardW = state.isPortrait ? Math.min(260, state.cw - 28) : 254;
+      const cardH = state.phase === 'working' ? 68 : 74;
+      const cx = Math.max(14, Math.min(state.cw - cardW - 14, tp.x - cardW / 2));
+      const cy = Math.max(54, Math.min(state.ch - cardH - 18, tp.y - cardH / 2 + Math.sin(t * 4) * 3));
+      state.taskHitRect = { x: cx, y: cy, w: cardW, h: cardH };
+
+      const recColor = CFG.agents.find(a => a.id === task.recommend[0]).color;
+      if (state.phase === 'ready') {
+        const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+        drawRoundBox(cx - 4, cy - 4, cardW + 8, cardH + 8, 13, null, 'rgba(246,196,69,' + (0.35 + 0.55 * pulse).toFixed(2) + ')', 3);
+      }
+      drawRoundBox(cx, cy, cardW, cardH, 10, '#fffaf2', '#171626', 2.6);
+      ctx.fillStyle = recColor;
+      ctx.fillRect(cx + 2, cy + 2, 7, cardH - 4);
+
+      ctx.textAlign = 'left';
+      ctx.font = '900 11px "PingFang SC", sans-serif';
+      ctx.fillStyle = recColor;
+      const badgeTxt = state.phase === 'ready' ? ('👆 点击派 AI 分身 · 急件 ' + task.index + '/6') : ('⚡ 本地 AI 处理中 ' + Math.round(state.workProgress * 100) + '%');
+      ctx.fillText(badgeTxt, cx + 16, cy + 17);
+
+      ctx.font = '900 15px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#171626';
+      ctx.fillText(task.title, cx + 16, cy + 38);
+
+      if (state.phase === 'ready') {
+        ctx.font = '700 11.5px "PingFang SC", sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.fillText(task.hint, cx + 16, cy + 58);
+      } else {
+        drawRoundBox(cx + 16, cy + 50, cardW - 30, 10, 5, '#e2e8f0', '#94a3b8', 1);
+        drawRoundBox(cx + 16, cy + 50, Math.max(8, (cardW - 30) * state.workProgress), 10, 5, recColor, null);
+      }
+    }
+
+    if (state.phase === 'micro' || state.phase === 'card') {
+      const p = state.phase === 'micro' ? Math.min(1, state.phaseTimer / state.phaseDur) : 1;
+      const lp = worldToScreen(an.laptopX, an.laptopY - 12, vt);
+      renderMicroAnimation(state.microKind, lp.x, lp.y, p);
+    }
+
+    if (state.phase === 'intro') {
+      const subW = Math.min(state.cw - 24, 500);
+      const subH = 54;
+      const sx = (state.cw - subW) / 2;
+      const sy = state.ch - subH - 16;
+      drawRoundBox(sx, sy, subW, subH, 10, 'rgba(20, 22, 38, 0.92)', '#f6c445', 2.4);
+      ctx.textAlign = 'center';
+      ctx.font = '900 14px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(act.introTitle, state.cw / 2, sy + 19);
+      ctx.font = '700 12px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(act.introSub, state.cw / 2, sy + 39);
+    }
+
+    if (state.fadeAlpha > 0.01) {
+      ctx.fillStyle = 'rgba(12, 14, 26, ' + state.fadeAlpha.toFixed(2) + ')';
+      ctx.fillRect(0, 0, state.cw, state.ch);
+    }
+  }
+
+  function renderMicroAnimation(kind, x, y, p) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const e = 1 - Math.pow(1 - p, 3);
+
+    if (kind === 'report') {
+      for (let i = 0; i < 3; i++) {
+        const dx = (i - 1) * 34 * e;
+        const dy = -48 * e - Math.abs(i - 1) * 6;
+        ctx.save();
+        ctx.translate(x + dx, y + dy);
+        ctx.rotate((i - 1) * 0.14 * e);
+        drawRoundBox(-15, -19, 30, 38, 4, '#ffffff', '#171626', 2);
+        ctx.fillStyle = '#3b82f6'; ctx.fillRect(-10, -13, 20, 4);
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(-10, -5, 16, 3); ctx.fillRect(-10, 2, 18, 3); ctx.fillRect(-10, 9, 12, 3);
+        ctx.restore();
+      }
+      drawRoundBox(x - 62, y - 92 * e, 124, 24, 6, '#3b82f6', '#ffffff', 2);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 12px "PingFang SC", sans-serif';
+      ctx.fillText('📝 3 秒秒出周报初稿', x, y - 92 * e + 12);
+    } else if (kind === 'silent') {
+      for (let i = 0; i < 3; i++) {
+        const r = (18 + i * 24) * e;
+        ctx.strokeStyle = 'rgba(34, 211, 238, ' + Math.max(0.15, 0.9 - p * 0.6).toFixed(2) + ')';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(x, y - 18, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      drawRoundBox(x - 62, y - 78 * e, 124, 26, 8, '#06b6d4', '#ffffff', 2);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 12px "PingFang SC", sans-serif';
+      ctx.fillText('🤫 图书馆级静音多开', x, y - 78 * e + 13);
+    } else if (kind === 'offline') {
+      const sc = 0.6 + 0.4 * e;
+      ctx.save(); ctx.translate(x, y - 54 * e); ctx.scale(sc, sc);
+      drawRoundBox(-74, -22, 148, 44, 9, '#064e3b', '#34d399', 2.5);
+      ctx.fillStyle = '#6ee7b7'; ctx.font = '900 12px "PingFang SC", sans-serif';
+      ctx.fillText('🛡️ 离线本地 AI 已就绪', 0, -6);
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 11px "PingFang SC", sans-serif';
+      ctx.fillText('CN / EN 双语纪要 100%', 0, 11);
+      ctx.restore();
+    } else if (kind === 'multiagent') {
+      const cols = ['#3b82f6', '#f97316', '#10b981'];
+      cols.forEach((c, i) => {
+        const ang = state.time * 5 + (i * Math.PI * 2) / 3;
+        const rx = x + Math.cos(ang) * 38 * e;
+        const ry = y - 38 * e + Math.sin(ang) * 16 * e;
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(rx, ry, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      });
+      drawRoundBox(x - 66, y - 82 * e, 132, 26, 8, '#f97316', '#ffffff', 2);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 12px "PingFang SC", sans-serif';
+      ctx.fillText('⚡ 多 Agent 并行改稿 ×2', x, y - 82 * e + 13);
+    } else if (kind === 'battery') {
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(x, y - 30, 32 * e, 0, Math.PI * 2); ctx.stroke();
+      drawRoundBox(x - 64, y - 78 * e, 128, 30, 8, '#fef08a', '#171626', 2.5);
+      ctx.fillStyle = '#171626'; ctx.font = '900 14px "PingFang SC", sans-serif';
+      ctx.fillText('🔋 剩余电量 91%', x, y - 78 * e + 15);
+    } else if (kind === 'finale') {
+      const sc = 1.45 - 0.45 * e;
+      ctx.save(); ctx.translate(x, y - 58 * e); ctx.rotate(-0.1); ctx.scale(sc, sc);
+      drawRoundBox(-56, -20, 112, 40, 6, '#dcfce7', '#15803d', 3.5);
+      ctx.fillStyle = '#15803d'; ctx.font = '900 22px "PingFang SC", sans-serif';
+      ctx.fillText('DONE! 18:00', 0, 2);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function update(dt) {
+    state.time += dt;
+    if (state.fadeAlpha > 0) state.fadeAlpha = Math.max(0, state.fadeAlpha - dt * 2.2);
+
+    const k = 1 - Math.exp(-dt * 5.8);
+    state.cam.x += (state.cam.tx - state.cam.x) * k;
+    state.cam.y += (state.cam.ty - state.cam.y) * k;
+    state.cam.zoom += (state.cam.tz - state.cam.zoom) * k;
+    if (state.cam.shake > 0) state.cam.shake = Math.max(0, state.cam.shake - dt * 16);
+
+    const ak = 1 - Math.exp(-dt * 8.5);
+    state.agents.forEach(ag => {
+      ag.x += (ag.tx - ag.x) * ak;
+      ag.y += (ag.ty - ag.y) * ak;
+    });
+
+    dust.forEach(d => {
+      d.x = (d.x + d.vx * dt + WORLD_W) % WORLD_W;
+      d.y += d.vy * dt;
+      if (d.y < 20) d.y = WORLD_H - 35;
+      if (d.y > WORLD_H - 30) d.y = 22;
+    });
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 65 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    if (state.phase === 'intro') {
+      state.phaseTimer += dt;
+      if (state.phaseTimer >= state.phaseDur) enterCurrentTask();
+    } else if (state.phase === 'event') {
+      state.phaseTimer += dt;
+      const task = currentTask();
+      const an = currentAnchor();
+      if (state.phaseTimer >= task.event.dur * 0.85) {
+        setCameraTarget(an.heroX - 24, 130, state.isPortrait ? 1.24 : 1.32);
+      }
+      if (state.phaseTimer >= state.phaseDur) {
+        state.phase = 'ready';
+        const ov = getOverviewCam();
+        setCameraTarget(ov.x, ov.y, ov.zoom);
+        showToast('');
+        syncHUD();
+      }
+    } else if (state.phase === 'working') {
+      state.workProgress = Math.min(1, state.workProgress + dt / state.workDur);
+      if (Math.random() < 0.35) {
+        const an = currentAnchor();
+        const col = CFG.agents.find(a => a.id === state.activeAgents[0]).color;
+        state.particles.push({
+          x: an.taskX + (Math.random() - 0.5) * 30, y: an.taskY + 12,
+          vx: (Math.random() - 0.5) * 26, vy: -18 - Math.random() * 20,
+          life: 0.45, maxLife: 0.45, color: col, size: 2
+        });
+      }
+      if (state.workProgress >= 1) enterMicroAnim();
+    } else if (state.phase === 'micro') {
+      state.phaseTimer += dt;
+      if (state.phaseTimer >= state.phaseDur) enterUnlockCard();
+    } else if (state.phase === 'card') {
+      state.cardCountdown -= dt;
+      const ratio = Math.max(0, state.cardCountdown / CFG.autoAdvanceCardSec);
+      ulBar.style.width = (ratio * 100).toFixed(1) + '%';
+      if (state.cardCountdown <= 0) advanceAfterCard();
+    }
   }
 
   function render() {
+    ctx.clearRect(0, 0, state.cw, state.ch);
     renderPixelWorld();
-    const rect = stageWrap.getBoundingClientRect();
-    const cw = rect.width, ch = rect.height;
-    ctx.clearRect(0, 0, cw, ch);
-    ctx.fillStyle = '#f7ecd9'; ctx.fillRect(0, 0, cw, ch);
-    const shX = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2 : 0;
-    const shY = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2 : 0;
-    ctx.save();
+    const vt = getViewTransform();
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(pxCanvas, Math.round(state.ox + shX), Math.round(state.oy + shY), Math.round(state.pw * state.scale), Math.round(state.ph * state.scale));
-    ctx.restore();
-    // 外圈柔和暖色微暗角
-    const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.42, cw / 2, ch / 2, Math.max(cw, ch) * 0.74);
-    vg.addColorStop(0, 'rgba(120, 78, 36, 0)');
-    vg.addColorStop(1, 'rgba(120, 78, 36, 0.26)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
-    if (state.cutscene) { renderCutsceneOverlay(cw, ch); return; }
-    if (state.phase === 'title') return;
+    ctx.drawImage(pxCanvas, 0, 0, WORLD_W, WORLD_H, vt.ox, vt.oy, WORLD_W * vt.scale, WORLD_H * vt.scale);
+    ctx.imageSmoothingEnabled = true;
+    renderHD2DLighting(vt);
+    renderWorldOverlays(vt);
+  }
 
-    const inEvent = state.eventLeft > 0;
-    const ult = state.ultLeft > 0;
-    const small = state.isPortrait;
-    const topLabel = ult ? '🏃 准点下班冲刺 · 轻薄全开'
-      : inEvent ? (CFG.events[state.eventType].icon + ' ' + CFG.events[state.eventType].name + ' · ' + Math.ceil(state.eventLeft) + 's · 轻薄本 1.5×')
-      : ('上班中 · 安静办公 · 轻薄本电量 ' + Math.round(state.battery) + '%');
-    pill(cw / 2, Math.max(16, state.oy + 12), topLabel, inEvent && !ult ? '#ef6a5b' : (ult ? '#2f6fe0' : '#fffaf1'), (inEvent && !ult) || ult ? '#ffffff' : '#1e1b2e', small ? 11 : 12.5);
-
-    // 任务气泡：先算位置，再做避让（手机竖屏尤其避免互相遮挡、压住主角）
-    const bw = small ? 78 : 100, bh = 34;
-    const bubbles = [];
-    for (const d of state.desks) {
-      const sp = pxToScreen(d.x, d.y);
-      const lab = pxToScreen(d.x, d.y + 9);
-      outlined(d.label, lab.x, lab.y + 6, '800 ' + (small ? 10 : 11) + 'px "PingFang SC", sans-serif', d.hue, '#fffaf1', 3);
-      if (!d.task) continue;
-      const bx = Math.max(4, Math.min(cw - bw - 4, sp.x - bw / 2));
-      const by = sp.y - (small ? 70 : 66) - d.popAnim * 8;
-      bubbles.push({ d, sp, bx, by });
-    }
-    const heroS = pxToScreen(state.hub.x, state.hub.y);
-    const heroBox = { x: heroS.x - 46, y: heroS.y - 44 * SS() - 12, w: 92, h: 26 };
-    const hit = (a, b) => a.bx < b.x + b.w && a.bx + bw > b.x && a.by < b.y + b.h && a.by + bh > b.y;
-    for (let it = 0; it < 6; it++) {
-      for (let i = 0; i < bubbles.length; i++) {
-        const A = bubbles[i];
-        if (hit(A, heroBox)) A.by = heroBox.y - bh - 4;
-        for (let j = i + 1; j < bubbles.length; j++) {
-          const B = bubbles[j];
-          if (A.bx < B.bx + bw + 2 && A.bx + bw + 2 > B.bx && A.by < B.by + bh + 3 && A.by + bh + 3 > B.by) {
-            const upper = A.by <= B.by ? A : B;
-            upper.by -= 10;
-          }
-        }
-        A.by = Math.max(4, A.by);
-      }
-    }
-    for (const bb of bubbles) {
-      const d = bb.d, sp = bb.sp, bx = bb.bx, by = bb.by;
-      const t = d.task;
-      // 气泡被上移时画一根小引线指向工位
-      const baseBy = sp.y - (small ? 70 : 66);
-      if (baseBy - by > 6) {
-        ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(bx + bw / 2, by + bh); ctx.lineTo(sp.x, sp.y - 22); ctx.stroke();
-      }
-      ctx.fillStyle = '#1e1b2e'; ctx.fillRect(bx + 2, by + 2, bw, bh);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, bw, bh);
-      ctx.fillStyle = t.color; ctx.fillRect(bx, by, 6, bh);
-      ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
-      ctx.fillStyle = '#1e1b2e'; ctx.font = '900 ' + (small ? 11 : 12) + 'px "PingFang SC", sans-serif';
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(t.title, bx + 11, by + 12);
-      const pctTime = Math.max(0, t.timeLeft / t.maxTime), pctWork = Math.min(1, t.workDone / t.workNeeded);
-      const barX = bx + 11, barW = bw - 17;
-      ctx.fillStyle = '#e6e1d6'; ctx.fillRect(barX, by + 23, barW, 6);
-      if (pctWork > 0) { ctx.fillStyle = '#2fae72'; ctx.fillRect(barX, by + 23, Math.round(barW * pctWork), 6); }
-      else { ctx.fillStyle = pctTime < 0.32 ? '#ef6a5b' : '#f0b429'; ctx.fillRect(barX, by + 23, Math.round(barW * pctTime), 6); }
-
-      if (!state.firstTaskDone && !d.assignedRobotId && d.id === state.desks.find(x => x.task)?.id) {
-        pill(sp.x, by - 14 + Math.sin(performance.now() * 0.008) * 3, '👆 点我派单!', '#f6c445', '#1e1b2e', 11);
-      }
-      if (state.dragging && state.dragging.hoverDeskId === d.id) {
-        const m = state.dragging.robotId === t.type;
-        pill(sp.x, by - 14, m ? '🎯 专长 2×!' : '可支援 1×', m ? '#f6c445' : '#e8f0ff', '#1e1b2e', 11);
-      }
-    }
-
-    // 角落 NPC 标注
-    const np = pxToScreen(state.npc.x, state.npc.y);
-    if (inEvent) {
-      const bob = Math.sin(performance.now() * 0.01) * 2;
-      pill(Math.min(cw - 60, np.x), np.y - (small ? 46 : 54) + bob, CFG.events[state.eventType].npc, '#ef6a5b', '#ffffff', small ? 10 : 11);
-    }
-    outlined(CFG.npcLabel || '普通同事(单打独斗)', np.x, np.y + (small ? 24 : 28) * Math.max(1, SS()*0.8), '800 ' + (small ? 10 : 11) + 'px "PingFang SC", sans-serif', inEvent ? '#c2410c' : '#6b5a48', '#fffaf1', 3);
-
-    for (const r of state.robots) {
-      const rp = pxToScreen(r.x, r.y);
-      const sel = state.selectedRobotId === r.id;
-      outlined(sel ? '▼ ' + r.name : r.name, rp.x, rp.y - (small ? 26 : 30) * Math.max(1, SS() * 0.8), '900 ' + (small ? 11 : 12) + 'px "PingFang SC", sans-serif', sel ? '#b7791f' : r.color, '#fffaf1', 3.5);
-    }
-    // 主角标签
-    const hpS = pxToScreen(state.hub.x, state.hub.y);
-    pill(hpS.x, hpS.y - (small ? 40 : 44) * SS(), CFG.heroLabel || '你 · 星湖轻薄本', '#2f6fe0', '#ffffff', small ? 11 : 12.5);
-
-    for (const f of state.floaters) {
-      const fp = pxToScreen(f.x, f.y);
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, f.life / (f.maxLife * 0.45));
-      outlined(f.text, fp.x, fp.y, '900 ' + f.size + 'px "PingFang SC", sans-serif', f.color, '#fffaf1', 4);
-      ctx.restore();
-    }
-
-    // 低位横幅（不遮工位）
-    if (state.bannerTimer > 0) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, state.bannerTimer * 1.8);
-      const bh = small ? 46 : 50;
-      const by = ch - bh / 2 - 6;
-      const bw = Math.min(cw - 16, 640);
-      const bx = (cw - bw) / 2;
-      ctx.fillStyle = '#1e1b2e'; ctx.fillRect(bx + 3, by - bh / 2 + 3, bw, bh);
-      ctx.fillStyle = '#fffaf1'; ctx.fillRect(bx, by - bh / 2, bw, bh);
-      ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2; ctx.strokeRect(bx, by - bh / 2, bw, bh);
-      ctx.fillStyle = state.bannerColor; ctx.fillRect(bx, by - bh / 2, 6, bh);
-      outlined(state.bannerText, cw / 2, by - 8, '900 ' + (small ? 15 : 17) + 'px "PingFang SC", sans-serif', '#23407f', '#fffaf1', 0.1);
-      if (state.bannerSub) outlined(state.bannerSub, cw / 2, by + 12, '800 ' + (small ? 10.5 : 12) + 'px "PingFang SC", sans-serif', '#4a4458', '#fffaf1', 0.1);
-      ctx.restore();
+  function resize() {
+    const rect = stageWrap.getBoundingClientRect();
+    state.cw = Math.max(320, Math.round(rect.width));
+    state.ch = Math.max(240, Math.round(rect.height));
+    state.dpr = Math.min(2, window.devicePixelRatio || 1);
+    state.isPortrait = state.ch > state.cw * 1.05;
+    canvas.width = Math.round(state.cw * state.dpr);
+    canvas.height = Math.round(state.ch * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    if (state.phase === 'ready' || state.phase === 'title') {
+      const ov = getOverviewCam();
+      setCameraTarget(ov.x, ov.y, ov.zoom);
     }
   }
 
-  /* ===== 9. 交互 ===== */
-  function findDeskAt(x, y) {
-    for (const d of state.desks) if (Math.abs(x - d.x) <= 22 && y >= d.y - 30 && y <= d.y + 16) return d;
-    return null;
-  }
-  function findMateAt(x, y) {
-    for (const r of state.robots) if (Math.hypot(x - r.x, y - (r.y - 8)) <= 16) return r;
-    return null;
-  }
-  canvas.addEventListener('pointerdown', (e) => {
-    if (state.phase !== 'playing' || state.paused) return;
-    canvas.setPointerCapture(e.pointerId);
-    const p = clientToPx(e.clientX, e.clientY);
-    const rb = findMateAt(p.x, p.y);
-    if (rb && (rb.state === 'idle' || rb.state === 'returning')) {
-      state.dragging = { robotId: rb.id, x: p.x, y: p.y, hoverDeskId: null };
-      state.selectedRobotId = rb.id;
-      SFX.pop(); renderRoster();
-      return;
-    }
-    const dk = findDeskAt(p.x, p.y);
-    if (dk && dk.task) smartDispatchDesk(dk);
+  canvas.addEventListener('pointerdown', () => {
+    if (state.phase === 'ready') handleDispatch('auto');
   });
-  canvas.addEventListener('pointermove', (e) => {
-    const p = clientToPx(e.clientX, e.clientY);
-    const dk = findDeskAt(p.x, p.y);
-    state.hoverDeskId = dk ? dk.id : null;
-    if (state.dragging) { state.dragging.x = p.x; state.dragging.y = p.y; state.dragging.hoverDeskId = dk && dk.task ? dk.id : null; }
-  });
-  function endDrag(e) {
-    if (!state.dragging) return;
-    const p = clientToPx(e.clientX, e.clientY);
-    const dk = findDeskAt(p.x, p.y);
-    const rb = state.robots.find(r => r.id === state.dragging.robotId);
-    state.dragging = null;
-    if (rb && dk && dk.task) dispatchMateToDesk(rb, dk);
-    else state.selectedRobotId = null;
-    renderRoster();
-  }
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', () => { state.dragging = null; });
 
-  document.getElementById('btnStart').addEventListener('click', startGame);
-  document.getElementById('btnReplay').addEventListener('click', startGame);
-  btnUlt.addEventListener('click', triggerUltimate);
-  function openSell() { state.paused = true; sellOverlay.classList.remove('hidden'); }
-  function closeSell() { sellOverlay.classList.add('hidden'); state.paused = false; }
-  document.getElementById('btnSell').addEventListener('click', openSell);
-  document.getElementById('btnResSell').addEventListener('click', openSell);
-  document.getElementById('btnCloseSell').addEventListener('click', closeSell);
-  document.getElementById('btnCloseSell2').addEventListener('click', closeSell);
+  document.getElementById('btnStart').addEventListener('click', startNewGame);
+  document.getElementById('btnReplay').addEventListener('click', startNewGame);
+  btnUnlockNext.addEventListener('click', advanceAfterCard);
+
+  btnSkip.addEventListener('click', () => {
+    if (state.phase === 'intro') enterCurrentTask();
+    else if (state.phase === 'event') {
+      state.phase = 'ready';
+      const ov = getOverviewCam();
+      setCameraTarget(ov.x, ov.y, ov.zoom);
+      showToast('');
+      syncHUD();
+    }
+  });
+
+  document.getElementById('btnSell').addEventListener('click', () => {
+    renderSellModal();
+    sellOverlay.classList.remove('hidden');
+  });
+  document.getElementById('btnResSell').addEventListener('click', () => {
+    renderSellModal();
+    sellOverlay.classList.remove('hidden');
+  });
+  document.getElementById('btnCloseSell').addEventListener('click', () => sellOverlay.classList.add('hidden'));
+  document.getElementById('btnCloseSell2').addEventListener('click', () => sellOverlay.classList.add('hidden'));
+
+  btnDemoDraw.addEventListener('click', () => {
+    if (state.demoDrawn) return;
+    state.demoDrawn = true;
+    const pick = CFG.demoPerks[Math.floor(Math.random() * CFG.demoPerks.length)];
+    perkText.textContent = pick;
+    btnDemoDraw.disabled = true;
+    btnDemoDraw.textContent = '已试抽（示例）';
+    sfxComplete();
+  });
+
   document.getElementById('btnSaveBadge').addEventListener('click', () => {
     const a = document.createElement('a');
-    a.download = 'xingrui-office-badge.png';
-    a.href = document.getElementById('badgeCanvas').toDataURL('image/png');
+    a.download = '准点下班通行证-星湖轻薄本示例.png';
+    a.href = badgeCanvas.toDataURL('image/png');
     a.click();
   });
-  document.getElementById('btnDemoDraw').addEventListener('click', () => {
-    const r = Math.random();
-    const pick = r < 0.10 ? CFG.demoPerks[2] : (r < 0.45 ? CFG.demoPerks[1] : CFG.demoPerks[0]);
-    document.getElementById('perkText').textContent = '🎉 演示抽中：' + pick.reward + '（演示用，非真实发奖）';
-    SFX.ultimate();
+
+  selPlatform.value = CFG.platformMode;
+  selPlatform.addEventListener('change', () => {
+    CFG.platformMode = selPlatform.value;
+    perkBox.style.display = CFG.platformMode === 'bilibili-toy' ? 'none' : 'block';
   });
+
+  btnSound.addEventListener('click', () => {
+    CFG.soundEnabled = !CFG.soundEnabled;
+    btnSound.textContent = CFG.soundEnabled ? '🔊' : '🔇';
+  });
+
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' && state.phase === 'playing' && !state.paused) { e.preventDefault(); triggerUltimate(); }
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (state.phase === 'card') advanceAfterCard();
+      else if (state.phase === 'ready') handleDispatch('auto');
+    }
   });
-
-
-  /* ===== 10. 同画风 2.5D 像素过场动画 ===== */
-  function csText(text, x, y, size, fill, stroke, align) {
-    ctx.font = '900 ' + size + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    if (stroke) { ctx.lineWidth = Math.max(3, size * 0.28); ctx.strokeStyle = stroke; ctx.strokeText(text, x, y); }
-    ctx.fillStyle = fill; ctx.fillText(text, x, y);
-  }
-  function csWrap(text, maxW, size) {
-    ctx.font = '900 ' + size + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
-    const lines = []; let cur = '';
-    for (const ch of text) {
-      if (ctx.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch; }
-      else cur += ch;
-    }
-    if (cur) lines.push(cur);
-    return lines;
-  }
-  function csBox(x, y, w, h, fill) {
-    ctx.fillStyle = '#1e1b2e'; ctx.fillRect(x + 4, y + 4, w, h);
-    ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-  }
-  function putPx(slices, x, y, sc, o) {
-    o = o || {};
-    if (o.alpha != null) px.globalAlpha = o.alpha;
-    slices.forEach((sl, z) => px.drawImage(sl, Math.round(x - sl.width * sc / 2), Math.round(y - z * sc - sl.height * sc / 2 - (o.bob || 0)), Math.round(sl.width * sc), Math.round(sl.height * sc)));
-    px.globalAlpha = 1;
-  }
-  function pxRing(x, y, rx, color) {
-    px.globalAlpha = 0.45; px.fillStyle = color;
-    px.fillRect(Math.round(x - rx), Math.round(y), Math.round(rx * 2), 1);
-    px.fillRect(Math.round(x - rx * 0.7), Math.round(y + 1), Math.round(rx * 1.4), 1);
-    px.fillRect(Math.round(x - rx), Math.round(y - 1), 1, 1); px.fillRect(Math.round(x + rx) - 1, Math.round(y - 1), 1, 1);
-    px.globalAlpha = 1;
-  }
-  function pxBeam(x0, y0, x1, y1, color, t, seed) {
-    const dist = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.floor(dist / 4));
-    for (let i = 1; i < n; i++) {
-      const f = i / n;
-      const flow = (((i - Math.floor(t * 14) - seed) % 4) + 4) % 4;
-      if (flow >= 2) continue;
-      px.fillStyle = color; px.fillRect(Math.round(x0 + (x1 - x0) * f), Math.round(y0 + (y1 - y0) * f), 2, 2);
-    }
-    const f = (t * 0.8 + seed * 0.3) % 1;
-    px.fillStyle = '#ffffff'; px.fillRect(Math.round(x0 + (x1 - x0) * f) - 1, Math.round(y0 + (y1 - y0) * f) - 1, 3, 3);
-  }
-  function csBackdrop() {
-    px.fillStyle = '#f6e6cc'; px.fillRect(0, 0, state.pw, state.ph);
-    px.fillStyle = '#eedabb';
-    for (let y = 0; y < state.ph; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < state.pw; x += 8) px.fillRect(x, y, 2, 2);
-  }
-  function pxClock(cx, cy, r, h24, m) {
-    cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
-    px.fillStyle = INK; px.fillRect(cx - r - 2, cy - r - 2, r * 2 + 4, r * 2 + 4);
-    px.fillStyle = '#ffffff'; px.fillRect(cx - r, cy - r, r * 2, r * 2);
-    px.fillStyle = '#c9d3e3';
-    px.fillRect(cx - 1, cy - r + 1, 2, 2); px.fillRect(cx - 1, cy + r - 3, 2, 2); px.fillRect(cx - r + 1, cy - 1, 2, 2); px.fillRect(cx + r - 3, cy - 1, 2, 2);
-    const ma = (m / 60) * Math.PI * 2 - Math.PI / 2;
-    px.fillStyle = INK;
-    for (let k = 1; k <= r - 3; k++) px.fillRect(Math.round(cx + Math.cos(ma) * k), Math.round(cy + Math.sin(ma) * k), 1, 1);
-    const ha = (((h24 % 12) + m / 60) / 12) * Math.PI * 2 - Math.PI / 2;
-    px.fillStyle = '#c2410c';
-    for (let k = 1; k <= Math.round(r * 0.55); k++) px.fillRect(Math.round(cx + Math.cos(ha) * k), Math.round(cy + Math.sin(ha) * k), 2, 2);
-    px.fillStyle = INK; px.fillRect(cx - 1, cy - 1, 2, 2);
-  }
-  function pxPaper(x, y, sc, red) {
-    const w = 7 * sc, h = 9 * sc;
-    x = Math.round(x - w / 2); y = Math.round(y - h / 2);
-    px.fillStyle = INK; px.fillRect(x - 1, y - 1, w + 2, h + 2);
-    px.fillStyle = '#ffffff'; px.fillRect(x, y, w, h);
-    px.fillStyle = red ? '#ef4444' : '#94a3b8'; px.fillRect(x + sc, y + sc, w - 2 * sc, sc);
-    px.fillStyle = '#cbd5e1'; px.fillRect(x + sc, y + 3 * sc, w - 2 * sc, sc); px.fillRect(x + sc, y + 5 * sc, w - 3 * sc, sc);
-    if (red) { px.fillStyle = '#ef4444'; px.fillRect(x + w - 3 * sc, y + h - 3 * sc, 2 * sc, 2 * sc); }
-  }
-  const introSlots = (P) => P ? [[-0.32, 0.03], [0.32, 0.03], [-0.15, 0.11]] : [[-0.26, 0.02], [0.26, 0.02], [-0.14, 0.08]];
-  const csK = (P) => Math.max(2, Math.round(Math.min(state.pw / (P ? 70 : 120), state.ph / 80)));
-
-  function drawCutsceneIntro(c) {
-    const t = c.t, P = state.isPortrait;
-    const W = state.pw, H = state.ph;
-    csBackdrop();
-    const floorY = Math.round(H * (P ? 0.50 : 0.60));
-    px.fillStyle = '#fbf1df'; px.fillRect(0, 0, W, floorY);
-    px.fillStyle = '#d9a86c'; px.fillRect(0, floorY - 4, W, 4);
-    for (let y = floorY; y < H; y += 6) {
-      px.fillStyle = ((y - floorY) / 6) % 2 ? '#e6b67c' : '#dfaa6e';
-      px.fillRect(0, y, W, 6);
-    }
-    px.fillStyle = INK; px.fillRect(0, floorY, W, 1);
-    const winW = Math.round(W * (P ? 0.34 : 0.24)), winH = Math.round(floorY * 0.55);
-    const winX = Math.round(W * 0.05), winY = Math.round(floorY * 0.16);
-    px.fillStyle = INK; px.fillRect(winX - 2, winY - 2, winW + 4, winH + 4);
-    px.fillStyle = '#ffffff'; px.fillRect(winX - 1, winY - 1, winW + 2, winH + 2);
-    px.fillStyle = '#f6b26b'; px.fillRect(winX, winY, winW, winH);
-    px.fillStyle = '#ffd79a'; px.fillRect(winX, winY + Math.round(winH * 0.45), winW, Math.round(winH * 0.55));
-    px.fillStyle = '#ffe9a8'; px.fillRect(winX + Math.round(winW * 0.6), winY + Math.round(winH * 0.5), Math.round(winW * 0.22), Math.round(winW * 0.22));
-    px.fillStyle = '#ffffff'; px.fillRect(winX + (winW >> 1), winY, 2, winH); px.fillRect(winX, winY + (winH >> 1), winW, 2);
-    const cr = Math.round(Math.min(W, H) * (P ? 0.11 : 0.12));
-    pxClock(P ? W * 0.70 : W * 0.80, floorY * 0.34, cr, 17, 30);
-
-    const k = csK(P);
-    const hx = Math.round(W * 0.5), hy = floorY + Math.round((H - floorY) * 0.25);
-    const open = Math.min(1, Math.max(0, (t - 0.7) / 0.5));
-    putPx(SPRITES.hero[Math.floor(t * 6) % 2], hx, hy - 8 * k, k * 1.25);
-    const dw = 30 * k, dh = 5 * k;
-    px.fillStyle = INK; px.fillRect(hx - dw / 2 - 1, hy - 1, dw + 2, dh + 6 * k + 2);
-    px.fillStyle = '#e8c08a'; px.fillRect(hx - dw / 2, hy, dw, dh);
-    px.fillStyle = '#f3d3a4'; px.fillRect(hx - dw / 2, hy, dw, k);
-    px.fillStyle = '#9c6840'; px.fillRect(hx - dw / 2, hy + dh, dw, 6 * k);
-    px.fillStyle = '#2f6fe0'; px.fillRect(hx - dw / 2, hy + dh - 1, dw, 1);
-    const lw = 16 * k;
-    if (open < 1) {
-      px.fillStyle = INK; px.fillRect(hx - lw / 2 - 1, hy - 2 * k - 1, lw + 2, 2 * k + 2);
-      px.fillStyle = '#dfe5ec'; px.fillRect(hx - lw / 2, hy - 2 * k, lw, 2 * k);
-      px.fillStyle = '#eef2f7'; px.fillRect(hx - lw / 2, hy - 2 * k, lw, k);
-    }
-    if (open > 0) {
-      const sh = Math.round(11 * k * open);
-      px.fillStyle = INK; px.fillRect(hx - lw / 2 - 1, hy - sh - 1, lw + 2, sh + 2);
-      px.fillStyle = '#c9d1dc'; px.fillRect(hx - lw / 2, hy - sh, lw, sh);
-      if (open >= 1) {
-        const glow = t > 1.15;
-        px.fillStyle = glow ? '#3f7ff0' : '#1d3f8f'; px.fillRect(hx - lw / 2 + k, hy - sh + k, lw - 2 * k, sh - 2 * k);
-        if (glow) {
-          px.fillStyle = '#bfe3ff'; px.fillRect(hx - lw / 2 + 2 * k, hy - sh + 3 * k, 6 * k, k); px.fillRect(hx - lw / 2 + 2 * k, hy - sh + 5 * k, 9 * k, k);
-          px.globalAlpha = 0.25 + 0.15 * Math.sin(t * 8); px.fillStyle = '#bfe3ff';
-          px.fillRect(hx - lw / 2 - 2 * k, hy - sh - 2 * k, lw + 4 * k, sh + 3 * k); px.globalAlpha = 1;
-        }
-      }
-      px.fillStyle = '#eef2f7'; px.fillRect(hx - lw / 2 - k, hy - k, lw + 2 * k, k);
-    }
-    for (let i = 0; i < 4; i++) {
-      const st = 0.05 + i * 0.16;
-      const f = Math.min(1, Math.max(0, (t - st) / 0.7));
-      if (f <= 0) continue;
-      const sx = i % 2 ? W + 10 : -10, sy = -10 - i * 6;
-      const ex = hx + (i - 1.5) * 7 * k, ey = hy - 1 * k - (i % 2) * 2 * k;
-      const e = 1 - (1 - f) * (1 - f);
-      const x = sx + (ex - sx) * e, y = sy + (ey - sy) * e - Math.sin(f * Math.PI) * 10;
-      pxPaper(x, y, Math.max(1, Math.round(k * 0.6)), true);
-    }
-    const slots = introSlots(P);
-    CFG.robots.forEach((rc, i) => {
-      const t0 = 1.35 + i * 0.42;
-      if (t < t0) return;
-      const f = Math.min(1, (t - t0) / 0.45);
-      const e = 1 - Math.pow(1 - f, 3);
-      const tx = hx + slots[i][0] * W, ty = hy + slots[i][1] * H;
-      const x = hx + (tx - hx) * e;
-      const y = (hy - 8 * k) + (ty - (hy - 8 * k)) * e - Math.sin(f * Math.PI) * 8 * k;
-      const bob = Math.abs(Math.sin(t * 5 + i * 2)) * 2 + 2;
-      if (f >= 1) pxBeam(hx, hy - 7 * k, x, y - 4 * k, rc.light, t, i);
-      pxRing(x, y + 3 * k, 6 * k, rc.color);
-      const sc = k * 1.25 * (0.3 + 0.7 * e);
-      putPx(SPRITES.mates[rc.id], x, y - 6 * k, sc, { bob });
-      if (f < 0.8) {
-        px.fillStyle = '#ffffff';
-        px.fillRect(Math.round(x) - 8, Math.round(y - 8 * k), 2, 2); px.fillRect(Math.round(x) + 7, Math.round(y - 10 * k), 2, 2);
-      }
-    });
-  }
-
-  function crisisGeom() {
-    const P = state.isPortrait, W = state.pw, H = state.ph;
-    const top = H * (P ? 0.13 : 0.15), bot = H * (P ? 0.70 : 0.72);
-    return { top, bot, h: bot - top, L: { x: 3, w: W / 2 - 7 }, R: { x: W / 2 + 4, w: W / 2 - 7 } };
-  }
-  function drawCutsceneCrisis(c) {
-    const ev = c.evType || 'power', t = c.t;
-    const W = state.pw;
-    csBackdrop();
-    const G = crisisGeom();
-    [Object.assign({ side: 'L' }, G.L), Object.assign({ side: 'R' }, G.R)].forEach(pn => {
-      const x0 = Math.round(pn.x), y0 = Math.round(G.top), w = Math.round(pn.w), h = Math.round(G.h);
-      px.fillStyle = INK; px.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
-      const fy = y0 + Math.round(h * 0.62);
-      px.fillStyle = pn.side === 'L' ? '#e9e2d8' : '#fbf1df'; px.fillRect(x0, y0, w, fy - y0);
-      for (let y = fy; y < y0 + h; y += 5) { px.fillStyle = ((y - fy) / 5) % 2 ? '#e6b67c' : '#dfaa6e'; px.fillRect(x0, y, w, 5); }
-      px.fillStyle = '#b08a64'; px.fillRect(x0, fy - 3, w, 3);
-      const k = Math.max(2, Math.round(Math.min(w / 46, h / 50)));
-      const cx = x0 + Math.round(w / 2);
-      if (pn.side === 'L') {
-        const dy = fy + Math.round((y0 + h - fy) * 0.35);
-        putPx(SPRITES.npcDesk, cx, dy - 4 * k, k * 1.2);
-        putPx(SPRITES.npc, cx, dy + 9 * k, k * 1.2, { bob: Math.abs(Math.sin(t * 12)) * 1.5 });
-        const sx = cx - 6 * k, sy = dy - 4 * k - 17 * k;
-        if (ev === 'power') { px.fillStyle = '#0d0f16'; px.fillRect(sx, sy, 12 * k, 6 * k); px.fillStyle = '#ef4444'; px.fillRect(cx - k, sy + 2 * k, 2 * k, 2 * k); }
-        else if (ev === 'wifi') {
-          px.fillStyle = '#1d4ed8'; px.fillRect(sx, sy, 12 * k, 6 * k);
-          px.fillStyle = '#ffffff'; const q = Math.floor(t * 6) % 4;
-          for (let i = 0; i < q; i++) px.fillRect(sx + 2 * k + i * 2 * k, sy + 3 * k, k, k);
-        } else { px.fillStyle = '#f97316'; px.fillRect(sx, sy, 12 * k, 6 * k); px.fillStyle = '#fff7ed'; px.fillRect(sx + 2 * k + (Math.floor(t * 10) % 3) * 3 * k, sy + 2 * k, 2 * k, 2 * k); }
-        if (ev === 'power') {
-          const px0 = x0 + Math.round(w * 0.18), py0 = dy + 6 * k;
-          px.fillStyle = INK; px.fillRect(px0 - 1, py0 - 1, 12 * k + 2, 3 * k + 2);
-          px.fillStyle = '#f8fafc'; px.fillRect(px0, py0, 12 * k, 3 * k);
-          px.fillStyle = '#64748b'; for (let i = 0; i < 3; i++) px.fillRect(px0 + 2 * k + i * 4 * k, py0 + k, k, k);
-          if (Math.floor(t * 10) % 2 === 0) {
-            px.fillStyle = '#fde047';
-            px.fillRect(px0 + 5 * k, py0 - 4 * k, k, 3 * k); px.fillRect(px0 + 7 * k, py0 - 6 * k, k, 2 * k); px.fillRect(px0 + 3 * k, py0 - 5 * k, k, 2 * k);
-            px.fillStyle = '#fb923c'; px.fillRect(px0 + 6 * k, py0 - 3 * k, k, 2 * k);
-          }
-          px.fillStyle = '#94a3b8'; px.fillRect(px0 + 8 * k, py0 - 8 * k - (Math.floor(t * 6) % 3), 2 * k, 2 * k);
-        } else if (ev === 'wifi') {
-          const rx = x0 + Math.round(w * 0.80), ry = dy + 2 * k;
-          putPx(SPRITES.router, rx, ry, k * 1.3);
-          if (Math.floor(t * 5) % 2 === 0) {
-            px.fillStyle = '#ef4444';
-            for (let q = 0; q < 6; q++) { px.fillRect(rx - 3 * k + q * k, ry - 12 * k + q * k, k, k); px.fillRect(rx + 3 * k - q * k, ry - 12 * k + q * k, k, k); }
-          }
-        } else {
-          const fx = x0 + Math.round(w * 0.80), fy2 = dy - 2 * k;
-          px.fillStyle = INK; px.fillRect(fx - 5 * k, fy2 - 5 * k, 10 * k, 10 * k);
-          px.fillStyle = '#e2e8f0'; px.fillRect(fx - 4 * k, fy2 - 4 * k, 8 * k, 8 * k);
-          px.fillStyle = '#64748b';
-          if (Math.floor(t * 16) % 2) { px.fillRect(fx - k, fy2 - 4 * k, 2 * k, 8 * k); px.fillRect(fx - 4 * k, fy2 - k, 8 * k, 2 * k); }
-          else { for (let q = -3; q <= 3; q++) { px.fillRect(fx + q * k, fy2 + q * k, k, k); px.fillRect(fx + q * k, fy2 - q * k, k, k); } }
-          px.fillStyle = '#f4a58f'; px.fillRect(fx - 2 * k, fy2 - 8 * k - (Math.floor(t * 8) % 3), 2 * k, 2 * k);
-        }
-        px.fillStyle = '#5cc8ff';
-        const sw = Math.floor(t * 8) % 3;
-        px.fillRect(cx + 9 * k, dy - 8 * k + sw, k, 2 * k); px.fillRect(cx - 11 * k, dy - 6 * k + ((sw + 1) % 3), k, 2 * k);
-        if (Math.floor(t * 4) % 2 === 0) { px.fillStyle = '#ef4444'; px.fillRect(x0, y0, w, 2); px.fillRect(x0, y0 + h - 2, w, 2); px.fillRect(x0, y0, 2, h); px.fillRect(x0 + w - 2, y0, 2, h); }
-      } else {
-        const dy = fy + Math.round((y0 + h - fy) * 0.30);
-        putPx(SPRITES.hero[Math.floor(t * 6) % 2], cx, dy - 15 * k, k * 1.25);
-        putPx(SPRITES.heroDesk, cx, dy - 2 * k, k * 1.05);
-        const slots = [[-0.33, 0.16], [0.33, 0.16], [0.16, 0.34]];
-        CFG.robots.forEach((rc, i) => {
-          const ax = cx + slots[i][0] * w, ay = dy + slots[i][1] * h;
-          pxBeam(cx, dy - 19 * k, ax, ay - 5 * k, rc.light, t, i);
-          pxRing(ax, ay + 2 * k, 5 * k, rc.color);
-          putPx(SPRITES.mates[rc.id], ax, ay - 6 * k, k * 1.15, { bob: Math.abs(Math.sin(t * 5 + i * 2)) * 2 + 2 });
-          const f = ((t * 0.9 + i * 0.33) % 1);
-          pxPaper(ax + 6 * k + f * 4 * k, ay - 12 * k - f * 8 * k, Math.max(1, Math.round(k * 0.45)), false);
-        });
-        if (ev === 'power') {
-          const bx = x0 + w - 12 * k, by = y0 + 4 * k;
-          px.fillStyle = INK; px.fillRect(bx - 1, by - 1, 9 * k + 2, 4 * k + 2); px.fillRect(bx + 9 * k + 1, by + k, k, 2 * k);
-          px.fillStyle = '#ffffff'; px.fillRect(bx, by, 9 * k, 4 * k);
-          px.fillStyle = '#22c55e'; px.fillRect(bx + k, by + k, 7 * k, 2 * k);
-        }
-      }
-    });
-  }
-
-  const ultDesks = (P) => P ? [[0.18, 0.80], [0.82, 0.80], [0.5, 0.90]] : [[0.14, 0.80], [0.86, 0.80], [0.30, 0.93], [0.70, 0.93]];
-  function drawCutsceneUlt(c) {
-    const t = c.t, P = state.isPortrait;
-    const W = state.pw, H = state.ph;
-    px.fillStyle = '#fbe3b8'; px.fillRect(0, 0, W, H);
-    px.fillStyle = '#f6d6a2';
-    for (let y = 0; y < H; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < W; x += 8) px.fillRect(x, y, 2, 2);
-    const floorY = Math.round(H * (P ? 0.42 : 0.52));
-    px.fillStyle = '#fbeedb'; px.fillRect(0, 0, W, floorY);
-    px.fillStyle = '#d9a86c'; px.fillRect(0, floorY - 4, W, 4);
-    for (let y = floorY; y < H; y += 6) { px.fillStyle = ((y - floorY) / 6) % 2 ? '#e6b67c' : '#dfaa6e'; px.fillRect(0, y, W, 6); }
-    px.fillStyle = INK; px.fillRect(0, floorY, W, 1);
-    const cr = Math.round(Math.min(W, H) * (P ? 0.10 : 0.11));
-    pxClock(P ? W * 0.80 : W * 0.86, floorY * 0.32, cr, 18, 0);
-    const k = csK(P);
-    ultDesks(P).forEach((d, i) => putPx(SPRITES.desks[i % SPRITES.desks.length], d[0] * W, d[1] * H, k * 0.9));
-    const hx = Math.round(W * 0.5), hy = floorY + Math.round((H - floorY) * 0.42);
-    const lift = Math.min(1, t / 0.5);
-    putPx(SPRITES.heroCarry, hx, hy - 8 * k - Math.round(lift * 2 * k), k * 1.6, { bob: Math.abs(Math.sin(t * 4)) });
-    const ecx = W * 0.5, ecy = floorY + (H - floorY) * (P ? 0.22 : 0.30), erx = W * 0.40, ery = (H - floorY) * (P ? 0.13 : 0.18);
-    CFG.robots.forEach((rc, i) => {
-      const a = -Math.PI / 2 + t * 3.2 + (i / 3) * Math.PI * 2;
-      for (let q = 6; q >= 1; q--) {
-        const aa = a - q * 0.10;
-        px.globalAlpha = 0.5 - q * 0.07; px.fillStyle = rc.light;
-        px.fillRect(Math.round(ecx + Math.cos(aa) * erx), Math.round(ecy + Math.sin(aa) * ery), 2 * k, k);
-      }
-      px.globalAlpha = 1;
-      const x = ecx + Math.cos(a) * erx, y = ecy + Math.sin(a) * ery;
-      pxRing(x, y + 2 * k, 5 * k, rc.color);
-      putPx(SPRITES.mates[rc.id], x, y - 6 * k, k * 1.15, { bob: 2 });
-    });
-  }
-
-  function renderCutsceneOverlay(cw, ch) {
-    const c = state.cutscene; if (!c) return;
-    const P = state.isPortrait;
-    const CS = CFG.cutscenes;
-    const S = state.scale;
-    const toS = (x, y) => ({ x: state.ox + x * S, y: state.oy + y * S });
-    let chapter = '', title = '', subtitle = '';
-    if (c.kind === 'intro') {
-      chapter = CS.intro.chapter; title = CS.intro.title; subtitle = CS.intro.subtitle;
-      const floorY = state.ph * (P ? 0.50 : 0.60);
-      const cr = Math.min(state.pw, state.ph) * (P ? 0.11 : 0.12);
-      const cp = toS(P ? state.pw * 0.70 : state.pw * 0.80, floorY * 0.34 + cr + 9);
-      csText('17:30', cp.x, cp.y, P ? 14 : 18, '#c2410c', '#fffaf1');
-      const k = csK(P);
-      const hy = floorY + (state.ph - floorY) * 0.25;
-      const slots = introSlots(P);
-      CFG.robots.forEach((rc, i) => {
-        const t0 = 1.35 + i * 0.42;
-        if (c.t < t0 || c.t > t0 + 0.9) return;
-        const p = toS(state.pw * 0.5 + slots[i][0] * state.pw + (i === 0 ? -16 : i === 1 ? 16 : 0), hy + slots[i][1] * state.ph - 20 * k);
-        const pop = Math.min(1, (c.t - t0) / 0.15);
-        csText((CS.intro.pops && CS.intro.pops[i]) || '嗖！', p.x, p.y - pop * 4, (P ? 18 : 24) * (0.6 + 0.4 * pop), rc.color, '#ffffff');
-      });
-      if (c.t > 2.6) CFG.robots.forEach((rc, i) => {
-        const p = toS(state.pw * 0.5 + slots[i][0] * state.pw, hy + slots[i][1] * state.ph + 7 * k);
-        csText(rc.name, p.x, p.y, P ? 11 : 13, rc.color, '#fffaf1');
-      });
-    } else if (c.kind === 'crisis') {
-      const ev = c.evType || 'power';
-      const E = CS.crisis[ev] || CS.crisis.power;
-      chapter = CS.crisis.chapter; title = E.title; subtitle = E.subtitle;
-      const G = crisisGeom();
-      const fy = G.top + G.h * 0.62;
-      const k = Math.max(2, Math.round(Math.min(G.L.w / 46, G.h / 50)));
-      [G.L, G.R].forEach((pn, i) => {
-        const p = toS(pn.x + pn.w / 2, G.top + (P ? 9 : 10));
-        const txt = i ? CS.crisis.rightTitle : CS.crisis.leftTitle;
-        ctx.font = '900 ' + (P ? 10.5 : 13) + 'px "PingFang SC", sans-serif';
-        const tw = Math.min(pn.w * S - 8, ctx.measureText(txt).width + 16);
-        csBox(p.x - tw / 2, p.y - 11, tw, 22, i ? '#2f6fe0' : '#6b7280');
-        csText(txt, p.x, p.y, P ? 10.5 : 13, '#ffffff');
-      });
-      const dyL = fy + (G.bot - fy) * 0.35;
-      const bp = toS(G.L.x + G.L.w / 2, dyL - 24 * k);
-      ctx.font = '900 ' + (P ? 12 : 15) + 'px "PingFang SC", sans-serif';
-      const bw = ctx.measureText(E.left).width + 18;
-      const shake = Math.sin(c.t * 30) * 1.5;
-      csBox(bp.x - bw / 2 + shake, bp.y - 14, bw, 28, '#ffffff');
-      csText(E.left, bp.x + shake, bp.y, P ? 12 : 15, '#dc2626');
-      const dyR = fy + (G.bot - fy) * 0.30;
-      const rp = toS(G.R.x + G.R.w / 2, Math.max(G.top + 30, dyR - 30 * k));
-      const badge = (ev === 'power' ? '🔋 ' : ev === 'wifi' ? '📡 ' : '🤫 ') + E.right;
-      ctx.font = '900 ' + (P ? 12 : 16) + 'px "PingFang SC", sans-serif';
-      const rw = Math.min(G.R.w * S - 10, ctx.measureText(badge).width + 20);
-      const pop = Math.min(1, c.t / 0.3);
-      ctx.save(); ctx.translate(rp.x, rp.y); ctx.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop);
-      csBox(-rw / 2, -16, rw, 32, '#f6c445');
-      csText(badge, 0, 0, P ? 12 : 16, '#1e1b2e');
-      ctx.restore();
-      const vp = toS(state.pw / 2, (G.top + G.bot) / 2);
-      csText('VS', vp.x, vp.y, P ? 18 : 26, '#ef6a5b', '#fffaf1');
-    } else if (c.kind === 'ult') {
-      chapter = CS.ult.chapter; title = CS.ult.title; subtitle = CS.ult.subtitle;
-      const floorY = state.ph * (P ? 0.42 : 0.52);
-      const k = csK(P);
-      const cr = Math.round(Math.min(state.pw, state.ph) * (P ? 0.10 : 0.11));
-      const cp = toS(P ? state.pw * 0.80 : state.pw * 0.86, floorY * 0.32 + cr + 9);
-      csText('18:00', cp.x, cp.y, P ? 14 : 18, '#1d7a4a', '#fffaf1');
-      ultDesks(P).forEach((d, i) => {
-        const t0 = 0.5 + i * 0.4;
-        if (c.t < t0) return;
-        const f = Math.min(1, (c.t - t0) / 0.18);
-        const p = toS(d[0] * state.pw, d[1] * state.ph - 16 * k);
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-0.12); const sc = 1.6 - 0.6 * f; ctx.scale(sc, sc);
-        const txt = CS.ult.stamp || 'DONE!';
-        ctx.font = '900 ' + (P ? 13 : 17) + 'px "PingFang SC", sans-serif';
-        const tw = ctx.measureText(txt).width + 14;
-        ctx.fillStyle = '#dcfce7'; ctx.fillRect(-tw / 2, -12, tw, 24);
-        ctx.strokeStyle = '#15803d'; ctx.lineWidth = 3; ctx.strokeRect(-tw / 2, -12, tw, 24);
-        csText(txt, 0, 0, P ? 13 : 17, '#15803d');
-        ctx.restore();
-      });
-      const hp = toS(state.pw * 0.5, floorY + (state.ph - floorY) * 0.42 - 34 * k);
-      csText('💼 单手拎起 · 🤫 安静无噪音', hp.x, hp.y, P ? 12 : 15, '#23407f', '#fffaf1');
-    }
-    const tp = toS(state.pw / 2, state.ph * (P ? 0.065 : 0.075));
-    if (chapter) csText(chapter, P ? 12 : 18, P ? 18 : 20, P ? 11 : 13, '#6b5a48', '#fffaf1', 'left');
-    csText(title, tp.x, tp.y + (P ? 12 : 10), P ? 20 : 28, '#23407f', '#fffaf1');
-    const size = P ? 14 : 18;
-    const maxW = cw - (P ? 48 : 120);
-    const lines = csWrap(subtitle, maxW, size);
-    const bh = lines.length * (size + 6) + 16;
-    const by = ch - bh - (P ? 12 : 16);
-    ctx.font = '900 ' + size + 'px "PingFang SC", sans-serif';
-    const bw = Math.min(cw - 16, Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 36);
-    csBox((cw - bw) / 2, by, bw, bh, '#fffaf1');
-    ctx.fillStyle = '#2f6fe0'; ctx.fillRect((cw - bw) / 2, by, 6, bh);
-    lines.forEach((l, i) => csText(l, cw / 2 + 3, by + 8 + (size + 6) * (i + 0.5), size, '#1e1b2e'));
-    ctx.fillStyle = '#2f6fe0'; ctx.fillRect((cw - bw) / 2 + 6, by + bh - 4, (bw - 6) * Math.min(1, c.t / c.dur), 3);
-  }
 
   window.__OFFICE_TEST__ = {
     getState: () => ({
-      phase: state.phase, score: state.score, combo: state.combo, completed: state.completed,
-      eventType: state.eventType, eventLeft: state.eventLeft, energy: state.energy, ultLeft: state.ultLeft,
-      activeTasks: state.desks.filter(d => d.task).map(d => ({ id: d.id, x: d.x, y: d.y, type: d.task.type, assigned: d.assignedRobotId })),
-      robots: state.robots.map(r => ({ id: r.id, state: r.state, x: r.x, y: r.y })),
-      scale: state.scale, ox: state.ox, oy: state.oy, pw: state.pw, ph: state.ph, room: Object.assign({}, room), cutscene: state.cutscene ? { kind: state.cutscene.kind, t: state.cutscene.t } : null, hero: state.hub
+      phase: state.phase,
+      actIdx: state.actIdx,
+      sceneId: currentAct().id,
+      taskIdx: state.taskIdx,
+      taskId: currentTask().id,
+      unlockedCount: state.unlockedIds.size,
+      score: state.score,
+      cam: { x: state.cam.x, y: state.cam.y, zoom: state.cam.zoom, tz: state.cam.tz },
+      microKind: state.microKind,
+      taskHitRect: state.taskHitRect,
+      cw: state.cw,
+      ch: state.ch
     }),
-    forceEvent: (type) => startEvent(type),
-    fillEnergy: () => { state.energy = 100; syncHUD(); },
-    finishNow: () => finishGame()
+    dispatchAuto: () => handleDispatch('auto'),
+    advanceCard: () => advanceAfterCard()
   };
 
-  initMates();
-  resizeCanvas();
-  renderRoster();
-  window.addEventListener('resize', resizeCanvas);
+  buildAgentDock();
+  resize();
+  syncHUD();
+  window.addEventListener('resize', resize);
+
   let lastTs = performance.now();
   function frame(ts) {
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
     lastTs = ts;
-    update(dt); render();
+    update(dt);
+    render();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
