@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" href="data:," />
+  <title>胡闹办公室 · 芯锐 · 星湖 NOVA-X（示例）</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="stage" aria-label="胡闹办公室 3D 微缩场景"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="badge" id="badge">原型演示 · 非正式投放</div>
+      <div class="brand">
+        <strong>胡闹办公室</strong>
+        <span id="productName">芯锐 · 星湖 NOVA-X（示例）</span>
+      </div>
+      <div class="stats">
+        <span class="pill" id="actPill">08:30 街角咖啡馆</span>
+        <span class="pill">积分 <b id="points">0</b></span>
+        <span class="pill">卖点 <b id="cardCount">0</b>/5</span>
+        <button class="iconbtn" id="btnMute" type="button" aria-label="静音">音效</button>
+      </div>
+    </header>
+
+    <section class="cutscene hidden" id="cutscene">
+      <div class="letterbox top"></div>
+      <div class="cut-copy">
+        <p id="cutLine1"></p>
+        <p id="cutLine2"></p>
+      </div>
+      <button class="ghost" id="btnSkipCut" type="button">跳过</button>
+      <div class="letterbox bottom"></div>
+    </section>
+
+    <section class="dialog hidden" id="dialog">
+      <div class="who" id="dialogWho">小满</div>
+      <p id="dialogText"></p>
+      <button id="btnAdvance" type="button">继续</button>
+    </section>
+
+    <section class="dock" id="dock">
+      <div class="tasks" id="taskList"></div>
+      <div class="ops">
+        <button type="button" id="btnAchievements">成就</button>
+        <button type="button" id="btnCollection">卖点卡</button>
+        <button type="button" id="btnLottery">示例抽奖</button>
+        <button type="button" id="btnShare">分享加场</button>
+        <button type="button" id="btnSettings">设置</button>
+      </div>
+      <p class="hint" id="hint">点击场景里的任务站、底部任务卡，或按 1 / 2 / 3 派单</p>
+    </section>
+
+    <section class="title-screen" id="titleScreen">
+      <div class="title-card">
+        <p class="eyebrow">短剧情 · 微缩职场闯关</p>
+        <h1>胡闹办公室</h1>
+        <p class="sub">小满带着三只 AI 分身，从早到晚跑完三幕真实办公现场。</p>
+        <ul>
+          <li>08:30 街角咖啡馆 · 断网救场</li>
+          <li>14:00 阳光工位 · 三线并行</li>
+          <li>21:30 深夜候机 · 不插电交付</li>
+        </ul>
+        <button id="btnStart" type="button">开始今天</button>
+        <p class="fine">不收集个人信息。进度只保存在本机。</p>
+      </div>
+    </section>
+
+    <div class="modal hidden" id="modal" role="dialog" aria-modal="true">
+      <div class="modal-box" id="modalBox"></div>
+    </div>
+
+    <div id="floatLayer"></div>
+    <div id="loading">正在布置微缩办公室…</div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script type="module" src="./scene3d.js"></script>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
