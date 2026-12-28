@@ -26,11 +26,11 @@ window.GAME_CONFIG = {
   maxActiveTasks: 5,
   soundEnabled: true,
   robots: [
-    { id: 'blue', name: '蓝蓝', role: '文案纪要搭子', color: '#2f6fe0', light: '#8fb6ff', dark: '#1d3f8f', hair: '#3b2a24',
+    { id: 'blue', name: '文案Agent', role: '文案纪要', color: '#2f6fe0', light: '#8fb6ff', dark: '#1d3f8f', hair: '#3b2a24',
       tasks: ['会议纪要', '周报撰写', '双语邮件'] },
-    { id: 'orange', name: '橙橙', role: 'PPT设计搭子', color: '#f28a2e', light: '#ffc48a', dark: '#a34d0c', hair: '#6b3a1e',
+    { id: 'orange', name: 'PPT Agent', role: 'PPT设计', color: '#f28a2e', light: '#ffc48a', dark: '#a34d0c', hair: '#6b3a1e',
       tasks: ['急件PPT', '发布会海报', '配图设计'] },
-    { id: 'green', name: '绿绿', role: '表格开发搭子', color: '#2fae72', light: '#8fe0b8', dark: '#176b45', hair: '#1f1b22',
+    { id: 'green', name: '表格Agent', role: '表格开发', color: '#2fae72', light: '#8fe0b8', dark: '#176b45', hair: '#1f1b22',
       tasks: ['表格整理', '脚本自动化', '线上修Bug'] }
   ],
   desks: [
@@ -51,6 +51,35 @@ window.GAME_CONFIG = {
     { tag: '卖点 03 · 示例文案', title: '轻薄便携 · 拎起就走', desc: '银白色超轻薄机身，单手就能拎着在工位、会议室和茶水间之间穿梭，下班也能轻松带走。', color: '#6366f1', bg: '#eeeefe', icon: '💼' },
     { tag: '卖点 04 · 示例文案', title: '离线 AI 办公 · 断网照样出活', desc: '公司 Wi-Fi 炸了，普通本只能 404 转圈；星湖轻薄本的本地 AI 助手照常秒出周报和会议纪要，文件不出本机。', color: '#2f6fe0', bg: '#e8f0ff', icon: '📡' }
   ],
+  heroLabel: '你 · 星湖轻薄本',
+  npcLabel: '普通同事(单打独斗)',
+  // 3 段同画风像素过场动画（文案、时长都在这里改）
+  cutscenes: {
+    intro: {
+      duration: 3.5,
+      chapter: '过场 ① · 开场',
+      title: '周五 17:30 · 急件暴击',
+      subtitle: '周五 17:30 急件炸锅？翻开星湖轻薄本，本地召唤 3 个 AI 分身同时开干！',
+      pops: ['嗖！', '嗖！', '嗖！']
+    },
+    crisis: {
+      duration: 3.0,
+      chapter: '过场 ② · 突发危机',
+      leftTitle: '普通厚重本同事 · 单打独斗',
+      rightTitle: '你 · 星湖轻薄本 + 3 个 AI 分身',
+      power: { title: '插线板跳闸 · 电量告急', left: '没电交不了稿了！', right: '电量 95% · 全天续航', subtitle: '跳闸停电？厚重本黑屏趴窝，星湖轻薄本全天续航，3 个 AI 分身照样出稿！' },
+      wifi:  { title: '公司 Wi-Fi 炸了', left: '断网交不了稿了！', right: '本地 AI 离线照跑', subtitle: '断网了？普通本 404 转圈，星湖轻薄本本地 AI 离线照跑，文件不出本机！' },
+      fan:   { title: '安静办公 · 风扇警报', left: '呼呼呼太吵了！', right: '静音多开 · 不降频', subtitle: '厚重本风扇狂转吵翻天，星湖轻薄本图书馆级静音，AI 分身安静出稿！' }
+    },
+    ult: {
+      duration: 2.8,
+      chapter: '过场 ③ · 大招',
+      title: '准点下班冲刺！',
+      stamp: 'DONE!',
+      subtitle: '不插电 · 不断网 · 不吵人 —— 18:00 准点下班！'
+    },
+    skipLabel: '跳过 ▶▶'
+  },
   demoPerks: [
     { tier: '铜牌示例权益', minScore: 600, reward: '「准点下班徽章」数字纪念贴纸（示例）', prob: '55%' },
     { tier: '银牌示例权益', minScore: 1600, reward: '芯锐星湖轻薄本电脑包优惠券（示例）', prob: '35%' },
@@ -153,6 +182,14 @@ body { display: flex; flex-direction: column; }
 }
 .ult-fill { position: absolute; inset: 0 auto 0 0; width: 0%; background: linear-gradient(90deg, #8fb6ff, #bfe3f7 60%, #f6c445); transition: width 0.18s ease-out; }
 .ult-label { position: relative; z-index: 2; }
+
+.skip-cut {
+  position: absolute; top: 10px; right: 10px; z-index: 30;
+  background: #fffaf1; color: #1e1b2e; border: 2px solid #1e1b2e; box-shadow: 3px 3px 0 #1e1b2e;
+  padding: 6px 12px; font-weight: 900; font-size: 13px; cursor: pointer; font-family: inherit;
+}
+.skip-cut.hidden { display: none; }
+.skip-cut:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #1e1b2e; }
 
 .overlay {
   position: absolute; inset: 0; z-index: 20;
@@ -284,16 +321,17 @@ body { display: flex; flex-direction: column; }
 
   <main class="stage-wrap" id="stageWrap">
     <canvas id="gameCanvas"></canvas>
+    <button class="skip-cut hidden" id="btnSkipCut" type="button">跳过 ▶▶</button>
 
     <div class="overlay title-mode" id="startOverlay">
       <div class="title-hero">
         <div class="kicker">芯锐 · 星湖轻薄本办公实测（示例）· 2.5D 等距像素办公室</div>
         <h1 class="arcade-title">胡闹办公室</h1>
-        <p class="arcade-sub"><b>准点下班大作战</b><br>指挥 3 位拎着超轻薄本的办公搭子清空急件！<br>断电、断网、风扇狂响都不怕，轻薄本照样稳稳出活。</p>
+        <p class="arcade-sub"><b>准点下班大作战</b><br>你 1 个人 + 1 台星湖轻薄本，召唤 3 个 AI 分身同时清空急件！<br>断电、断网、风扇狂响都不怕，本地 AI 照样稳稳出活。</p>
         <div class="tip-row">
-          <div class="tip-box"><b>👆 3 秒上手</b>点任务工位自动派单<br>或拖搭子过去干活</div>
-          <div class="tip-box"><b>🎯 专长 2×</b>蓝·文案 橙·设计<br>绿·表格开发</div>
-          <div class="tip-box"><b>🏃 准点下班冲刺</b>进度满格一键释放<br>全员疾风秒清积压</div>
+          <div class="tip-box"><b>👆 3 秒上手</b>点任务工位自动派 AI 分身<br>或把分身拖到工位</div>
+          <div class="tip-box"><b>🎯 专长 2×</b>蓝·文案Agent 橙·PPT<br>绿·表格Agent</div>
+          <div class="tip-box"><b>🏃 准点下班冲刺</b>进度满格一键释放<br>3 个分身疾风秒清积压</div>
         </div>
         <button class="cta-btn" id="btnStart" type="button">▶ 开始上班（75 秒）</button>
       </div>
@@ -303,7 +341,7 @@ body { display: flex; flex-direction: column; }
       <div class="card">
         <button class="close-x" id="btnCloseSell" type="button" aria-label="关闭">✕</button>
         <div class="kicker">芯锐 · 星湖轻薄本（示例）四大办公卖点</div>
-        <h2>为什么搭子们能准点下班？</h2>
+        <h2>为什么你能 1 个人准点下班？</h2>
         <div class="sp-grid" id="sellGrid"></div>
         <button class="cta-btn secondary" id="btnCloseSell2" type="button">继续回到办公室</button>
       </div>
@@ -488,45 +526,70 @@ body { display: flex; flex-direction: column; }
   const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 
   const SPRITES = {};
+  function bakeFlat(w, h, fn) { const { c, g } = makeCanvas(w, h); fn(g, w, h); return [outlineCanvas(c)]; }
   function buildSprites() {
-    // 3 位办公搭子：拎着银白超轻薄本的小人（脚→腿→身体→手臂→头→头发，逐层堆叠）
+    // 3 只悬浮 AI 分身：圆润像素小机甲 / 电子宠物形态（头顶天线、发光面屏、小短手、悬浮推进光），绝不是人类同事
     SPRITES.mates = {};
-    CFG.robots.forEach((rc, idx) => {
-      const skin = '#f6cfa8', pants = '#3a3f5c', shoe = '#2a2636';
-      const fns = [];
-      // 鞋
-      fns.push(g => { R(g, shoe, 6, 13, 3, 2); R(g, shoe, 11, 13, 3, 2); });
-      fns.push(g => { R(g, pants, 6, 12, 3, 3); R(g, pants, 11, 12, 3, 3); });
-      fns.push(g => { R(g, pants, 6, 11, 8, 3); });
-      // 身体
-      fns.push(g => { R(g, rc.dark, 5, 10, 10, 4); R(g, rc.color, 6, 10, 8, 4); });
-      fns.push(g => { R(g, rc.color, 5, 10, 10, 4); R(g, rc.light, 6, 10, 2, 3); });
-      // 手臂 + 胸前轻薄本（银白）
-      fns.push(g => {
-        R(g, rc.color, 4, 9, 12, 4);
-        R(g, skin, 4, 12, 2, 2); R(g, skin, 14, 12, 2, 2);
-        R(g, '#c9d1dc', 7, 11, 6, 3); R(g, '#eef2f7', 7, 11, 6, 1); R(g, rc.light, 9, 12, 2, 1);
+    CFG.robots.forEach((rc) => {
+      SPRITES.mates[rc.id] = bakeFlat(20, 24, (g) => {
+        // 天线
+        R(g, '#cfd8e6', 9, 2, 2, 3);
+        R(g, '#ffffff', 8, 0, 4, 2); R(g, rc.light, 9, 0, 2, 1);
+        // 头（圆润）
+        R(g, rc.color, 4, 4, 12, 9); R(g, rc.color, 3, 6, 14, 5);
+        R(g, rc.light, 5, 5, 4, 1);
+        // 侧耳
+        R(g, rc.dark, 1, 7, 2, 3); R(g, rc.dark, 17, 7, 2, 3);
+        // 发光面屏 + 眼睛
+        R(g, '#14203c', 5, 6, 10, 5);
+        R(g, '#eafcff', 7, 7, 2, 3); R(g, '#eafcff', 11, 7, 2, 3);
+        R(g, rc.light, 8, 8, 1, 1); R(g, rc.light, 12, 8, 1, 1);
+        // 身体
+        R(g, rc.dark, 5, 13, 10, 6); R(g, rc.color, 6, 13, 8, 5);
+        R(g, rc.light, 6, 13, 2, 3);
+        // 小短手
+        R(g, rc.light, 3, 14, 2, 3); R(g, rc.light, 15, 14, 2, 3);
+        // 胸口核心
+        R(g, '#ffffff', 9, 15, 2, 2);
+        // 悬浮推进光
+        R(g, rc.light, 8, 19, 4, 2); R(g, '#ffffff', 9, 19, 2, 1);
       });
-      fns.push(g => { R(g, rc.color, 5, 9, 10, 3); R(g, '#ffffff', 9, 9, 2, 2); });
-      // 脖子 + 头
-      fns.push(g => { R(g, skin, 8, 9, 4, 2); R(g, skin, 6, 8, 8, 2); });
-      fns.push(g => { R(g, skin, 5, 7, 10, 5); R(g, '#2a2230', 7, 9, 1, 2); R(g, '#2a2230', 12, 9, 1, 2); R(g, '#f29b8a', 6, 11, 1, 1); R(g, '#f29b8a', 13, 11, 1, 1); });
-      fns.push(g => { R(g, skin, 5, 7, 10, 4); R(g, rc.hair, 5, 6, 10, 2); });
-      // 发型区分：蓝=齐刘海短发，橙=丸子头，绿=鸭舌帽
-      if (idx === 0) {
-        fns.push(g => { R(g, rc.hair, 4, 6, 12, 3); R(g, '#5a4338', 6, 6, 3, 1); });
-        fns.push(g => { R(g, rc.hair, 5, 6, 10, 2); });
-      } else if (idx === 1) {
-        fns.push(g => { R(g, rc.hair, 4, 6, 12, 3); R(g, rc.color, 4, 8, 12, 1); });
-        fns.push(g => { R(g, rc.hair, 5, 6, 10, 2); R(g, rc.hair, 8, 4, 4, 3); });
-        fns.push(g => { R(g, rc.hair, 8, 4, 4, 2); R(g, '#8a5230', 9, 4, 1, 1); });
-      } else {
-        fns.push(g => { R(g, rc.hair, 5, 6, 10, 2); R(g, rc.dark, 4, 6, 12, 2); });
-        fns.push(g => { R(g, rc.color, 5, 5, 10, 3); R(g, rc.light, 6, 5, 4, 1); });
-        fns.push(g => { R(g, rc.color, 6, 5, 8, 2); R(g, rc.dark, 13, 6, 4, 1); });
-      }
-      SPRITES.mates[rc.id] = bakeStack(20, 20, fns);
     });
+
+    // 主角「你」：唯一真人打工人（棕色头发、白衬衫、工牌、坐姿打字），两帧打字动作
+    const heroFns = (tap) => [
+      g => { R(g, '#2f3a5c', 5, 14, 12, 4); },
+      g => { R(g, '#3b4a75', 4, 12, 14, 4); },
+      g => { R(g, '#f4f6fa', 5, 9, 12, 6); R(g, '#d5dbe6', 5, 13, 12, 2); },
+      g => {
+        R(g, '#ffffff', 4, 8, 14, 5);
+        R(g, '#c9d3e3', 10, 8, 2, 5);
+        // 工牌挂绳 + 工牌
+        R(g, '#2f6fe0', 9, 8, 1, 3); R(g, '#2f6fe0', 12, 8, 1, 3);
+        R(g, '#f6c445', 9, 11, 4, 3); R(g, '#ffffff', 10, 12, 2, 1);
+        // 手臂伸向键盘
+        R(g, '#ffffff', 2, 10, 3, 4); R(g, '#ffffff', 17, 10, 3, 4);
+        R(g, '#f6cfa8', 2, 13 + tap, 3, 2); R(g, '#f6cfa8', 17, 14 - tap, 3, 2);
+      },
+      g => { R(g, '#f6cfa8', 9, 7, 4, 2); },
+      g => { R(g, '#f6cfa8', 6, 3, 10, 6); R(g, '#2a2230', 8, 6, 1, 2); R(g, '#2a2230', 13, 6, 1, 2); R(g, '#f29b8a', 6, 8, 1, 1); R(g, '#f29b8a', 15, 8, 1, 1); R(g, '#d9826a', 10, 8, 2, 1); },
+      g => { R(g, '#7a4a2a', 5, 1, 12, 4); R(g, '#7a4a2a', 5, 4, 2, 4); R(g, '#7a4a2a', 15, 4, 2, 3); R(g, '#9a6440', 7, 1, 4, 1); },
+      g => { R(g, '#7a4a2a', 6, 0, 10, 3); R(g, '#9a6440', 8, 0, 3, 1); R(g, '#7a4a2a', 6, 3, 10, 1); }
+    ];
+    SPRITES.hero = [bakeStack(22, 20, heroFns(0)), bakeStack(22, 20, heroFns(1))];
+    // 主角单手拎起超薄轻薄本（大招过场用）
+    SPRITES.heroCarry = bakeStack(24, 22, [
+      g => { R(g, '#2a2636', 7, 18, 4, 2); R(g, '#2a2636', 13, 18, 4, 2); },
+      g => { R(g, '#2f3a5c', 7, 14, 4, 5); R(g, '#2f3a5c', 13, 14, 4, 5); },
+      g => { R(g, '#3b4a75', 6, 12, 12, 4); },
+      g => { R(g, '#ffffff', 6, 7, 12, 7); R(g, '#c9d3e3', 11, 7, 2, 6); R(g, '#f6c445', 10, 10, 4, 3); },
+      g => { R(g, '#ffffff', 3, 8, 3, 5); R(g, '#ffffff', 18, 7, 3, 3); R(g, '#f6cfa8', 18, 5, 3, 3); },
+      // 单手拎着的银白轻薄本（竖着、超薄）
+      g => { R(g, '#c9d1dc', 19, 2, 3, 12); R(g, '#eef2f7', 19, 2, 1, 12); R(g, '#8fb6ff', 21, 4, 1, 2); },
+      g => { R(g, '#f6cfa8', 9, 6, 6, 2); },
+      g => { R(g, '#f6cfa8', 7, 2, 10, 6); R(g, '#2a2230', 9, 5, 1, 2); R(g, '#2a2230', 14, 5, 1, 2); R(g, '#d9826a', 11, 7, 2, 1); },
+      g => { R(g, '#7a4a2a', 6, 0, 12, 4); R(g, '#7a4a2a', 6, 3, 2, 4); R(g, '#7a4a2a', 16, 3, 2, 3); R(g, '#9a6440', 8, 0, 4, 1); }
+    ]);
 
     // 普通厚重本同事 NPC（灰衣、体型更宽、抱着黑色厚重本）
     SPRITES.npc = bakeStack(22, 20, [
@@ -559,18 +622,16 @@ body { display: flex; flex-direction: column; }
       g => { R(g, '#5b6688', 4, 2, 6, 2); }
     ]);
 
-    // 中央茶水岛台：圆木桌 + 咖啡机 + 绿植 + 银白轻薄本展示
-    SPRITES.island = bakeStack(40, 30, [
-      g => { R(g, '#8a5a34', 8, 17, 3, 6); R(g, '#8a5a34', 29, 17, 3, 6); },
-      g => { R(g, '#a86f42', 4, 14, 32, 6); R(g, '#8a5a34', 4, 18, 32, 2); },
-      g => { R(g, '#c68a52', 2, 10, 36, 7); R(g, '#a86f42', 2, 15, 36, 2); },
-      g => { R(g, '#e2b27a', 2, 8, 36, 6); R(g, '#f0c995', 5, 9, 30, 2); },
-      // 台面物件底部
-      g => { R(g, '#e2b27a', 3, 8, 34, 4); R(g, '#dfe5ec', 5, 8, 8, 3); R(g, '#f4f7fa', 5, 8, 8, 1); R(g, '#c2703e', 27, 9, 5, 3); },
-      g => { R(g, '#eef2f7', 6, 6, 7, 3); R(g, '#9fd0f5', 7, 7, 5, 1); R(g, '#f8fafc', 16, 8, 7, 3); R(g, '#c2703e', 27, 7, 5, 3); R(g, '#3f8f4f', 28, 5, 3, 3); },
-      g => { R(g, '#f8fafc', 16, 5, 7, 5); R(g, '#2b2f40', 17, 6, 5, 2); R(g, '#3f8f4f', 27, 3, 5, 4); R(g, '#5fb56a', 28, 3, 2, 2); },
-      g => { R(g, '#f8fafc', 17, 4, 5, 2); R(g, '#5fb56a', 26, 2, 7, 3); },
-      g => { R(g, '#6fc77a', 28, 1, 3, 2); }
+    // 主角专属工位：浅木桌 + 发光银白「星湖轻薄本」（屏幕朝向玩家，微光）
+    SPRITES.heroDesk = bakeStack(40, 30, [
+      g => { R(g, '#8a5a34', 5, 18, 3, 7); R(g, '#8a5a34', 32, 18, 3, 7); },
+      g => { R(g, '#9c6840', 3, 15, 34, 5); },
+      g => { R(g, '#e8c08a', 2, 11, 36, 6); R(g, '#f3d3a4', 2, 11, 36, 1); R(g, '#2f6fe0', 2, 16, 36, 1); },
+      g => { R(g, '#e8c08a', 2, 11, 36, 3); R(g, '#dfe5ec', 13, 11, 14, 2); R(g, '#f8fafc', 31, 10, 4, 3); R(g, '#c2703e', 32, 9, 2, 2); R(g, '#ffffff', 4, 10, 5, 3); },
+      // 轻薄本底座（超薄）+ 屏幕
+      g => { R(g, '#c9d1dc', 12, 10, 16, 2); R(g, '#eef2f7', 12, 10, 16, 1); },
+      g => { R(g, '#b8c2d0', 13, 2, 14, 9); R(g, '#eef2f7', 13, 2, 14, 1); },
+      g => { R(g, '#1d3f8f', 14, 3, 12, 7); R(g, '#3f7ff0', 15, 4, 10, 5); R(g, '#bfe3ff', 16, 5, 5, 1); R(g, '#bfe3ff', 16, 7, 8, 1); R(g, '#ffffff', 22, 4, 2, 1); }
     ]);
 
     // 茶水间角：饮水机
@@ -658,6 +719,7 @@ body { display: flex; flex-direction: column; }
     isPortrait: false, pw: 384, ph: 216, scale: 1, ox: 0, oy: 0,
     desks: [], robots: [], props: [], particles: [], floaters: [], trails: [],
     selectedRobotId: null, dragging: null, hoverDeskId: null,
+    cutscene: null, crisisCutSeen: false, ultCutSeen: false,
     hub: { x: 0, y: 0 }, npc: { x: 0, y: 0 }, router: { x: 0, y: 0 },
     smokeAcc: 0, t: 0
   };
@@ -680,28 +742,41 @@ body { display: flex; flex-direction: column; }
     state.isPortrait = isPortrait;
     let spots, props, hub, npc, router;
     if (isPortrait) {
-      state.pw = 292; state.ph = 392;
-      room.N = 11; room.M = 11; room.hw = 12.5; room.hh = 10.5; room.wallH = 60; room.slab = 13;
-      room.ox = 146; room.oy = 86;
-      spots = [[2.2, 3.0], [5.4, 1.9], [8.6, 3.2], [1.9, 6.6], [8.9, 6.4]];
-      hub = [5.4, 5.4]; npc = [3.0, 9.4]; router = [0.6, 9.6];
+      // 竖屏：陡一些的等距角，让房间纵向拉长铺满
+      room.N = 11; room.M = 11;
+      spots = [[2.2, 3.0], [5.4, 1.7], [8.7, 3.1], [1.8, 6.7], [9.0, 6.6]];
+      hub = [5.4, 5.3]; npc = [3.0, 9.5]; router = [0.6, 9.7];
       props = [
-        ['water', 1.0, 1.2], ['snack', 2.6, 0.8], ['plantB', 9.8, 1.0],
-        ['plantA', 0.9, 8.6], ['printer', 9.9, 8.8],
-        ['bean1', 6.2, 9.4], ['bean2', 7.8, 9.6], ['floorlamp', 9.4, 10.2]
+        ['water', 1.0, 1.1], ['snack', 2.7, 0.7], ['plantB', 9.9, 0.9],
+        ['plantA', 0.8, 8.8], ['printer', 10.0, 8.9],
+        ['bean1', 6.3, 9.6], ['bean2', 7.9, 9.8], ['floorlamp', 9.5, 10.3]
       ];
     } else {
-      state.pw = 440; state.ph = 276;
-      room.N = 14; room.M = 11; room.hw = 14; room.hh = 7; room.wallH = 52; room.slab = 13;
-      room.ox = 212; room.oy = 72;
-      spots = [[2.6, 3.2], [6.6, 1.9], [10.8, 2.6], [2.2, 7.2], [6.0, 8.8]];
-      hub = [7.2, 5.4]; npc = [11.8, 8.8]; router = [13.4, 6.6];
+      room.N = 15; room.M = 11;
+      spots = [[2.8, 3.2], [7.0, 1.8], [11.6, 2.6], [2.3, 7.3], [6.4, 8.9]];
+      hub = [7.6, 5.3]; npc = [12.8, 8.7]; router = [14.4, 6.6];
       props = [
-        ['water', 1.0, 1.0], ['snack', 3.2, 0.7], ['plantB', 12.8, 0.9],
-        ['plantA', 0.8, 9.6], ['printer', 13.0, 4.6],
-        ['bean1', 9.0, 9.4], ['bean2', 10.2, 9.8], ['floorlamp', 8.0, 10.2]
+        ['water', 1.0, 1.0], ['snack', 3.4, 0.7], ['plantB', 13.8, 0.9],
+        ['plantA', 0.8, 9.7], ['printer', 14.0, 4.6],
+        ['bean1', 9.6, 9.5], ['bean2', 10.9, 9.8], ['floorlamp', 8.6, 10.2]
       ];
     }
+    // 自适应铺满：房间宽度占逻辑画布 ~96%（竖屏）/ ~90%（横屏），高度尽量铺满
+    const D = room.N + room.M;
+    const pw = state.pw, ph = state.ph;
+    const hw = (pw * (isPortrait ? 0.965 : 0.905)) / D;
+    room.hw = hw;
+    room.wallH = Math.round(hw * (isPortrait ? 3.4 : 2.7));
+    room.slab = Math.max(6, Math.round(hw * 0.75));
+    const topPad = isPortrait ? 8 : 14, botPad = isPortrait ? 6 : 4;
+    let hh = (ph - topPad - botPad - room.wallH - room.slab - 3) / D;
+    hh = Math.max(hw * 0.34, Math.min(hw * (isPortrait ? 1.9 : 0.72), hh));
+    room.hh = hh;
+    const roomH = D * hh + room.wallH + room.slab + 3;
+    const top = topPad + Math.max(0, (ph - topPad - botPad - roomH) * 0.5);
+    room.oy = top + room.wallH + 3;
+    room.ox = pw / 2 - (room.N - room.M) * hw / 2;
+
     applyDeskCoords(spots.map(([gx, gy]) => { const p = iso(gx, gy); return { gx, gy, x: p.x, y: p.y }; }));
     const hp = iso(hub[0], hub[1]); state.hub = { x: hp.x, y: hp.y, gx: hub[0], gy: hub[1] };
     const np = iso(npc[0], npc[1]); state.npc = { x: np.x, y: np.y };
@@ -711,14 +786,15 @@ body { display: flex; flex-direction: column; }
     pxCanvas.width = state.pw; pxCanvas.height = state.ph;
     px.imageSmoothingEnabled = false;
 
-    const offs = isPortrait ? [[-16, 12], [0, 17], [16, 12]] : [[-22, 12], [0, 18], [22, 12]];
+    const k = SS();
+    const offs = [[-24 * k, 4 * k], [24 * k, 4 * k], [0, 24 * k]];
     state.robots.forEach((r, i) => {
       r.homeX = state.hub.x + offs[i][0];
       r.homeY = state.hub.y + offs[i][1];
       if (r.state === 'idle') { r.x = r.homeX; r.y = r.homeY; }
       else if (r.targetDeskId !== null && state.desks[r.targetDeskId]) {
         const d = state.desks[r.targetDeskId];
-        r.tx = d.x; r.ty = d.y + 15;
+        r.tx = d.x; r.ty = d.y + 13 * k;
         if (r.state === 'working') { r.x = r.tx; r.y = r.ty; }
       }
     });
@@ -739,10 +815,12 @@ body { display: flex; flex-direction: column; }
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const portrait = h > w * 1.02;
-    if (portrait !== state.isPortrait || state.desks.length === 0) buildLayout(portrait);
-    state.scale = Math.min(w / state.pw, h / state.ph);
-    state.ox = (w - state.pw * state.scale) * 0.5;
-    state.oy = (h - state.ph * state.scale) * 0.5;
+    // 逻辑像素密度：保持硬像素颗粒感，同时让逻辑画布比例 = 舞台比例（不再留边）
+    const pxPer = portrait ? 1.3 : 2.6;
+    state.pw = Math.round(w / pxPer); state.ph = Math.round(h / pxPer);
+    buildLayout(portrait);
+    state.scale = w / state.pw;
+    state.ox = 0; state.oy = 0;
   }
   const pxToScreen = (x, y) => ({ x: state.ox + x * state.scale, y: state.oy + y * state.scale });
   function clientToPx(cx, cy) {
@@ -757,7 +835,7 @@ body { display: flex; flex-direction: column; }
       const busy = r.state !== 'idle' && r.state !== 'returning' ? ' busy' : '';
       const st = r.state === 'working' ? '干活中…' : r.state === 'moving' ? '冲刺中' : '空闲待命';
       return '<div class="bot-chip' + sel + busy + '" data-bot="' + r.id + '"><div class="bot-dot" style="background:' + r.color + ';"></div>' +
-        '<div class="bot-meta"><div class="bot-name">' + r.name + '·' + r.role.slice(0, 2) + '</div><div class="bot-status">' + st + '</div></div></div>';
+        '<div class="bot-meta"><div class="bot-name">' + r.name + '</div><div class="bot-status">' + st + '</div></div></div>';
     }).join('');
     botRoster.querySelectorAll('.bot-chip').forEach(el => el.addEventListener('click', () => {
       if (state.phase !== 'playing') return;
@@ -808,7 +886,7 @@ body { display: flex; flex-direction: column; }
       state.desks[mate.targetDeskId].assignedRobotId = null;
     }
     mate.targetDeskId = desk.id;
-    mate.tx = desk.x; mate.ty = desk.y + 15;
+    mate.tx = desk.x; mate.ty = desk.y + 13 * SS();
     mate.state = 'moving';
     mate.face = desk.x >= mate.x ? 1 : -1;
     desk.assignedRobotId = mate.id;
@@ -820,7 +898,7 @@ body { display: flex; flex-direction: column; }
   function smartDispatchDesk(desk) {
     if (!desk || !desk.task || desk.assignedRobotId) return false;
     const avail = state.robots.filter(r => r.state === 'idle' || r.state === 'returning');
-    if (!avail.length) { addFloater(desk.x, desk.y - 16, '搭子都在忙!', '#ef6a5b', 14); return false; }
+    if (!avail.length) { addFloater(desk.x, desk.y - 16, 'AI 分身都在忙!', '#ef6a5b', 14); return false; }
     if (state.selectedRobotId) {
       const sel = avail.find(r => r.id === state.selectedRobotId);
       if (sel) return dispatchMateToDesk(sel, desk);
@@ -859,6 +937,14 @@ body { display: flex; flex-direction: column; }
 
   function triggerUltimate() {
     if (state.phase !== 'playing' || state.energy < 100 || state.ultLeft > 0) return;
+    if (!state.ultCutSeen) {
+      state.ultCutSeen = true;
+      beginCutscene('ult');
+      return;
+    }
+    triggerUltimateNow();
+  }
+  function triggerUltimateNow() {
     state.energy = 0;
     state.ultLeft = CFG.ultimateDurationSec;
     state.shake = 3;
@@ -869,6 +955,17 @@ body { display: flex; flex-direction: column; }
   }
 
   function startEvent(forced) {
+    if (!state.crisisCutSeen && state.phase === 'playing') {
+      state.crisisCutSeen = true;
+      const keys0 = Object.keys(CFG.events).filter(k => k !== state.lastEvent);
+      const t0 = forced || keys0[Math.floor(Math.random() * keys0.length)];
+      state.pendingEvent = t0;
+      beginCutscene('crisis', t0);
+      return;
+    }
+    startEventNow(forced);
+  }
+  function startEventNow(forced) {
     const keys = Object.keys(CFG.events).filter(k => k !== state.lastEvent);
     const type = forced || keys[Math.floor(Math.random() * keys.length)];
     state.eventType = type; state.lastEvent = type;
@@ -910,25 +1007,56 @@ body { display: flex; flex-direction: column; }
     state.desks.forEach(d => { d.task = null; d.assignedRobotId = null; d.popAnim = 0; d.flash = 0; });
     state.robots.forEach(r => { r.state = 'idle'; r.targetDeskId = null; r.x = r.homeX; r.y = r.homeY; });
     startOverlay.classList.add('hidden'); resultOverlay.classList.add('hidden'); sellOverlay.classList.add('hidden');
-    spawnTask(0);
-    setTimeout(() => { if (state.phase === 'playing') spawnTask(1); }, 950);
-    showBanner('上班啦 · 办公搭子就位！', '点任务工位自动派单 · 或把搭子拖到工位', '#2f6fe0', 2.8);
+    state.crisisCutSeen = false; state.ultCutSeen = false; state.pendingEvent = null;
+    beginCutscene('intro');
     syncHUD(); renderRoster();
   }
+
+  /* ===== 过场动画控制 ===== */
+  const btnSkipCut = document.getElementById('btnSkipCut');
+  btnSkipCut.textContent = (CFG.cutscenes && CFG.cutscenes.skipLabel) || '跳过 ▶▶';
+  function beginCutscene(kind, evType) {
+    const cc = CFG.cutscenes[kind] || {};
+    state.cutscene = { kind, t: 0, dur: cc.duration || 3.2, evType: evType || null };
+    state.phase = 'cutscene';
+    state.dragging = null;
+    btnSkipCut.classList.remove('hidden');
+    SFX.dash();
+  }
+  function endCutscene() {
+    const c = state.cutscene;
+    if (!c) return;
+    state.cutscene = null;
+    btnSkipCut.classList.add('hidden');
+    state.phase = 'playing';
+    if (c.kind === 'intro') {
+      spawnTask(0);
+      setTimeout(() => { if (state.phase === 'playing') spawnTask(1); }, 950);
+      showBanner('上班啦 · 1 台轻薄本 + 3 个 AI 分身就位！', '点任务工位自动派分身 · 或把分身拖到工位', '#2f6fe0', 2.8);
+    } else if (c.kind === 'crisis') {
+      startEventNow(state.pendingEvent || c.evType);
+      state.pendingEvent = null;
+    } else if (c.kind === 'ult') {
+      triggerUltimateNow();
+    }
+    syncHUD(); renderRoster();
+  }
+  btnSkipCut.addEventListener('click', (e) => { e.stopPropagation(); endCutscene(); });
+  btnSkipCut.addEventListener('pointerdown', (e) => e.stopPropagation());
 
   function finishGame() {
     if (state.phase === 'result') return;
     state.phase = 'result'; state.dragging = null;
     SFX.finish();
     const s = state.score;
-    const rank = s >= 3000 ? 'S+ 准点下班超神' : s >= 2000 ? 'S 稳稳出活指挥官' : s >= 1200 ? 'A+ 高效办公搭子' : s >= 600 ? 'A 轻薄办公新锐' : 'B 见习办公搭子';
+    const rank = s >= 3000 ? 'S+ 准点下班超神' : s >= 2000 ? 'S 稳稳出活指挥官' : s >= 1200 ? 'A+ 高效 AI 指挥官' : s >= 600 ? 'A 轻薄办公新锐' : 'B 见习 AI 指挥官';
     document.getElementById('resRank').textContent = rank;
     document.getElementById('resScore').textContent = String(s);
     const batLeft = Math.max(82, Math.round(state.battery));
     const L = state.eventLog;
     document.getElementById('resMap').innerHTML = [
       '<div class="res-map-item">🔋 突发事件期间稳稳完成 <b>' + state.eventCompleted + '</b> 份急件（跳闸 ' + L.power + ' 次 · 断网 ' + L.wifi + ' 次 · 风扇警报 ' + L.fan + ' 次）<br><span class="tag-sp">→ 超长续航 · 离线 AI 办公 · 图书馆级静音（示例）</span></div>',
-      '<div class="res-map-item">⚡ 最高 <b>' + state.maxCombo + '×</b> 连击 · 专长对口 <b>' + state.matchCompleted + '</b> 单<br><span class="tag-sp">→ 三位办公搭子分工协作，本地 AI 助手帮忙（示例）</span></div>',
+      '<div class="res-map-item">⚡ 最高 <b>' + state.maxCombo + '×</b> 连击 · 专长对口 <b>' + state.matchCompleted + '</b> 单<br><span class="tag-sp">→ 1 台星湖轻薄本同时指挥 3 个 AI 分身（示例）</span></div>',
       '<div class="res-map-item">💼 全程安静办公 · 电量剩余 <b>' + batLeft + '%</b> · 拎着轻薄本准点下班<br><span class="tag-sp">→ 轻薄便携 + 全天长续航（示例）</span></div>'
     ].join('');
     const eligible = CFG.demoPerks.filter(p => s >= p.minScore);
@@ -957,7 +1085,7 @@ body { display: flex; flex-direction: column; }
     g.fillStyle = '#a86f42';
     g.beginPath(); g.moveTo(W - 60, 250); g.lineTo(W / 2, 345); g.lineTo(W / 2, 362); g.lineTo(W - 60, 267); g.closePath(); g.fill(); g.stroke();
     const put = (slices, x, y, sc) => slices.forEach((sl, z) => g.drawImage(sl, Math.round(x - sl.width * sc / 2), Math.round(y - z * sc - sl.height * sc / 2), sl.width * sc, sl.height * sc));
-    put(SPRITES.island, W / 2, 236, 3);
+    put(SPRITES.heroDesk, W / 2, 236, 3);
     const bx = [W / 2 - 120, W / 2, W / 2 + 120];
     CFG.robots.forEach((rc, i) => {
       put(SPRITES.mates[rc.id], bx[i], 300, 4);
@@ -1004,12 +1132,22 @@ body { display: flex; flex-direction: column; }
   /* ===== 7. 更新 ===== */
   function update(dt) {
     state.t += dt;
+    if (state.cutscene) {
+      const c = state.cutscene;
+      c.t += dt;
+      if (c.kind === 'intro') {
+        state.robots.forEach(r => { r.bobPhase += dt * 5; });
+      }
+      if (c.t >= c.dur) endCutscene();
+      return;
+    }
     if (state.phase === 'title') {
       state.robots.forEach((r, i) => {
         r.bobPhase += dt * 4;
         const a = state.t * 0.6 + (i / 3) * Math.PI * 2;
-        r.x = state.hub.x + Math.cos(a) * (state.isPortrait ? 26 : 34);
-        r.y = state.hub.y + 14 + Math.sin(a) * 8;
+        const k = SS();
+        r.x = state.hub.x + Math.cos(a) * 30 * k;
+        r.y = state.hub.y + 8 * k + Math.sin(a) * 9 * k;
       });
       return;
     }
@@ -1266,7 +1404,7 @@ body { display: flex; flex-direction: column; }
     px.stroke();
   }
 
-  const SS = () => state.isPortrait ? 1.3 : 1.22;
+  const SS = () => Math.max(1, Math.min(2.2, room.hw / (state.isPortrait ? 7.4 : 9.6)));
   function shadow(x, y, rx) {
     px.globalAlpha = 0.18; px.fillStyle = '#1e1b2e';
     px.beginPath(); px.ellipse(Math.round(x), Math.round(y + 1), rx, Math.max(2, rx * 0.4), 0, 0, Math.PI * 2); px.fill();
@@ -1295,6 +1433,12 @@ body { display: flex; flex-direction: column; }
 
   function renderPixelWorld() {
     px.imageSmoothingEnabled = false;
+    if (state.cutscene) {
+      if (state.cutscene.kind === 'intro') drawCutsceneIntro(state.cutscene);
+      else if (state.cutscene.kind === 'crisis') drawCutsceneCrisis(state.cutscene);
+      else drawCutsceneUlt(state.cutscene);
+      return;
+    }
     drawRoom();
     const objs = [];
     const add = (y, fn) => objs.push({ y, fn });
@@ -1315,9 +1459,22 @@ body { display: flex; flex-direction: column; }
         for (let k = 0; k < 5; k++) { px.fillRect(x - 2 + k, y - 2 + k, 1, 1); px.fillRect(x + 2 - k, y - 2 + k, 1, 1); }
       }
     });
+    // 主角专属工位：主角坐在桌子后方（先画），桌子与发光轻薄本在前
+    add(state.hub.y - 7 * SS(), () => {
+      const k = SS();
+      shadow(state.hub.x, state.hub.y - 2 * k, 8 * k);
+      const fr = Math.floor(state.t * 6) % 2;
+      drawStack(SPRITES.hero[fr], state.hub.x, state.hub.y - 15 * k, { scale: k });
+    });
     add(state.hub.y, () => {
-      shadow(state.hub.x, state.hub.y + 5, 18 * SS());
-      drawStack(SPRITES.island, state.hub.x, state.hub.y - 6, { scale: SS() });
+      const k = SS();
+      shadow(state.hub.x, state.hub.y + 5 * k, 18 * k);
+      drawStack(SPRITES.heroDesk, state.hub.x, state.hub.y - 6 * k, { scale: k });
+      // 屏幕微光
+      px.globalAlpha = 0.25 + 0.15 * Math.sin(state.t * 4);
+      px.fillStyle = '#bfe3ff';
+      px.fillRect(Math.round(state.hub.x - 8 * k), Math.round(state.hub.y - 6 * k - 22 * k), Math.round(16 * k), Math.round(8 * k));
+      px.globalAlpha = 1;
     });
     state.desks.forEach((d, i) => {
       // 椅子在桌子后方
@@ -1347,7 +1504,16 @@ body { display: flex; flex-direction: column; }
       shadow(state.npc.x, state.npc.y + 3, 13);
       drawStack(SPRITES.npcDesk, state.npc.x, state.npc.y - 6, { scale: SS() });
       drawNpcScreen();
-      drawStack(SPRITES.npc, state.npc.x - 1, state.npc.y + 11, { scale: SS(), bob: Math.abs(Math.sin(state.t * (state.eventType === 'fan' && state.eventLeft > 0 ? 12 : 2))) * 1 });
+      const nk = SS();
+      drawStack(SPRITES.npc, state.npc.x - 1, state.npc.y + 11, { scale: nk, bob: Math.abs(Math.sin(state.t * (state.eventLeft > 0 ? 12 : 3))) * 1 });
+      // 像素汗滴：单打独斗手忙脚乱
+      const panic = state.eventLeft > 0;
+      px.fillStyle = '#5cc8ff';
+      const sw = Math.floor(state.t * (panic ? 8 : 3)) % 3;
+      const hx = Math.round(state.npc.x), hy = Math.round(state.npc.y + 11 - 22 * nk);
+      px.fillRect(hx + Math.round(9 * nk), hy + sw, 2, 3);
+      px.fillRect(hx + Math.round(9 * nk) + 1, hy + sw - 1, 1, 1);
+      if (panic) { px.fillRect(hx - Math.round(11 * nk), hy + 2 + ((sw + 1) % 3), 2, 3); px.fillRect(hx + Math.round(12 * nk), hy + 5 + ((sw + 2) % 3), 2, 2); }
     });
 
     for (const tr of state.trails) {
@@ -1362,24 +1528,38 @@ body { display: flex; flex-direction: column; }
     const ult = state.ultLeft > 0;
     state.robots.forEach(r => {
       add(r.y, () => {
-        const bob = Math.abs(Math.sin(r.bobPhase)) * (r.state === 'idle' ? 1 : 2);
+        const k = SS();
+        const bob = Math.abs(Math.sin(r.bobPhase)) * (r.state === 'idle' ? 1.2 : 2) + 2; // 始终悬浮
         if (ult) {
-          // 疾风残影分身
-          for (let k = 3; k >= 1; k--) {
-            drawStack(SPRITES.mates[r.id], r.x - r.face * k * 5, r.y + k * 1, { alpha: 0.28 - k * 0.06, bob, scale: SS() });
+          for (let q = 3; q >= 1; q--) {
+            drawStack(SPRITES.mates[r.id], r.x - r.face * q * 5, r.y + q * 1, { alpha: 0.28 - q * 0.06, bob, scale: k });
           }
         }
-        shadow(r.x, r.y + 3, 7 * SS());
-        drawStack(SPRITES.mates[r.id], r.x, r.y - 7, { bob: bob + (r.happyTimer > 0 ? 3 : 0), scale: SS() });
-        if (ult || (state.eventLeft > 0)) {
-          // 头顶小光点：冲刺暖金 / 突发事件稳稳蓝
-          px.fillStyle = ult ? '#f6c445' : '#8fb6ff';
-          const yy = Math.round(r.y - 26 - bob);
-          px.fillRect(Math.round(r.x) - 3, yy, 2, 2); px.fillRect(Math.round(r.x) + 2, yy, 2, 2); px.fillRect(Math.round(r.x), yy - 2, 1, 1);
+        // 脚下浮空小光圈
+        const rx = Math.round(r.x), ry = Math.round(r.y + 2);
+        px.globalAlpha = 0.35; px.fillStyle = r.color;
+        px.fillRect(rx - Math.round(6 * k), ry, Math.round(12 * k), 1);
+        px.globalAlpha = 0.8; px.fillStyle = r.light;
+        px.fillRect(rx - Math.round(4 * k), ry, Math.round(8 * k), 1);
+        px.fillRect(rx - Math.round(6 * k), ry - 1, 1, 1); px.fillRect(rx + Math.round(6 * k) - 1, ry - 1, 1, 1);
+        px.globalAlpha = 1;
+        // 全息微光外圈
+        px.globalAlpha = 0.22 + 0.1 * Math.sin(state.t * 5 + r.bobPhase);
+        px.fillStyle = r.light;
+        const gw = Math.round(13 * k), gh = Math.round(20 * k);
+        px.fillRect(rx - gw, Math.round(r.y - 8 * k - bob - gh / 2), 1, gh);
+        px.fillRect(rx + gw - 1, Math.round(r.y - 8 * k - bob - gh / 2), 1, gh);
+        px.globalAlpha = 0.9;
+        drawStack(SPRITES.mates[r.id], r.x, r.y - 8 * k, { bob: bob + (r.happyTimer > 0 ? 3 : 0), scale: k });
+        px.globalAlpha = 1;
+        // 天线顶端闪烁
+        if (Math.floor(state.t * 4 + r.bobPhase) % 2 === 0) {
+          px.fillStyle = '#ffffff';
+          px.fillRect(rx, Math.round(r.y - 8 * k - bob - 12 * k), 1, 1);
         }
         if (state.selectedRobotId === r.id) {
           px.strokeStyle = '#f6c445'; px.lineWidth = 1;
-          px.strokeRect(Math.round(r.x) - 9, Math.round(r.y) - 3, 18, 6);
+          px.strokeRect(rx - Math.round(8 * k), ry - 3, Math.round(16 * k), 6);
         }
       });
     });
@@ -1413,6 +1593,50 @@ body { display: flex; flex-direction: column; }
 
     objs.sort((a, b) => a.y - b.y);
     for (const o of objs) o.fn();
+    drawDataBeams();
+  }
+
+  // 轻薄本屏幕 → 每只 AI 分身：动态流动的像素数据虚线 + 微光粒子
+  function laptopScreenPos() {
+    const k = SS();
+    return { x: state.hub.x, y: state.hub.y - 6 * k - 17 * k };
+  }
+  function drawDataBeams() {
+    if (state.phase === 'title') return;
+    const src = laptopScreenPos();
+    const k = SS();
+    state.robots.forEach((r, ri) => {
+      const tx = r.x, ty = r.y - 9 * k;
+      const dx = tx - src.x, dy = ty - src.y;
+      const dist = Math.hypot(dx, dy);
+      const n = Math.max(2, Math.floor(dist / 3));
+      // 轻微弧度
+      const cx = (src.x + tx) / 2 - dy * 0.12, cy = (src.y + ty) / 2 + dx * 0.12 - 4;
+      const busy = true;
+      for (let i = 1; i < n; i++) {
+        const f = i / n;
+        const x = (1 - f) * (1 - f) * src.x + 2 * (1 - f) * f * cx + f * f * tx;
+        const y = (1 - f) * (1 - f) * src.y + 2 * (1 - f) * f * cy + f * f * ty;
+        const flow = (i - Math.floor(state.t * (busy ? 16 : 9)) - ri * 2) % 4;
+        if (((flow % 4) + 4) % 4 >= 2) continue; // 虚线
+        px.globalAlpha = busy ? 0.95 : 0.7;
+        px.fillStyle = r.light;
+        px.fillStyle = r.color;
+        px.fillRect(Math.round(x), Math.round(y), 2, 2);
+      }
+      // 流动的亮粒子
+      for (let q = 0; q < 2; q++) {
+        const f = ((state.t * (busy ? 0.9 : 0.55) + q * 0.5 + ri * 0.17) % 1);
+        const x = (1 - f) * (1 - f) * src.x + 2 * (1 - f) * f * cx + f * f * tx;
+        const y = (1 - f) * (1 - f) * src.y + 2 * (1 - f) * f * cy + f * f * ty;
+        px.globalAlpha = 1; px.fillStyle = '#ffffff';
+        px.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
+        px.fillStyle = r.color; px.fillRect(Math.round(x), Math.round(y), 1, 1);
+      }
+      px.globalAlpha = 1;
+    });
+    // 屏幕发射点光斑
+    px.fillStyle = '#ffffff'; px.fillRect(Math.round(src.x) - 1, Math.round(src.y) - 1, 3, 3);
   }
 
   function outlined(text, x, y, font, fill, stroke, lw) {
@@ -1444,6 +1668,12 @@ body { display: flex; flex-direction: column; }
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(pxCanvas, Math.round(state.ox + shX), Math.round(state.oy + shY), Math.round(state.pw * state.scale), Math.round(state.ph * state.scale));
     ctx.restore();
+    // 外圈柔和暖色微暗角
+    const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.42, cw / 2, ch / 2, Math.max(cw, ch) * 0.74);
+    vg.addColorStop(0, 'rgba(120, 78, 36, 0)');
+    vg.addColorStop(1, 'rgba(120, 78, 36, 0.26)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
+    if (state.cutscene) { renderCutsceneOverlay(cw, ch); return; }
     if (state.phase === 'title') return;
 
     const inEvent = state.eventLeft > 0;
@@ -1454,18 +1684,44 @@ body { display: flex; flex-direction: column; }
       : ('上班中 · 安静办公 · 轻薄本电量 ' + Math.round(state.battery) + '%');
     pill(cw / 2, Math.max(16, state.oy + 12), topLabel, inEvent && !ult ? '#ef6a5b' : (ult ? '#2f6fe0' : '#fffaf1'), (inEvent && !ult) || ult ? '#ffffff' : '#1e1b2e', small ? 11 : 12.5);
 
+    // 任务气泡：先算位置，再做避让（手机竖屏尤其避免互相遮挡、压住主角）
+    const bw = small ? 78 : 100, bh = 34;
+    const bubbles = [];
     for (const d of state.desks) {
       const sp = pxToScreen(d.x, d.y);
       const lab = pxToScreen(d.x, d.y + 9);
-      if (!d.task) {
-        outlined(d.label, lab.x, lab.y + 6, '800 ' + (small ? 10 : 11) + 'px "PingFang SC", sans-serif', d.hue, '#fffaf1', 3);
-        continue;
-      }
       outlined(d.label, lab.x, lab.y + 6, '800 ' + (small ? 10 : 11) + 'px "PingFang SC", sans-serif', d.hue, '#fffaf1', 3);
-      const t = d.task;
-      const bw = small ? 80 : 100, bh = 34;
+      if (!d.task) continue;
       const bx = Math.max(4, Math.min(cw - bw - 4, sp.x - bw / 2));
-      const by = sp.y - (small ? 64 : 66) - d.popAnim * 8;
+      const by = sp.y - (small ? 70 : 66) - d.popAnim * 8;
+      bubbles.push({ d, sp, bx, by });
+    }
+    const heroS = pxToScreen(state.hub.x, state.hub.y);
+    const heroBox = { x: heroS.x - 46, y: heroS.y - 44 * SS() - 12, w: 92, h: 26 };
+    const hit = (a, b) => a.bx < b.x + b.w && a.bx + bw > b.x && a.by < b.y + b.h && a.by + bh > b.y;
+    for (let it = 0; it < 6; it++) {
+      for (let i = 0; i < bubbles.length; i++) {
+        const A = bubbles[i];
+        if (hit(A, heroBox)) A.by = heroBox.y - bh - 4;
+        for (let j = i + 1; j < bubbles.length; j++) {
+          const B = bubbles[j];
+          if (A.bx < B.bx + bw + 2 && A.bx + bw + 2 > B.bx && A.by < B.by + bh + 3 && A.by + bh + 3 > B.by) {
+            const upper = A.by <= B.by ? A : B;
+            upper.by -= 10;
+          }
+        }
+        A.by = Math.max(4, A.by);
+      }
+    }
+    for (const bb of bubbles) {
+      const d = bb.d, sp = bb.sp, bx = bb.bx, by = bb.by;
+      const t = d.task;
+      // 气泡被上移时画一根小引线指向工位
+      const baseBy = sp.y - (small ? 70 : 66);
+      if (baseBy - by > 6) {
+        ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx + bw / 2, by + bh); ctx.lineTo(sp.x, sp.y - 22); ctx.stroke();
+      }
       ctx.fillStyle = '#1e1b2e'; ctx.fillRect(bx + 2, by + 2, bw, bh);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, bw, bh);
       ctx.fillStyle = t.color; ctx.fillRect(bx, by, 6, bh);
@@ -1494,13 +1750,16 @@ body { display: flex; flex-direction: column; }
       const bob = Math.sin(performance.now() * 0.01) * 2;
       pill(Math.min(cw - 60, np.x), np.y - (small ? 46 : 54) + bob, CFG.events[state.eventType].npc, '#ef6a5b', '#ffffff', small ? 10 : 11);
     }
-    outlined('普通厚重本同事(NPC)', np.x, np.y + (small ? 22 : 26), '800 ' + (small ? 10 : 11) + 'px "PingFang SC", sans-serif', inEvent ? '#c2410c' : '#6b5a48', '#fffaf1', 3);
+    outlined(CFG.npcLabel || '普通同事(单打独斗)', np.x, np.y + (small ? 24 : 28) * Math.max(1, SS()*0.8), '800 ' + (small ? 10 : 11) + 'px "PingFang SC", sans-serif', inEvent ? '#c2410c' : '#6b5a48', '#fffaf1', 3);
 
     for (const r of state.robots) {
       const rp = pxToScreen(r.x, r.y);
       const sel = state.selectedRobotId === r.id;
-      outlined(sel ? '▼ ' + r.name : r.name, rp.x, rp.y - (small ? 24 : 28), '900 ' + (small ? 11 : 12) + 'px "PingFang SC", sans-serif', sel ? '#b7791f' : r.color, '#fffaf1', 3.5);
+      outlined(sel ? '▼ ' + r.name : r.name, rp.x, rp.y - (small ? 26 : 30) * Math.max(1, SS() * 0.8), '900 ' + (small ? 11 : 12) + 'px "PingFang SC", sans-serif', sel ? '#b7791f' : r.color, '#fffaf1', 3.5);
     }
+    // 主角标签
+    const hpS = pxToScreen(state.hub.x, state.hub.y);
+    pill(hpS.x, hpS.y - (small ? 40 : 44) * SS(), CFG.heroLabel || '你 · 星湖轻薄本', '#2f6fe0', '#ffffff', small ? 11 : 12.5);
 
     for (const f of state.floaters) {
       const fp = pxToScreen(f.x, f.y);
@@ -1595,13 +1854,395 @@ body { display: flex; flex-direction: column; }
     if (e.code === 'Space' && state.phase === 'playing' && !state.paused) { e.preventDefault(); triggerUltimate(); }
   });
 
+
+  /* ===== 10. 同画风 2.5D 像素过场动画 ===== */
+  function csText(text, x, y, size, fill, stroke, align) {
+    ctx.font = '900 ' + size + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (stroke) { ctx.lineWidth = Math.max(3, size * 0.28); ctx.strokeStyle = stroke; ctx.strokeText(text, x, y); }
+    ctx.fillStyle = fill; ctx.fillText(text, x, y);
+  }
+  function csWrap(text, maxW, size) {
+    ctx.font = '900 ' + size + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const lines = []; let cur = '';
+    for (const ch of text) {
+      if (ctx.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch; }
+      else cur += ch;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function csBox(x, y, w, h, fill) {
+    ctx.fillStyle = '#1e1b2e'; ctx.fillRect(x + 4, y + 4, w, h);
+    ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+  }
+  function putPx(slices, x, y, sc, o) {
+    o = o || {};
+    if (o.alpha != null) px.globalAlpha = o.alpha;
+    slices.forEach((sl, z) => px.drawImage(sl, Math.round(x - sl.width * sc / 2), Math.round(y - z * sc - sl.height * sc / 2 - (o.bob || 0)), Math.round(sl.width * sc), Math.round(sl.height * sc)));
+    px.globalAlpha = 1;
+  }
+  function pxRing(x, y, rx, color) {
+    px.globalAlpha = 0.45; px.fillStyle = color;
+    px.fillRect(Math.round(x - rx), Math.round(y), Math.round(rx * 2), 1);
+    px.fillRect(Math.round(x - rx * 0.7), Math.round(y + 1), Math.round(rx * 1.4), 1);
+    px.fillRect(Math.round(x - rx), Math.round(y - 1), 1, 1); px.fillRect(Math.round(x + rx) - 1, Math.round(y - 1), 1, 1);
+    px.globalAlpha = 1;
+  }
+  function pxBeam(x0, y0, x1, y1, color, t, seed) {
+    const dist = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.floor(dist / 4));
+    for (let i = 1; i < n; i++) {
+      const f = i / n;
+      const flow = (((i - Math.floor(t * 14) - seed) % 4) + 4) % 4;
+      if (flow >= 2) continue;
+      px.fillStyle = color; px.fillRect(Math.round(x0 + (x1 - x0) * f), Math.round(y0 + (y1 - y0) * f), 2, 2);
+    }
+    const f = (t * 0.8 + seed * 0.3) % 1;
+    px.fillStyle = '#ffffff'; px.fillRect(Math.round(x0 + (x1 - x0) * f) - 1, Math.round(y0 + (y1 - y0) * f) - 1, 3, 3);
+  }
+  function csBackdrop() {
+    px.fillStyle = '#f6e6cc'; px.fillRect(0, 0, state.pw, state.ph);
+    px.fillStyle = '#eedabb';
+    for (let y = 0; y < state.ph; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < state.pw; x += 8) px.fillRect(x, y, 2, 2);
+  }
+  function pxClock(cx, cy, r, h24, m) {
+    cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
+    px.fillStyle = INK; px.fillRect(cx - r - 2, cy - r - 2, r * 2 + 4, r * 2 + 4);
+    px.fillStyle = '#ffffff'; px.fillRect(cx - r, cy - r, r * 2, r * 2);
+    px.fillStyle = '#c9d3e3';
+    px.fillRect(cx - 1, cy - r + 1, 2, 2); px.fillRect(cx - 1, cy + r - 3, 2, 2); px.fillRect(cx - r + 1, cy - 1, 2, 2); px.fillRect(cx + r - 3, cy - 1, 2, 2);
+    const ma = (m / 60) * Math.PI * 2 - Math.PI / 2;
+    px.fillStyle = INK;
+    for (let k = 1; k <= r - 3; k++) px.fillRect(Math.round(cx + Math.cos(ma) * k), Math.round(cy + Math.sin(ma) * k), 1, 1);
+    const ha = (((h24 % 12) + m / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+    px.fillStyle = '#c2410c';
+    for (let k = 1; k <= Math.round(r * 0.55); k++) px.fillRect(Math.round(cx + Math.cos(ha) * k), Math.round(cy + Math.sin(ha) * k), 2, 2);
+    px.fillStyle = INK; px.fillRect(cx - 1, cy - 1, 2, 2);
+  }
+  function pxPaper(x, y, sc, red) {
+    const w = 7 * sc, h = 9 * sc;
+    x = Math.round(x - w / 2); y = Math.round(y - h / 2);
+    px.fillStyle = INK; px.fillRect(x - 1, y - 1, w + 2, h + 2);
+    px.fillStyle = '#ffffff'; px.fillRect(x, y, w, h);
+    px.fillStyle = red ? '#ef4444' : '#94a3b8'; px.fillRect(x + sc, y + sc, w - 2 * sc, sc);
+    px.fillStyle = '#cbd5e1'; px.fillRect(x + sc, y + 3 * sc, w - 2 * sc, sc); px.fillRect(x + sc, y + 5 * sc, w - 3 * sc, sc);
+    if (red) { px.fillStyle = '#ef4444'; px.fillRect(x + w - 3 * sc, y + h - 3 * sc, 2 * sc, 2 * sc); }
+  }
+  const introSlots = (P) => P ? [[-0.32, 0.03], [0.32, 0.03], [-0.15, 0.11]] : [[-0.26, 0.02], [0.26, 0.02], [-0.14, 0.08]];
+  const csK = (P) => Math.max(2, Math.round(Math.min(state.pw / (P ? 70 : 120), state.ph / 80)));
+
+  function drawCutsceneIntro(c) {
+    const t = c.t, P = state.isPortrait;
+    const W = state.pw, H = state.ph;
+    csBackdrop();
+    const floorY = Math.round(H * (P ? 0.50 : 0.60));
+    px.fillStyle = '#fbf1df'; px.fillRect(0, 0, W, floorY);
+    px.fillStyle = '#d9a86c'; px.fillRect(0, floorY - 4, W, 4);
+    for (let y = floorY; y < H; y += 6) {
+      px.fillStyle = ((y - floorY) / 6) % 2 ? '#e6b67c' : '#dfaa6e';
+      px.fillRect(0, y, W, 6);
+    }
+    px.fillStyle = INK; px.fillRect(0, floorY, W, 1);
+    const winW = Math.round(W * (P ? 0.34 : 0.24)), winH = Math.round(floorY * 0.55);
+    const winX = Math.round(W * 0.05), winY = Math.round(floorY * 0.16);
+    px.fillStyle = INK; px.fillRect(winX - 2, winY - 2, winW + 4, winH + 4);
+    px.fillStyle = '#ffffff'; px.fillRect(winX - 1, winY - 1, winW + 2, winH + 2);
+    px.fillStyle = '#f6b26b'; px.fillRect(winX, winY, winW, winH);
+    px.fillStyle = '#ffd79a'; px.fillRect(winX, winY + Math.round(winH * 0.45), winW, Math.round(winH * 0.55));
+    px.fillStyle = '#ffe9a8'; px.fillRect(winX + Math.round(winW * 0.6), winY + Math.round(winH * 0.5), Math.round(winW * 0.22), Math.round(winW * 0.22));
+    px.fillStyle = '#ffffff'; px.fillRect(winX + (winW >> 1), winY, 2, winH); px.fillRect(winX, winY + (winH >> 1), winW, 2);
+    const cr = Math.round(Math.min(W, H) * (P ? 0.11 : 0.12));
+    pxClock(P ? W * 0.70 : W * 0.80, floorY * 0.34, cr, 17, 30);
+
+    const k = csK(P);
+    const hx = Math.round(W * 0.5), hy = floorY + Math.round((H - floorY) * 0.25);
+    const open = Math.min(1, Math.max(0, (t - 0.7) / 0.5));
+    putPx(SPRITES.hero[Math.floor(t * 6) % 2], hx, hy - 8 * k, k * 1.25);
+    const dw = 30 * k, dh = 5 * k;
+    px.fillStyle = INK; px.fillRect(hx - dw / 2 - 1, hy - 1, dw + 2, dh + 6 * k + 2);
+    px.fillStyle = '#e8c08a'; px.fillRect(hx - dw / 2, hy, dw, dh);
+    px.fillStyle = '#f3d3a4'; px.fillRect(hx - dw / 2, hy, dw, k);
+    px.fillStyle = '#9c6840'; px.fillRect(hx - dw / 2, hy + dh, dw, 6 * k);
+    px.fillStyle = '#2f6fe0'; px.fillRect(hx - dw / 2, hy + dh - 1, dw, 1);
+    const lw = 16 * k;
+    if (open < 1) {
+      px.fillStyle = INK; px.fillRect(hx - lw / 2 - 1, hy - 2 * k - 1, lw + 2, 2 * k + 2);
+      px.fillStyle = '#dfe5ec'; px.fillRect(hx - lw / 2, hy - 2 * k, lw, 2 * k);
+      px.fillStyle = '#eef2f7'; px.fillRect(hx - lw / 2, hy - 2 * k, lw, k);
+    }
+    if (open > 0) {
+      const sh = Math.round(11 * k * open);
+      px.fillStyle = INK; px.fillRect(hx - lw / 2 - 1, hy - sh - 1, lw + 2, sh + 2);
+      px.fillStyle = '#c9d1dc'; px.fillRect(hx - lw / 2, hy - sh, lw, sh);
+      if (open >= 1) {
+        const glow = t > 1.15;
+        px.fillStyle = glow ? '#3f7ff0' : '#1d3f8f'; px.fillRect(hx - lw / 2 + k, hy - sh + k, lw - 2 * k, sh - 2 * k);
+        if (glow) {
+          px.fillStyle = '#bfe3ff'; px.fillRect(hx - lw / 2 + 2 * k, hy - sh + 3 * k, 6 * k, k); px.fillRect(hx - lw / 2 + 2 * k, hy - sh + 5 * k, 9 * k, k);
+          px.globalAlpha = 0.25 + 0.15 * Math.sin(t * 8); px.fillStyle = '#bfe3ff';
+          px.fillRect(hx - lw / 2 - 2 * k, hy - sh - 2 * k, lw + 4 * k, sh + 3 * k); px.globalAlpha = 1;
+        }
+      }
+      px.fillStyle = '#eef2f7'; px.fillRect(hx - lw / 2 - k, hy - k, lw + 2 * k, k);
+    }
+    for (let i = 0; i < 4; i++) {
+      const st = 0.05 + i * 0.16;
+      const f = Math.min(1, Math.max(0, (t - st) / 0.7));
+      if (f <= 0) continue;
+      const sx = i % 2 ? W + 10 : -10, sy = -10 - i * 6;
+      const ex = hx + (i - 1.5) * 7 * k, ey = hy - 1 * k - (i % 2) * 2 * k;
+      const e = 1 - (1 - f) * (1 - f);
+      const x = sx + (ex - sx) * e, y = sy + (ey - sy) * e - Math.sin(f * Math.PI) * 10;
+      pxPaper(x, y, Math.max(1, Math.round(k * 0.6)), true);
+    }
+    const slots = introSlots(P);
+    CFG.robots.forEach((rc, i) => {
+      const t0 = 1.35 + i * 0.42;
+      if (t < t0) return;
+      const f = Math.min(1, (t - t0) / 0.45);
+      const e = 1 - Math.pow(1 - f, 3);
+      const tx = hx + slots[i][0] * W, ty = hy + slots[i][1] * H;
+      const x = hx + (tx - hx) * e;
+      const y = (hy - 8 * k) + (ty - (hy - 8 * k)) * e - Math.sin(f * Math.PI) * 8 * k;
+      const bob = Math.abs(Math.sin(t * 5 + i * 2)) * 2 + 2;
+      if (f >= 1) pxBeam(hx, hy - 7 * k, x, y - 4 * k, rc.light, t, i);
+      pxRing(x, y + 3 * k, 6 * k, rc.color);
+      const sc = k * 1.25 * (0.3 + 0.7 * e);
+      putPx(SPRITES.mates[rc.id], x, y - 6 * k, sc, { bob });
+      if (f < 0.8) {
+        px.fillStyle = '#ffffff';
+        px.fillRect(Math.round(x) - 8, Math.round(y - 8 * k), 2, 2); px.fillRect(Math.round(x) + 7, Math.round(y - 10 * k), 2, 2);
+      }
+    });
+  }
+
+  function crisisGeom() {
+    const P = state.isPortrait, W = state.pw, H = state.ph;
+    const top = H * (P ? 0.13 : 0.15), bot = H * (P ? 0.70 : 0.72);
+    return { top, bot, h: bot - top, L: { x: 3, w: W / 2 - 7 }, R: { x: W / 2 + 4, w: W / 2 - 7 } };
+  }
+  function drawCutsceneCrisis(c) {
+    const ev = c.evType || 'power', t = c.t;
+    const W = state.pw;
+    csBackdrop();
+    const G = crisisGeom();
+    [Object.assign({ side: 'L' }, G.L), Object.assign({ side: 'R' }, G.R)].forEach(pn => {
+      const x0 = Math.round(pn.x), y0 = Math.round(G.top), w = Math.round(pn.w), h = Math.round(G.h);
+      px.fillStyle = INK; px.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
+      const fy = y0 + Math.round(h * 0.62);
+      px.fillStyle = pn.side === 'L' ? '#e9e2d8' : '#fbf1df'; px.fillRect(x0, y0, w, fy - y0);
+      for (let y = fy; y < y0 + h; y += 5) { px.fillStyle = ((y - fy) / 5) % 2 ? '#e6b67c' : '#dfaa6e'; px.fillRect(x0, y, w, 5); }
+      px.fillStyle = '#b08a64'; px.fillRect(x0, fy - 3, w, 3);
+      const k = Math.max(2, Math.round(Math.min(w / 46, h / 50)));
+      const cx = x0 + Math.round(w / 2);
+      if (pn.side === 'L') {
+        const dy = fy + Math.round((y0 + h - fy) * 0.35);
+        putPx(SPRITES.npcDesk, cx, dy - 4 * k, k * 1.2);
+        putPx(SPRITES.npc, cx, dy + 9 * k, k * 1.2, { bob: Math.abs(Math.sin(t * 12)) * 1.5 });
+        const sx = cx - 6 * k, sy = dy - 4 * k - 17 * k;
+        if (ev === 'power') { px.fillStyle = '#0d0f16'; px.fillRect(sx, sy, 12 * k, 6 * k); px.fillStyle = '#ef4444'; px.fillRect(cx - k, sy + 2 * k, 2 * k, 2 * k); }
+        else if (ev === 'wifi') {
+          px.fillStyle = '#1d4ed8'; px.fillRect(sx, sy, 12 * k, 6 * k);
+          px.fillStyle = '#ffffff'; const q = Math.floor(t * 6) % 4;
+          for (let i = 0; i < q; i++) px.fillRect(sx + 2 * k + i * 2 * k, sy + 3 * k, k, k);
+        } else { px.fillStyle = '#f97316'; px.fillRect(sx, sy, 12 * k, 6 * k); px.fillStyle = '#fff7ed'; px.fillRect(sx + 2 * k + (Math.floor(t * 10) % 3) * 3 * k, sy + 2 * k, 2 * k, 2 * k); }
+        if (ev === 'power') {
+          const px0 = x0 + Math.round(w * 0.18), py0 = dy + 6 * k;
+          px.fillStyle = INK; px.fillRect(px0 - 1, py0 - 1, 12 * k + 2, 3 * k + 2);
+          px.fillStyle = '#f8fafc'; px.fillRect(px0, py0, 12 * k, 3 * k);
+          px.fillStyle = '#64748b'; for (let i = 0; i < 3; i++) px.fillRect(px0 + 2 * k + i * 4 * k, py0 + k, k, k);
+          if (Math.floor(t * 10) % 2 === 0) {
+            px.fillStyle = '#fde047';
+            px.fillRect(px0 + 5 * k, py0 - 4 * k, k, 3 * k); px.fillRect(px0 + 7 * k, py0 - 6 * k, k, 2 * k); px.fillRect(px0 + 3 * k, py0 - 5 * k, k, 2 * k);
+            px.fillStyle = '#fb923c'; px.fillRect(px0 + 6 * k, py0 - 3 * k, k, 2 * k);
+          }
+          px.fillStyle = '#94a3b8'; px.fillRect(px0 + 8 * k, py0 - 8 * k - (Math.floor(t * 6) % 3), 2 * k, 2 * k);
+        } else if (ev === 'wifi') {
+          const rx = x0 + Math.round(w * 0.80), ry = dy + 2 * k;
+          putPx(SPRITES.router, rx, ry, k * 1.3);
+          if (Math.floor(t * 5) % 2 === 0) {
+            px.fillStyle = '#ef4444';
+            for (let q = 0; q < 6; q++) { px.fillRect(rx - 3 * k + q * k, ry - 12 * k + q * k, k, k); px.fillRect(rx + 3 * k - q * k, ry - 12 * k + q * k, k, k); }
+          }
+        } else {
+          const fx = x0 + Math.round(w * 0.80), fy2 = dy - 2 * k;
+          px.fillStyle = INK; px.fillRect(fx - 5 * k, fy2 - 5 * k, 10 * k, 10 * k);
+          px.fillStyle = '#e2e8f0'; px.fillRect(fx - 4 * k, fy2 - 4 * k, 8 * k, 8 * k);
+          px.fillStyle = '#64748b';
+          if (Math.floor(t * 16) % 2) { px.fillRect(fx - k, fy2 - 4 * k, 2 * k, 8 * k); px.fillRect(fx - 4 * k, fy2 - k, 8 * k, 2 * k); }
+          else { for (let q = -3; q <= 3; q++) { px.fillRect(fx + q * k, fy2 + q * k, k, k); px.fillRect(fx + q * k, fy2 - q * k, k, k); } }
+          px.fillStyle = '#f4a58f'; px.fillRect(fx - 2 * k, fy2 - 8 * k - (Math.floor(t * 8) % 3), 2 * k, 2 * k);
+        }
+        px.fillStyle = '#5cc8ff';
+        const sw = Math.floor(t * 8) % 3;
+        px.fillRect(cx + 9 * k, dy - 8 * k + sw, k, 2 * k); px.fillRect(cx - 11 * k, dy - 6 * k + ((sw + 1) % 3), k, 2 * k);
+        if (Math.floor(t * 4) % 2 === 0) { px.fillStyle = '#ef4444'; px.fillRect(x0, y0, w, 2); px.fillRect(x0, y0 + h - 2, w, 2); px.fillRect(x0, y0, 2, h); px.fillRect(x0 + w - 2, y0, 2, h); }
+      } else {
+        const dy = fy + Math.round((y0 + h - fy) * 0.30);
+        putPx(SPRITES.hero[Math.floor(t * 6) % 2], cx, dy - 15 * k, k * 1.25);
+        putPx(SPRITES.heroDesk, cx, dy - 2 * k, k * 1.05);
+        const slots = [[-0.33, 0.16], [0.33, 0.16], [0.16, 0.34]];
+        CFG.robots.forEach((rc, i) => {
+          const ax = cx + slots[i][0] * w, ay = dy + slots[i][1] * h;
+          pxBeam(cx, dy - 19 * k, ax, ay - 5 * k, rc.light, t, i);
+          pxRing(ax, ay + 2 * k, 5 * k, rc.color);
+          putPx(SPRITES.mates[rc.id], ax, ay - 6 * k, k * 1.15, { bob: Math.abs(Math.sin(t * 5 + i * 2)) * 2 + 2 });
+          const f = ((t * 0.9 + i * 0.33) % 1);
+          pxPaper(ax + 6 * k + f * 4 * k, ay - 12 * k - f * 8 * k, Math.max(1, Math.round(k * 0.45)), false);
+        });
+        if (ev === 'power') {
+          const bx = x0 + w - 12 * k, by = y0 + 4 * k;
+          px.fillStyle = INK; px.fillRect(bx - 1, by - 1, 9 * k + 2, 4 * k + 2); px.fillRect(bx + 9 * k + 1, by + k, k, 2 * k);
+          px.fillStyle = '#ffffff'; px.fillRect(bx, by, 9 * k, 4 * k);
+          px.fillStyle = '#22c55e'; px.fillRect(bx + k, by + k, 7 * k, 2 * k);
+        }
+      }
+    });
+  }
+
+  const ultDesks = (P) => P ? [[0.18, 0.80], [0.82, 0.80], [0.5, 0.90]] : [[0.14, 0.80], [0.86, 0.80], [0.30, 0.93], [0.70, 0.93]];
+  function drawCutsceneUlt(c) {
+    const t = c.t, P = state.isPortrait;
+    const W = state.pw, H = state.ph;
+    px.fillStyle = '#fbe3b8'; px.fillRect(0, 0, W, H);
+    px.fillStyle = '#f6d6a2';
+    for (let y = 0; y < H; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < W; x += 8) px.fillRect(x, y, 2, 2);
+    const floorY = Math.round(H * (P ? 0.42 : 0.52));
+    px.fillStyle = '#fbeedb'; px.fillRect(0, 0, W, floorY);
+    px.fillStyle = '#d9a86c'; px.fillRect(0, floorY - 4, W, 4);
+    for (let y = floorY; y < H; y += 6) { px.fillStyle = ((y - floorY) / 6) % 2 ? '#e6b67c' : '#dfaa6e'; px.fillRect(0, y, W, 6); }
+    px.fillStyle = INK; px.fillRect(0, floorY, W, 1);
+    const cr = Math.round(Math.min(W, H) * (P ? 0.10 : 0.11));
+    pxClock(P ? W * 0.80 : W * 0.86, floorY * 0.32, cr, 18, 0);
+    const k = csK(P);
+    ultDesks(P).forEach((d, i) => putPx(SPRITES.desks[i % SPRITES.desks.length], d[0] * W, d[1] * H, k * 0.9));
+    const hx = Math.round(W * 0.5), hy = floorY + Math.round((H - floorY) * 0.42);
+    const lift = Math.min(1, t / 0.5);
+    putPx(SPRITES.heroCarry, hx, hy - 8 * k - Math.round(lift * 2 * k), k * 1.6, { bob: Math.abs(Math.sin(t * 4)) });
+    const ecx = W * 0.5, ecy = floorY + (H - floorY) * (P ? 0.22 : 0.30), erx = W * 0.40, ery = (H - floorY) * (P ? 0.13 : 0.18);
+    CFG.robots.forEach((rc, i) => {
+      const a = -Math.PI / 2 + t * 3.2 + (i / 3) * Math.PI * 2;
+      for (let q = 6; q >= 1; q--) {
+        const aa = a - q * 0.10;
+        px.globalAlpha = 0.5 - q * 0.07; px.fillStyle = rc.light;
+        px.fillRect(Math.round(ecx + Math.cos(aa) * erx), Math.round(ecy + Math.sin(aa) * ery), 2 * k, k);
+      }
+      px.globalAlpha = 1;
+      const x = ecx + Math.cos(a) * erx, y = ecy + Math.sin(a) * ery;
+      pxRing(x, y + 2 * k, 5 * k, rc.color);
+      putPx(SPRITES.mates[rc.id], x, y - 6 * k, k * 1.15, { bob: 2 });
+    });
+  }
+
+  function renderCutsceneOverlay(cw, ch) {
+    const c = state.cutscene; if (!c) return;
+    const P = state.isPortrait;
+    const CS = CFG.cutscenes;
+    const S = state.scale;
+    const toS = (x, y) => ({ x: state.ox + x * S, y: state.oy + y * S });
+    let chapter = '', title = '', subtitle = '';
+    if (c.kind === 'intro') {
+      chapter = CS.intro.chapter; title = CS.intro.title; subtitle = CS.intro.subtitle;
+      const floorY = state.ph * (P ? 0.50 : 0.60);
+      const cr = Math.min(state.pw, state.ph) * (P ? 0.11 : 0.12);
+      const cp = toS(P ? state.pw * 0.70 : state.pw * 0.80, floorY * 0.34 + cr + 9);
+      csText('17:30', cp.x, cp.y, P ? 14 : 18, '#c2410c', '#fffaf1');
+      const k = csK(P);
+      const hy = floorY + (state.ph - floorY) * 0.25;
+      const slots = introSlots(P);
+      CFG.robots.forEach((rc, i) => {
+        const t0 = 1.35 + i * 0.42;
+        if (c.t < t0 || c.t > t0 + 0.9) return;
+        const p = toS(state.pw * 0.5 + slots[i][0] * state.pw + (i === 0 ? -16 : i === 1 ? 16 : 0), hy + slots[i][1] * state.ph - 20 * k);
+        const pop = Math.min(1, (c.t - t0) / 0.15);
+        csText((CS.intro.pops && CS.intro.pops[i]) || '嗖！', p.x, p.y - pop * 4, (P ? 18 : 24) * (0.6 + 0.4 * pop), rc.color, '#ffffff');
+      });
+      if (c.t > 2.6) CFG.robots.forEach((rc, i) => {
+        const p = toS(state.pw * 0.5 + slots[i][0] * state.pw, hy + slots[i][1] * state.ph + 7 * k);
+        csText(rc.name, p.x, p.y, P ? 11 : 13, rc.color, '#fffaf1');
+      });
+    } else if (c.kind === 'crisis') {
+      const ev = c.evType || 'power';
+      const E = CS.crisis[ev] || CS.crisis.power;
+      chapter = CS.crisis.chapter; title = E.title; subtitle = E.subtitle;
+      const G = crisisGeom();
+      const fy = G.top + G.h * 0.62;
+      const k = Math.max(2, Math.round(Math.min(G.L.w / 46, G.h / 50)));
+      [G.L, G.R].forEach((pn, i) => {
+        const p = toS(pn.x + pn.w / 2, G.top + (P ? 9 : 10));
+        const txt = i ? CS.crisis.rightTitle : CS.crisis.leftTitle;
+        ctx.font = '900 ' + (P ? 10.5 : 13) + 'px "PingFang SC", sans-serif';
+        const tw = Math.min(pn.w * S - 8, ctx.measureText(txt).width + 16);
+        csBox(p.x - tw / 2, p.y - 11, tw, 22, i ? '#2f6fe0' : '#6b7280');
+        csText(txt, p.x, p.y, P ? 10.5 : 13, '#ffffff');
+      });
+      const dyL = fy + (G.bot - fy) * 0.35;
+      const bp = toS(G.L.x + G.L.w / 2, dyL - 24 * k);
+      ctx.font = '900 ' + (P ? 12 : 15) + 'px "PingFang SC", sans-serif';
+      const bw = ctx.measureText(E.left).width + 18;
+      const shake = Math.sin(c.t * 30) * 1.5;
+      csBox(bp.x - bw / 2 + shake, bp.y - 14, bw, 28, '#ffffff');
+      csText(E.left, bp.x + shake, bp.y, P ? 12 : 15, '#dc2626');
+      const dyR = fy + (G.bot - fy) * 0.30;
+      const rp = toS(G.R.x + G.R.w / 2, Math.max(G.top + 30, dyR - 30 * k));
+      const badge = (ev === 'power' ? '🔋 ' : ev === 'wifi' ? '📡 ' : '🤫 ') + E.right;
+      ctx.font = '900 ' + (P ? 12 : 16) + 'px "PingFang SC", sans-serif';
+      const rw = Math.min(G.R.w * S - 10, ctx.measureText(badge).width + 20);
+      const pop = Math.min(1, c.t / 0.3);
+      ctx.save(); ctx.translate(rp.x, rp.y); ctx.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop);
+      csBox(-rw / 2, -16, rw, 32, '#f6c445');
+      csText(badge, 0, 0, P ? 12 : 16, '#1e1b2e');
+      ctx.restore();
+      const vp = toS(state.pw / 2, (G.top + G.bot) / 2);
+      csText('VS', vp.x, vp.y, P ? 18 : 26, '#ef6a5b', '#fffaf1');
+    } else if (c.kind === 'ult') {
+      chapter = CS.ult.chapter; title = CS.ult.title; subtitle = CS.ult.subtitle;
+      const floorY = state.ph * (P ? 0.42 : 0.52);
+      const k = csK(P);
+      const cr = Math.round(Math.min(state.pw, state.ph) * (P ? 0.10 : 0.11));
+      const cp = toS(P ? state.pw * 0.80 : state.pw * 0.86, floorY * 0.32 + cr + 9);
+      csText('18:00', cp.x, cp.y, P ? 14 : 18, '#1d7a4a', '#fffaf1');
+      ultDesks(P).forEach((d, i) => {
+        const t0 = 0.5 + i * 0.4;
+        if (c.t < t0) return;
+        const f = Math.min(1, (c.t - t0) / 0.18);
+        const p = toS(d[0] * state.pw, d[1] * state.ph - 16 * k);
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-0.12); const sc = 1.6 - 0.6 * f; ctx.scale(sc, sc);
+        const txt = CS.ult.stamp || 'DONE!';
+        ctx.font = '900 ' + (P ? 13 : 17) + 'px "PingFang SC", sans-serif';
+        const tw = ctx.measureText(txt).width + 14;
+        ctx.fillStyle = '#dcfce7'; ctx.fillRect(-tw / 2, -12, tw, 24);
+        ctx.strokeStyle = '#15803d'; ctx.lineWidth = 3; ctx.strokeRect(-tw / 2, -12, tw, 24);
+        csText(txt, 0, 0, P ? 13 : 17, '#15803d');
+        ctx.restore();
+      });
+      const hp = toS(state.pw * 0.5, floorY + (state.ph - floorY) * 0.42 - 34 * k);
+      csText('💼 单手拎起 · 🤫 安静无噪音', hp.x, hp.y, P ? 12 : 15, '#23407f', '#fffaf1');
+    }
+    const tp = toS(state.pw / 2, state.ph * (P ? 0.065 : 0.075));
+    if (chapter) csText(chapter, P ? 12 : 18, P ? 18 : 20, P ? 11 : 13, '#6b5a48', '#fffaf1', 'left');
+    csText(title, tp.x, tp.y + (P ? 12 : 10), P ? 20 : 28, '#23407f', '#fffaf1');
+    const size = P ? 14 : 18;
+    const maxW = cw - (P ? 48 : 120);
+    const lines = csWrap(subtitle, maxW, size);
+    const bh = lines.length * (size + 6) + 16;
+    const by = ch - bh - (P ? 12 : 16);
+    ctx.font = '900 ' + size + 'px "PingFang SC", sans-serif';
+    const bw = Math.min(cw - 16, Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 36);
+    csBox((cw - bw) / 2, by, bw, bh, '#fffaf1');
+    ctx.fillStyle = '#2f6fe0'; ctx.fillRect((cw - bw) / 2, by, 6, bh);
+    lines.forEach((l, i) => csText(l, cw / 2 + 3, by + 8 + (size + 6) * (i + 0.5), size, '#1e1b2e'));
+    ctx.fillStyle = '#2f6fe0'; ctx.fillRect((cw - bw) / 2 + 6, by + bh - 4, (bw - 6) * Math.min(1, c.t / c.dur), 3);
+  }
+
   window.__OFFICE_TEST__ = {
     getState: () => ({
       phase: state.phase, score: state.score, combo: state.combo, completed: state.completed,
       eventType: state.eventType, eventLeft: state.eventLeft, energy: state.energy, ultLeft: state.ultLeft,
       activeTasks: state.desks.filter(d => d.task).map(d => ({ id: d.id, x: d.x, y: d.y, type: d.task.type, assigned: d.assignedRobotId })),
       robots: state.robots.map(r => ({ id: r.id, state: r.state, x: r.x, y: r.y })),
-      scale: state.scale, ox: state.ox, oy: state.oy, pw: state.pw, ph: state.ph
+      scale: state.scale, ox: state.ox, oy: state.oy, pw: state.pw, ph: state.ph, room: Object.assign({}, room), cutscene: state.cutscene ? { kind: state.cutscene.kind, t: state.cutscene.t } : null, hero: state.hub
     }),
     forceEvent: (type) => startEvent(type),
     fillEnergy: () => { state.energy = 100; syncHUD(); },
