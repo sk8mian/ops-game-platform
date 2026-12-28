@@ -1,916 +1,1666 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8"/>
-<meta name="robots" content="noindex,nofollow"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<meta name="theme-color" content="#04070d"/>
-<title>断网 72 小时：端侧代理 · 芯锐星湖 Agentic AI 推演</title>
-<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
-<link rel="icon" href="../favicon.ico" sizes="any"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>胡闹办公室：端侧小分队 · 芯锐星湖（示例）</title>
+<script>
+/* ==========================================================================
+运营游戏配置中心（所有规则、数值、卖点文案与多平台开关均在此集中修改）
+========================================================================== */
+window.GAME_CONFIG = {
+brandName: '芯锐 · 星湖（示例）',
+gameTitle: '胡闹办公室：端侧小分队',
+platformMode: 'h5', // 'h5' | 'bilibili-toy' | 'douyin' | 'wechat'（也支持 URL ?mode=toy / douyin / wechat）
+roundSeconds: 75,
+rushLastSeconds: 15,
+outageIntervalSec: 20,
+outageDurationSec: 10,
+outageSpeedBoost: 1.5,
+outageScoreMult: 2.0,
+matchSpeedMult: 2.0,
+ultimateDurationSec: 6.0,
+ultimateChargePerTask: 20,
+ultimateChargeMatchBonus: 8,
+baseScore: 100,
+maxActiveTasks: 5,
+soundEnabled: true,
+robots: [
+{ id: 'blue', name: '蓝宝', role: '写作代理', color: '#2563eb', light: '#dbeafe', accent: '#60a5fa',
+tasks: ['会议纪要', '急件PPT', '双语邮件'] },
+{ id: 'orange', name: '橙宝', role: '创作代理', color: '#f97316', light: '#ffedd5', accent: '#fb923c',
+tasks: ['4K急剪', '离线生图', '发布会海报'] },
+{ id: 'green', name: '绿宝', role: '代码代理', color: '#10b981', light: '#d1fae5', accent: '#34d399',
+tasks: ['线上修Bug', '脚本自动化', '表格整理'] }
+],
+sellingPoints: [
+{
+tag: '核心卖点 01 · 示例文案',
+title: '本地 NPU 端侧算力 · 断网照跑',
+desc: '全楼 Wi-Fi 瘫痪时云端电脑只能转圈 404，星湖端侧 NPU 本地跑满写作、生图与代码推理，断网照样 1.5× 极速完工，文件不出本机。',
+color: '#2563eb', bg: '#eff6ff', icon: '📡'
+},
+{
+tag: '核心卖点 02 · 示例文案',
+title: 'Agentic AI 多代理并行协同',
+desc: '蓝宝（写作）、橙宝（创作）、绿宝（代码）三个本地智能体并行接单，攒满 NPU 能量一键触发协同狂飙，复杂办公任务自动串联秒清。',
+color: '#f97316', bg: '#fff7ed', icon: '⚡'
+},
+{
+tag: '核心卖点 03 · 示例文案',
+title: '轻薄静音 22 dB · 全天长续航',
+desc: '高负载多任务依然保持图书馆级 22 dB 轻音控噪与低功耗能效调度，离电狂飙一整局电量依旧充沛。',
+color: '#10b981', bg: '#ecfdf5', icon: '🔋'
+}
+],
+demoPerks: [
+{ tier: '铜牌示例权益', minScore: 600, reward: '「端侧效率徽章」数字纪念贴纸（示例）', prob: '55%' },
+{ tier: '银牌示例权益', minScore: 1600, reward: '芯锐星湖联名桌面鼠标垫优惠券（示例）', prob: '35%' },
+{ tier: '金牌示例权益', minScore: 2800, reward: '芯锐星湖体验官盲盒抽奖资格（示例）', prob: '10%' }
+]
+};
+</script>
 <style>
-  :root{
-    --bg:#04070d; --panel:rgba(9,15,28,.86); --panel2:rgba(13,22,39,.92);
-    --line:rgba(0,240,255,.24); --cyan:#00f0ff; --amber:#ffb020; --mag:#ff3d8b;
-    --mint:#46ffb8; --txt:#e8f4ff; --muted:#86a0be;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{width:100%;min-height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
-  body{display:flex;flex-direction:column;min-height:100vh}
-
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:rgba(5,9,18,.95);border-bottom:1px solid rgba(0,240,255,.18);font-size:12px;position:relative;z-index:20}
-  .topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
-  .topbar a{color:#9ed8ff;text-decoration:none;white-space:nowrap}
-  .topbar a:hover{color:#fff}
-  .brand-tag{font-weight:700;letter-spacing:.05em;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .topbar-right{display:flex;align-items:center;gap:6px;flex:none}
-  .pill-btn{background:rgba(18,32,54,.88);border:1px solid rgba(0,240,255,.3);color:var(--txt);border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;white-space:nowrap}
-  .pill-btn.active{background:rgba(0,240,255,.2);border-color:var(--cyan);color:#fff}
-
-  .stage{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;padding:16px 14px 28px;overflow:hidden}
-  #bgCanvas,#fxCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-  #bgCanvas{z-index:0}
-  #fxCanvas{z-index:18}
-  .scanline{position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0,rgba(255,255,255,.018) 1px,transparent 1px,transparent 4px)}
-
-  .shell{position:relative;z-index:5;width:min(1040px,100%);display:flex;flex-direction:column;gap:12px}
-  .hide{display:none !important}
-
-  /* 标题界面 */
-  .hero-card{width:min(640px,100%);margin:12px auto;background:var(--panel);border:1px solid rgba(0,240,255,.35);border-radius:16px;padding:28px 24px;backdrop-filter:blur(12px);box-shadow:0 24px 60px rgba(0,0,0,.65)}
-  .status-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-  .chip{font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,61,139,.45);color:#ff7eb3;background:rgba(255,61,139,.12)}
-  .chip.ok{border-color:rgba(70,255,184,.45);color:var(--mint);background:rgba(70,255,184,.1)}
-  .chip.cyan{border-color:rgba(0,240,255,.45);color:var(--cyan);background:rgba(0,240,255,.1)}
-  .hero-card h1{font-size:30px;line-height:1.18;letter-spacing:.02em;margin-bottom:10px}
-  .hero-card p.lead{font-size:14px;line-height:1.65;color:#b8cde6;margin-bottom:18px}
-  .agent-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
-  .ap-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 11px}
-  .ap-box b{display:block;font-size:12px;margin-bottom:3px}
-  .ap-box span{font-size:11px;color:var(--muted);line-height:1.4;display:block}
-  .cta{width:100%;padding:13px 18px;border-radius:10px;border:0;background:linear-gradient(90deg,#00d8ff,#46ffb8);color:#04101d;font-size:15px;font-weight:900;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 26px rgba(0,240,255,.32);transition:transform .12s}
-  .cta:active{transform:scale(.98)}
-  .cta:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
-  .cta-ghost{width:100%;margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.07);color:#bcefff;font-size:12px;font-weight:700;cursor:pointer}
-
-  /* 推演主 HUD */
-  .hud-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .hud-cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;backdrop-filter:blur(8px)}
-  .hud-cell span{display:block;font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
-  .hud-cell b{font-size:16px;color:#fff}
-  .mini-bar{width:100%;height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}
-  .mini-fill{height:100%;background:linear-gradient(90deg,#46ffb8,#00f0ff);transition:width .25s}
-
-  .work-grid{display:grid;grid-template-columns:1.05fr 1.2fr;gap:12px;align-items:start}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;backdrop-filter:blur(10px)}
-  .sec-eye{font-size:11px;letter-spacing:.14em;color:var(--cyan);font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
-  .crisis-title{font-size:20px;line-height:1.3;margin-bottom:8px}
-  .crisis-desc{font-size:13px;line-height:1.6;color:#bfd3ea;margin-bottom:12px}
-  .req-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-  .req-tag{font-size:11px;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#d7e8ff}
-  .req-tag b{color:var(--amber)}
-
-  /* 3 步 Agentic 工作流可视化 */
-  .pipe-box{background:rgba(4,8,16,.75);border:1px solid rgba(0,240,255,.2);border-radius:10px;padding:12px}
-  .pipe-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-  .p-node{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px;text-align:center;transition:all .22s}
-  .p-node .pn-k{font-size:10px;letter-spacing:.08em;color:var(--muted)}
-  .p-node .pn-n{font-size:12px;font-weight:800;margin-top:2px}
-  .p-node .pn-s{font-size:10px;color:var(--muted);margin-top:3px}
-  .p-node.running{border-color:var(--amber);background:rgba(255,176,32,.14);box-shadow:0 0 18px rgba(255,176,32,.25)}
-  .p-node.done{border-color:var(--mint);background:rgba(70,255,184,.12);box-shadow:0 0 16px rgba(70,255,184,.2)}
-  .term-log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.55;color:#8be9ff;min-height:66px;max-height:96px;overflow-y:auto;padding:8px;border-radius:8px;background:rgba(2,5,11,.88);border:1px solid rgba(0,240,255,.14)}
-  .term-log .dim{color:#5e7a99}
-  .term-log .ok{color:var(--mint)}
-  .term-log .warn{color:var(--amber)}
-
-  /* 算力分配控制台 */
-  .pool-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 10px;border-radius:9px;background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.22);font-size:12px}
-  .pool-dots{display:flex;gap:4px}
-  .p-dot{width:14px;height:14px;border-radius:3px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
-  .p-dot.on{background:var(--cyan);border-color:#fff;box-shadow:0 0 8px rgba(0,240,255,.65)}
-  .agent-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-  .ag-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1)}
-  .ag-info{min-width:0}
-  .ag-info b{display:block;font-size:13px}
-  .ag-info span{display:block;font-size:11px;color:var(--muted)}
-  .stepper{display:flex;align-items:center;gap:8px;flex:none}
-  .st-btn{width:30px;height:30px;border-radius:8px;border:1px solid rgba(0,240,255,.35);background:rgba(0,240,255,.1);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
-  .st-btn:disabled{opacity:.3;cursor:not-allowed}
-  .st-val{width:22px;text-align:center;font-weight:900;font-size:15px}
-
-  .strat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
-  .strat-btn{text-align:left;padding:8px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--txt);cursor:pointer;transition:all .16s}
-  .strat-btn b{display:block;font-size:12px;margin-bottom:2px}
-  .strat-btn span{display:block;font-size:10px;color:var(--muted);line-height:1.35}
-  .strat-btn.on{border-color:var(--cyan);background:rgba(0,240,255,.15);box-shadow:0 0 14px rgba(0,240,255,.18)}
-
-  .round-res{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(70,255,184,.09);border:1px solid rgba(70,255,184,.34);font-size:12px;line-height:1.5}
-
-  /* 战报与海报结算页 */
-  .end-grid{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
-  .poster-wrap{background:rgba(4,8,16,.85);border:1px solid rgba(0,240,255,.32);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
-  #posterCanvas{width:100%;max-width:316px;height:auto;border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.6)}
-  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-  .stat-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
-  .stat-box span{display:block;font-size:11px;color:var(--muted)}
-  .stat-box b{font-size:18px;color:#fff}
-  .demo-reward{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.34);font-size:12px;line-height:1.55;color:#ffe2a8}
-  .pure-note{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.28);font-size:12px;line-height:1.55;color:#c9f6ff}
-
-  /* 卖点弹层 */
-  .modal{position:fixed;inset:0;z-index:30;background:rgba(2,5,11,.82);display:flex;align-items:center;justify-content:center;padding:16px}
-  .modal-card{width:min(480px,100%);background:var(--panel2);border:1px solid rgba(0,240,255,.35);border-radius:16px;padding:20px;box-shadow:0 20px 54px rgba(0,0,0,.7)}
-  .spec-item{background:rgba(255,255,255,.04);border:1px solid rgba(0,240,255,.18);border-radius:10px;padding:10px 12px;margin-bottom:8px}
-  .spec-item b{display:block;font-size:13px;color:var(--cyan);margin-bottom:3px}
-  .spec-item p{font-size:12px;color:var(--muted);line-height:1.5}
-  .tiny{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
-
-  @media (max-width:860px){
-    .work-grid,.end-grid{grid-template-columns:1fr}
-    .hud-bar{grid-template-columns:repeat(2,1fr)}
-    .agent-preview{grid-template-columns:1fr}
-  }
-  @media (max-width:600px){
-    .topbar{padding:6px 10px}
-    .brand-tag{max-width:128px;font-size:11px}
-    .pill-btn{padding:4px 8px;font-size:10px}
-    .stage{padding:10px 10px 22px}
-    .hero-card{padding:20px 16px}
-    .hero-card h1{font-size:23px}
-    .strat-grid{grid-template-columns:1fr}
-    .pipe-steps{grid-template-columns:1fr}
-  }
+:root {
+--ink: #2b211b;
+--cream: #fff9ef;
+--wood-bg: #f3e2c3;
+--amber: #f59e0b;
+--coral: #ef4444;
+--blue: #2563eb;
+--orange: #f97316;
+--green: #10b981;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+background: var(--wood-bg); color: var(--ink);
+font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+user-select: none; -webkit-user-select: none; touch-action: none;
+}
+body { display: flex; flex-direction: column; }
+.app-shell {
+flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; overflow: hidden;
+}
+/* Top HUD */
+.hud-top {
+flex: none; background: var(--cream); border-bottom: 2.5px solid var(--ink);
+padding: 6px 12px; display: flex; align-items: center; justify-content: space-between;
+gap: 8px; flex-wrap: wrap; z-index: 10;
+box-shadow: 0 3px 0 rgba(43,33,27,0.08);
+}
+.hud-left, .hud-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.back-link {
+text-decoration: none; color: var(--ink); font-weight: 800; font-size: 13px;
+background: #fde68a; border: 2px solid var(--ink); border-radius: 10px;
+padding: 4px 9px; box-shadow: 0 2px 0 var(--ink); transition: transform .08s;
+}
+.back-link:active { transform: translateY(2px); box-shadow: none; }
+.brand-pill {
+font-weight: 900; font-size: 14px; letter-spacing: .2px; color: var(--ink);
+display: flex; align-items: center; gap: 4px;
+}
+.stat-pill {
+background: #fff; border: 2px solid var(--ink); border-radius: 999px;
+padding: 3px 10px; font-size: 13px; font-weight: 800;
+display: inline-flex; align-items: center; gap: 4px;
+box-shadow: 0 2px 0 rgba(43,33,27,0.12);
+}
+.stat-pill.score { background: #fef3c7; }
+.stat-pill.combo { background: #ffedd5; color: #c2410c; }
+.stat-pill.timer { background: #dbeafe; color: #1d4ed8; }
+.stat-pill.timer.urgent { background: #fee2e2; color: #b91c1c; animation: pulsePop .5s infinite alternate; }
+@keyframes pulsePop { from { transform: scale(1); } to { transform: scale(1.06); } }
+.hud-btn {
+appearance: none; border: 2px solid var(--ink); border-radius: 10px;
+background: #fff; color: var(--ink); font-weight: 800; font-size: 12px;
+padding: 5px 10px; cursor: pointer; box-shadow: 0 2px 0 var(--ink);
+display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.hud-btn:active { transform: translateY(2px); box-shadow: none; }
+.hud-btn.sell { background: #dcfce7; }
+.hud-select {
+appearance: none; border: 2px solid var(--ink); border-radius: 10px;
+background: #fff; color: var(--ink); font-weight: 800; font-size: 12px;
+padding: 5px 8px; cursor: pointer; box-shadow: 0 2px 0 var(--ink);
+}
+/* Playfield */
+.stage-wrap {
+flex: 1; min-height: 0; position: relative; width: 100%; overflow: hidden;
+background: #f6ead4;
+}
+#gameCanvas {
+display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer;
+}
+/* Bottom Bar */
+.hud-bottom {
+flex: none; background: var(--cream); border-top: 2.5px solid var(--ink);
+padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;
+gap: 10px; z-index: 10;
+}
+.bot-roster { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.bot-chip {
+flex: 1; max-width: 155px; min-width: 0;
+border: 2px solid var(--ink); border-radius: 12px; background: #fff;
+padding: 4px 8px; display: flex; align-items: center; gap: 6px;
+cursor: pointer; box-shadow: 0 2px 0 var(--ink); transition: transform .1s, background .15s;
+}
+.bot-chip.selected { transform: translateY(-2px); background: #fef9c3; box-shadow: 0 4px 0 var(--ink); }
+.bot-chip.busy { opacity: .75; background: #f3f4f6; }
+.bot-dot {
+width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); flex: none;
+}
+.bot-meta { min-width: 0; line-height: 1.15; }
+.bot-name { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bot-status { font-size: 10px; font-weight: 700; color: #6b5b4f; white-space: nowrap; }
+.ult-btn {
+flex: none; min-width: 210px; height: 42px; position: relative; overflow: hidden;
+border: 2.5px solid var(--ink); border-radius: 14px; background: #e7dcc8;
+color: var(--ink); font-weight: 900; font-size: 13px; cursor: not-allowed;
+box-shadow: 0 3px 0 var(--ink); padding: 0 14px;
+display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.ult-fill {
+position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+background: linear-gradient(90deg, #f59e0b, #fbbf24, #fde047);
+transition: width .18s ease-out; z-index: 0;
+}
+.ult-label { position: relative; z-index: 1; white-space: nowrap; }
+.ult-btn.ready {
+cursor: pointer; background: #fde047;
+animation: ultBounce .55s infinite alternate;
+box-shadow: 0 4px 0 var(--ink), 0 0 16px rgba(245,158,11,0.55);
+}
+.ult-btn.active {
+background: #fef08a; box-shadow: 0 2px 0 var(--ink), 0 0 20px rgba(250,204,21,0.8);
+}
+@keyframes ultBounce { from { box-shadow: 0 4px 0 var(--ink), 0 0 8px rgba(245,158,11,0.45); } to { box-shadow: 0 4px 0 var(--ink), 0 0 22px rgba(245,158,11,0.95); } }
+/* Overlays & Modals */
+.overlay {
+position: absolute; inset: 0; z-index: 25;
+background: rgba(43, 33, 27, 0.42); backdrop-filter: blur(3px);
+display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.overlay.hidden { display: none; }
+.card {
+background: var(--cream); border: 3px solid var(--ink); border-radius: 22px;
+box-shadow: 0 8px 0 var(--ink); max-width: 520px; width: 100%;
+max-height: 100%; overflow-y: auto; padding: 20px 20px 18px;
+position: relative;
+}
+.card.wide { max-width: 720px; }
+.badge-top {
+display: inline-block; background: #fde68a; border: 2px solid var(--ink);
+border-radius: 999px; padding: 3px 11px; font-size: 12px; font-weight: 900;
+margin-bottom: 8px;
+}
+.card h1 {
+margin: 0 0 6px; font-size: 26px; line-height: 1.2; font-weight: 900; color: var(--ink);
+}
+.card h2 { margin: 0 0 10px; font-size: 20px; font-weight: 900; }
+.sub { margin: 0 0 14px; font-size: 13px; color: #5c4b3f; font-weight: 600; line-height: 1.45; }
+.tip-row {
+display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+}
+.tip-box {
+background: #fff; border: 2px solid var(--ink); border-radius: 14px;
+padding: 9px 7px; text-align: center; font-size: 12px; font-weight: 800;
+box-shadow: 0 3px 0 rgba(43,33,27,0.1);
+}
+.tip-box span { display: block; font-size: 22px; margin-bottom: 3px; }
+.cta-btn {
+width: 100%; appearance: none; border: 3px solid var(--ink); border-radius: 16px;
+background: linear-gradient(180deg, #fb923c, #f97316); color: #fff;
+font-size: 18px; font-weight: 900; padding: 12px 18px; cursor: pointer;
+box-shadow: 0 5px 0 var(--ink); letter-spacing: .5px;
+text-shadow: 0 1.5px 0 var(--ink);
+}
+.cta-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.cta-btn.secondary {
+background: #fff; color: var(--ink); text-shadow: none; font-size: 14px; padding: 9px 14px;
+box-shadow: 0 3px 0 var(--ink);
+}
+.close-x {
+position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+border: 2px solid var(--ink); border-radius: 10px; background: #fff;
+font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 var(--ink);
+}
+/* Selling Points Cards */
+.sp-grid { display: grid; gap: 10px; margin-bottom: 14px; }
+.sp-card {
+border: 2.5px solid var(--ink); border-radius: 16px; padding: 12px 14px;
+box-shadow: 0 3px 0 var(--ink);
+}
+.sp-tag { font-size: 11px; font-weight: 900; opacity: .85; margin-bottom: 3px; }
+.sp-title { font-size: 15px; font-weight: 900; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.sp-desc { font-size: 12.5px; line-height: 1.5; color: #3f3229; font-weight: 600; }
+/* Result Layout */
+.res-grid {
+display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; align-items: start;
+}
+.res-hero {
+background: #fef3c7; border: 2.5px solid var(--ink); border-radius: 16px;
+padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+margin-bottom: 10px;
+}
+.res-rank {
+font-size: 28px; font-weight: 900; color: #ea580c;
+text-shadow: 1.5px 1.5px 0 var(--ink);
+}
+.res-score { font-size: 24px; font-weight: 900; color: var(--ink); }
+.res-map { display: grid; gap: 7px; margin-bottom: 10px; }
+.res-map-item {
+background: #fff; border: 2px solid var(--ink); border-radius: 12px;
+padding: 8px 10px; font-size: 12px; font-weight: 700; line-height: 1.4;
+}
+.res-map-item b { color: #1d4ed8; font-weight: 900; }
+.res-map-item .tag-sp {
+display: inline-block; margin-top: 2px; font-size: 11px; font-weight: 800;
+background: #ecfdf5; color: #047857; border: 1.5px solid #10b981;
+border-radius: 6px; padding: 1px 6px;
+}
+.badge-wrap {
+background: #fff; border: 2.5px solid var(--ink); border-radius: 16px;
+padding: 8px; text-align: center;
+}
+#badgeCanvas {
+width: 100%; max-width: 240px; height: auto; border-radius: 10px;
+border: 2px solid var(--ink); display: block; margin: 0 auto 8px;
+}
+.perk-box {
+background: #fff7ed; border: 2px dashed #ea580c; border-radius: 14px;
+padding: 10px 12px; margin-top: 10px; font-size: 12px;
+}
+.perk-note { font-size: 11px; color: #9a3412; font-weight: 700; margin-bottom: 6px; }
+.perk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.res-actions { display: flex; gap: 8px; margin-top: 12px; }
+.res-actions .cta-btn { flex: 1; font-size: 15px; padding: 10px 12px; }
+@media (max-width: 680px) {
+.hud-top { padding: 5px 8px; gap: 5px; }
+.brand-pill { display: none; }
+.stat-pill { padding: 2px 7px; font-size: 12px; }
+.hud-btn, .hud-select { padding: 4px 7px; font-size: 11px; }
+.hud-bottom { padding: 6px 8px; gap: 6px; flex-direction: column; align-items: stretch; }
+.bot-roster { width: 100%; }
+.bot-chip { max-width: none; padding: 4px 6px; }
+.ult-btn { width: 100%; min-width: 0; height: 38px; font-size: 13px; }
+.tip-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tip-box { font-size: 11px; padding: 7px 4px; }
+.card { padding: 15px 14px 14px; }
+.card h1 { font-size: 21px; }
+.res-grid { grid-template-columns: 1fr; }
+#badgeCanvas { max-width: 190px; }
+}
 </style>
 </head>
 <body>
-<canvas id="bgCanvas"></canvas>
-<div class="scanline"></div>
-<canvas id="fxCanvas"></canvas>
-
-<header class="topbar">
-  <div class="topbar-left">
-    <a id="backLink" href="../cases.html">← 案例库</a>
-    <span class="brand-tag">断网 72 小时：端侧代理 · 芯锐星湖 NOVA-X</span>
-  </div>
-  <div class="topbar-right">
-    <button type="button" class="pill-btn" id="specBtn">星湖卖点</button>
-    <button type="button" class="pill-btn" id="modeBtn">模式：标准 H5</button>
-    <button type="button" class="pill-btn" id="muteBtn">音效：开</button>
-  </div>
-</header>
-
-<main class="stage">
-  <div class="shell">
-
-    <!-- 1. 标题简报 -->
-    <section id="titleView" class="hero-card">
-      <div class="status-strip">
-        <span class="chip">CLOUD API: OFFLINE</span>
-        <span class="chip ok">LOCAL NPU: ACTIVE</span>
-        <span class="chip cyan">AGENTIC WORKFLOW · 5 ROUNDS</span>
-      </div>
-      <h1>断网 72 小时：端侧代理</h1>
-      <p class="lead">全城云端中断、所有在线大模型全部失联。你作为「端侧架构师」，依托 <b>芯锐 · 星湖 NOVA-X（示例）</b> 本地 NPU 算力舱，指挥 3 个自主 AI Agent 在 5 轮高张力危机中协同排障，通关即生成专属电影级战报海报。</p>
-      <div class="agent-preview">
-        <div class="ap-box"><b style="color:var(--cyan)">Scout · 情报代理</b><span>离线多语文档检索、日志溯源与意图拆解</span></div>
-        <div class="ap-box"><b style="color:var(--amber)">Forge · 生成代理</b><span>本地 4K 生图、离线代码修复与跨应用编排</span></div>
-        <div class="ap-box"><b style="color:var(--mag)">Shield · 调度代理</b><span>低功耗控电、敏感脱敏与本地加密归档</span></div>
-      </div>
-      <button type="button" class="cta" id="startBtn">接入本地 NPU · 启动代理链</button>
-      <button type="button" class="cta-ghost" id="titleSpecBtn">查看 AI PC / Agentic AI 卖点映射（示例）</button>
-      <p class="tiny">规则集中在 <code>window.GAME_CONFIG</code>；不收集任何个人信息。支持右上角切换 H5 / B站Toy纯净 / 抖音 / 微信模式。</p>
-    </section>
-
-    <!-- 2. 推演主界面 -->
-    <section id="playView" class="hide">
-      <div class="hud-bar">
-        <div class="hud-cell"><span>CRISIS PROGRESS</span><b id="hudRound">ROUND 1 / 5</b></div>
-        <div class="hud-cell">
-          <span>LOCAL BATTERY</span>
-          <b id="hudBat">100%</b>
-          <div class="mini-bar"><div class="mini-fill" id="batFill" style="width:100%"></div></div>
-        </div>
-        <div class="hud-cell"><span>RESOLVED RATE</span><b id="hudRate">0 / 5</b></div>
-        <div class="hud-cell"><span>ARCHITECT SCORE</span><b id="hudScore">0</b></div>
-      </div>
-
-      <div class="work-grid">
-        <!-- 左列：危机简报 + 实时 3 步 Agentic 工作流 -->
-        <div class="panel">
-          <div class="sec-eye">
-            <span id="crisisCode">INCIDENT // 01</span>
-            <span style="color:var(--mint)">离线端侧运行中</span>
-          </div>
-          <h2 class="crisis-title" id="crisisTitle">危机加载中...</h2>
-          <p class="crisis-desc" id="crisisDesc"></p>
-          <div class="req-tags" id="reqTags"></div>
-
-          <div class="pipe-box">
-            <div class="sec-eye" style="margin-bottom:8px">
-              <span>AGENTIC PIPELINE · 实时三步自主协同</span>
-              <span id="pipeState" style="color:var(--muted)">待命</span>
-            </div>
-            <div class="pipe-steps">
-              <div class="p-node" id="node0"><div class="pn-k">STEP 01</div><div class="pn-n" style="color:var(--cyan)">Scout 侦测</div><div class="pn-s" id="node0s">等待分配</div></div>
-              <div class="p-node" id="node1"><div class="pn-k">STEP 02</div><div class="pn-n" style="color:var(--amber)">Forge 生成</div><div class="pn-s" id="node1s">等待分配</div></div>
-              <div class="p-node" id="node2"><div class="pn-k">STEP 03</div><div class="pn-n" style="color:var(--mag)">Shield 校验</div><div class="pn-s" id="node2s">等待分配</div></div>
-            </div>
-            <div class="term-log" id="termLog">
-              <div class="dim">[LOCAL-NPU] 端侧引擎就绪。请为 3 个 Agent 分配 6 块算力并选择调度策略。</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 右列：算力分配 + 策略 + 执行 -->
-        <div class="panel">
-          <div class="sec-eye">
-            <span>LOCAL NPU ALLOCATION</span>
-            <span>可用算力块：<b id="poolLeft" style="color:#fff">0</b> / 6</span>
-          </div>
-          <div class="pool-row">
-            <span>星湖本地 NPU 算力池</span>
-            <div class="pool-dots" id="poolDots"></div>
-          </div>
-
-          <div class="agent-list">
-            <div class="ag-row">
-              <div class="ag-info">
-                <b style="color:var(--cyan)">Scout · 情报与解析代理</b>
-                <span>擅长：多语文档、代码溯源、意图检索</span>
-              </div>
-              <div class="stepper">
-                <button type="button" class="st-btn" data-ag="scout" data-d="-1">−</button>
-                <span class="st-val" id="valScout">2</span>
-                <button type="button" class="st-btn" data-ag="scout" data-d="1">+</button>
-              </div>
-            </div>
-            <div class="ag-row">
-              <div class="ag-info">
-                <b style="color:var(--amber)">Forge · 代码与生成代理</b>
-                <span>擅长：端侧生图、补丁生成、多端编排</span>
-              </div>
-              <div class="stepper">
-                <button type="button" class="st-btn" data-ag="forge" data-d="-1">−</button>
-                <span class="st-val" id="valForge">2</span>
-                <button type="button" class="st-btn" data-ag="forge" data-d="1">+</button>
-              </div>
-            </div>
-            <div class="ag-row">
-              <div class="ag-info">
-                <b style="color:var(--mag)">Shield · 安全与控电代理</b>
-                <span>擅长：低功耗调度、隐私脱敏、离线加密</span>
-              </div>
-              <div class="stepper">
-                <button type="button" class="st-btn" data-ag="shield" data-d="-1">−</button>
-                <span class="st-val" id="valShield">2</span>
-                <button type="button" class="st-btn" data-ag="shield" data-d="1">+</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="sec-eye"><span>EXECUTION STRATEGY · 调度策略</span></div>
-          <div class="strat-grid" id="stratGrid">
-            <button type="button" class="strat-btn on" data-s="balanced">
-              <b>均衡协同</b>
-              <span>耗电 -14% · 稳健容错</span>
-            </button>
-            <button type="button" class="strat-btn" data-s="overclock">
-              <b>NPU 满载突击</b>
-              <span>耗电 -22% · 匹配暴击 +35%</span>
-            </button>
-            <button type="button" class="strat-btn" data-s="eco">
-              <b>静默低功耗</b>
-              <span>耗电 -8% · 续航优先</span>
-            </button>
-          </div>
-
-          <button type="button" class="cta" id="execBtn">执行代理链 · EXECUTE</button>
-          <div class="round-res hide" id="roundRes"></div>
-          <button type="button" class="cta hide" id="nextBtn" style="margin-top:10px">进入下一轮危机 →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 结算与专属战报海报 -->
-    <section id="endView" class="hide">
-      <div class="end-grid">
-        <div class="panel">
-          <div class="sec-eye"><span>72H OFFLINE REPORT · 端侧架构战报</span><span id="endModeTag">标准 H5</span></div>
-          <h1 id="endRankTitle" style="font-size:26px;margin-bottom:6px">S+ · 端侧架构宗师</h1>
-          <p id="endSummary" style="font-size:13px;color:#b8cde6;line-height:1.6"></p>
-          <div class="stat-grid">
-            <div class="stat-box"><span>综合架构分</span><b id="endScore">0</b></div>
-            <div class="stat-box"><span>危机解决率</span><b id="endRate">100%</b></div>
-            <div class="stat-box"><span>剩余端侧电量</span><b id="endBat">0%</b></div>
-            <div class="stat-box"><span>调度评级</span><b id="endGrade">S+</b></div>
-          </div>
-          <div class="demo-reward" id="demoReward">
-            <strong>示例档位：</strong><span id="endTier">金阶示例礼遇包（示例）</span><br/>
-            <span>前端示例权益仅供演示用，正式活动需后端防刷与公示；分享海报不发奖，不收集任何个人信息。</span>
-          </div>
-          <div class="pure-note hide" id="pureNote"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="cta" id="savePosterBtn" style="flex:1">一键保存战报 PNG</button>
-            <button type="button" class="cta-ghost" id="replayBtn" style="flex:1;margin-top:0">重新挑战 72 小时</button>
-          </div>
-        </div>
-        <div class="poster-wrap">
-          <canvas id="posterCanvas" width="720" height="1080"></canvas>
-          <span style="font-size:11px;color:var(--muted)">Canvas 离线实时渲染 · 零个人信息</span>
-        </div>
-      </div>
-    </section>
-
-  </div>
-</main>
-
-<!-- 卖点映射弹层 -->
-<div class="modal hide" id="specModal">
-  <div class="modal-card">
-    <div class="sec-eye"><span>AGENTIC AI BRIEF · 示例文案</span></div>
-    <h2 style="font-size:20px;margin-bottom:12px">星湖 / NOVA-X 端侧 AI 卖点（示例）</h2>
-    <div class="spec-item">
-      <b>01 · 断网离线仍可跑大模型（本地 NPU 算力舱）</b>
-      <p>航班、高铁、涉密会议室零外网场景下，多语审阅、本地生图与代码排障全部在端侧闭环完成（示例）。</p>
-    </div>
-    <div class="spec-item">
-      <b>02 · Agentic AI 多智能体自主串联</b>
-      <p>Scout / Forge / Shield 三代理跨应用协同，把「问一句答一句」升级为自动拆解、生成与校验交付（示例）。</p>
-    </div>
-    <div class="spec-item">
-      <b>03 · 端侧隐私加密与低功耗长续航</b>
-      <p>数据不出本机，结合静默低功耗调度策略，在极限电量下仍能完成推理与加密归档（示例）。</p>
-    </div>
-    <button type="button" class="cta" id="closeSpecBtn" style="margin-top:6px">返回推演</button>
-    <p class="tiny">注：以上文案与芯片代号均为原型演示示例，不代表官方参数。</p>
-  </div>
+<script src="../compliance-ui.js"></script>
+<div class="app-shell">
+<header class="hud-top">
+<div class="hud-left">
+<a class="back-link" href="../cases.html">← 案例库</a>
+<div class="brand-pill">🏢 胡闹办公室</div>
+<div class="stat-pill score">⭐ <span id="uiScore">0</span></div>
+<div class="stat-pill combo">🔥 <span id="uiCombo">0×</span></div>
+<div class="stat-pill timer" id="uiTimerPill">⏱ <span id="uiTimer">75</span>s</div>
 </div>
-
-<script src="../assets/aaa-audio.js"></script>
-<script src="../assets/aaa-juice.js"></script>
+<div class="hud-right">
+<button class="hud-btn sell" id="btnSell" type="button">✨ 芯锐·星湖卖点</button>
+<select class="hud-select" id="selPlatform" aria-label="平台模式">
+<option value="h5">标准 H5</option>
+<option value="bilibili-toy">B站 Toy 纯净</option>
+<option value="douyin">抖音小站</option>
+<option value="wechat">微信生态</option>
+</select>
+<button class="hud-btn" id="btnSound" type="button" aria-label="音效开关">🔊</button>
+</div>
+</header>
+<main class="stage-wrap" id="stageWrap">
+<canvas id="gameCanvas"></canvas>
+<!-- Start Overlay -->
+<div class="overlay" id="startOverlay">
+<div class="card">
+<div class="badge-top">芯锐 · 星湖（示例）Agentic AI 互动体验</div>
+<h1>胡闹办公室：端侧小分队</h1>
+<p class="sub">指挥 3 只可爱的本地 NPU 小机器人秒清办公急单！全楼断网时云端电脑只能转圈 404，只有你的端侧小分队照常 1.5× 狂飙！</p>
+<div class="tip-row">
+<div class="tip-box"><span>👆</span>点工位或拖机器人<br>3 秒轻松派单</div>
+<div class="tip-box"><span>🎯</span>同色专长 2×<br>连击音阶飙升</div>
+<div class="tip-box"><span>📡</span>断网照跑 1.5×<br>满能一键狂飙</div>
+</div>
+<button class="cta-btn" id="btnStart" type="button">▶ 立刻开工（75 秒）</button>
+</div>
+</div>
+<!-- Selling Points Modal -->
+<div class="overlay hidden" id="sellOverlay">
+<div class="card">
+<button class="close-x" id="btnCloseSell" type="button" aria-label="关闭">✕</button>
+<div class="badge-top">芯锐 · 星湖（示例）核心卖点</div>
+<h2>为什么端侧小分队这么猛？</h2>
+<div class="sp-grid" id="sellGrid"></div>
+<button class="cta-btn secondary" id="btnCloseSell2" type="button">继续回到办公室</button>
+</div>
+</div>
+<!-- Result Modal -->
+<div class="overlay hidden" id="resultOverlay">
+<div class="card wide">
+<div class="badge-top">下班结算 · 芯锐 · 星湖（示例）</div>
+<div class="res-grid">
+<div>
+<div class="res-hero">
+<div>
+<div style="font-size:12px;font-weight:800;color:#78350f;">本局称号</div>
+<div class="res-rank" id="resRank">S+ 端侧大管家</div>
+</div>
+<div style="text-align:right;">
+<div style="font-size:12px;font-weight:800;color:#78350f;">总分</div>
+<div class="res-score" id="resScore">0</div>
+</div>
+</div>
+<div class="res-map" id="resMap"></div>
+<div class="perk-box" id="perkBox">
+<div class="perk-note">🎁 示例权益（演示用，正式活动需后端防刷 · 不收集个人信息）</div>
+<div class="perk-row">
+<div id="perkText" style="font-weight:800;">达到 600 分可试抽示例权益</div>
+<button class="hud-btn" id="btnDemoDraw" type="button" style="background:#fde047;">🎲 演示抽奖</button>
+</div>
+</div>
+<div class="res-actions">
+<button class="cta-btn" id="btnReplay" type="button">🔄 再来一局</button>
+<button class="cta-btn secondary" id="btnResSell" type="button">✨ 看星湖卖点</button>
+</div>
+</div>
+<div class="badge-wrap">
+<div style="font-size:12px;font-weight:900;margin-bottom:6px;">🪪 今日端侧大管家工牌战报</div>
+<canvas id="badgeCanvas" width="600" height="760"></canvas>
+<button class="cta-btn secondary" id="btnSaveBadge" type="button">💾 保存工牌战报 PNG</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<footer class="hud-bottom">
+<div class="bot-roster" id="botRoster"></div>
+<button class="ult-btn" id="btnUlt" type="button" disabled>
+<div class="ult-fill" id="ultFill"></div>
+<span class="ult-label" id="ultLabel">⚡ 星湖 NPU 充能 0%</span>
+</button>
+</footer>
+</div>
 <script>
-/* =========================================================================
- * GAME_CONFIG：5 轮端侧危机剧本、算力配置、四平台模式与示例权益集中管理
- * ========================================================================= */
 (function () {
-  var qm = (new URLSearchParams(location.search).get('mode') || '').toLowerCase();
-  var initMode = qm === 'toy' || qm === 'bilibili-toy' ? 'bilibili-toy'
-    : (qm === 'douyin' || qm === 'wechat' || qm === 'h5') ? qm : 'h5';
-
-  window.GAME_CONFIG = {
-    platformMode: initMode, // 'h5' | 'bilibili-toy' | 'douyin' | 'wechat'
-    totalBlocks: 6,
-    initialBattery: 100,
-    scenarios: [
-      {
-        code: 'INCIDENT // 01 · 跨国航班断网',
-        title: '万米高空无网 · 180 页涉外合同急审',
-        desc: '机舱 Wi-Fi 彻底中断，落地前必须完成 180 页多语种涉外合同的风险条款标红、对比摘要与本地加密导出。',
-        focus: { scout: 3, forge: 1, shield: 2 },
-        hint: '重点：Scout 多语检索 + Shield 涉密脱敏',
-        logs: [
-          '[Scout] 离线多语索引启动，已扫描 180 页并定位 7 处违约暗雷...',
-          '[Forge] 端侧模型生成双语风险摘要与条款修订建议...',
-          '[Shield] 本地隐私脱敏校验完成，涉密文档全程零上传！'
-        ]
-      },
-      {
-        code: 'INCIDENT // 02 · 现场大屏断网救场',
-        title: '发布会外网断缆 · 12 分钟端侧 4K 生图',
-        desc: '主会场网络光缆意外中断，云端素材库无法打开，需在本地 NPU 上即时生成 4K 主题主视觉与交互演示页。',
-        focus: { scout: 1, forge: 4, shield: 1 },
-        hint: '重点：Forge 本地 4K 生成主力输出',
-        logs: [
-          '[Scout] 快速检索本机历史配色规范与版式参考...',
-          '[Forge] 星湖 NPU 本地扩散推理加速，4K 视觉帧渲染就绪！',
-          '[Shield] 校色防爆音检测通过，演示包封装完成。'
-        ]
-      },
-      {
-        code: 'INCIDENT // 03 · 零外网代码排障',
-        title: '隔离内网故障 · 12 万行代码自主修复',
-        desc: '研发机房完全断网、无云端编程助手。核心引擎突发并发死锁，需端侧代理自主追踪调用链并产出单测补丁。',
-        focus: { scout: 3, forge: 2, shield: 1 },
-        hint: '重点：Scout 调用链溯源 + Forge 补丁生成',
-        logs: [
-          '[Scout] 离线 AST 语义图谱扫描，锁定线程锁竞争点 #L482...',
-          '[Forge] 自动生成无锁队列补丁并通过本地 42 项回归测试！',
-          '[Shield] 内存边界安全审计通过，补丁可安全合入。'
-        ]
-      },
-      {
-        code: 'INCIDENT // 04 · 跨应用代理串联',
-        title: '多文档跨应用 · Agent 自动编排交付',
-        desc: '断网出差途中需同时读取本地数据表、整理会议录音转写、生成结构化方案并输出离线简报，全程自动串联。',
-        focus: { scout: 2, forge: 3, shield: 1 },
-        hint: '重点：Scout + Forge 跨应用工作流协同',
-        logs: [
-          '[Scout] 端侧 ASR 转写会议录音并提取 12 条关键行动项...',
-          '[Forge] 跨应用调用本地表格与文档引擎，自动编排交付包！',
-          '[Shield] 一致性校对完成，零格式错位、零外部依赖。'
-        ]
-      },
-      {
-        code: 'INCIDENT // 05 · 极限电量加密归档',
-        title: '全城停电最后 2 小时 · 极限控电推理',
-        desc: '外部电网与云端仍未恢复，必须在极限剩余电量下完成最后一批多模态资料推理、压榨能效核并离线加密归档。',
-        focus: { scout: 1, forge: 1, shield: 4 },
-        hint: '重点：Shield 极致控电 + 离线硬件级加密',
-        logs: [
-          '[Scout] 精简上下文窗口，启动低功耗轻量检索路径...',
-          '[Forge] 切换能效核推理模式，生成最终归档摘要...',
-          '[Shield] 极致控电触发，AES 离线加密保险库归档成功！'
-        ]
-      }
-    ],
-    rewards: [
-      { minScore: 0,    label: '铜阶示例徽章（示例）' },
-      { minScore: 6800, label: '银阶示例权益券（示例）' },
-      { minScore: 9500, label: '金阶示例礼遇包（示例）' }
-    ]
-  };
+'use strict';
+const CFG = window.GAME_CONFIG;
+const urlMode = new URLSearchParams(location.search).get('mode');
+if (urlMode === 'toy' || urlMode === 'bilibili-toy') CFG.platformMode = 'bilibili-toy';
+else if (urlMode === 'douyin' || urlMode === 'wechat' || urlMode === 'h5') CFG.platformMode = urlMode;
+const SFX = (() => {
+let ctx = null;
+const PENT = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+function ensure() {
+if (!CFG.soundEnabled) return null;
+if (!ctx) {
+const AC = window.AudioContext || window.webkitAudioContext;
+if (!AC) return null;
+ctx = new AC();
+}
+if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+return ctx;
+}
+function tone(freq, dur, type, vol, delay, slideTo) {
+const c = ensure(); if (!c) return;
+const t0 = c.currentTime + (delay || 0);
+const o = c.createOscillator();
+const g = c.createGain();
+o.type = type || 'triangle';
+o.frequency.setValueAtTime(freq, t0);
+if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+g.gain.setValueAtTime(0.0001, t0);
+g.gain.linearRampToValueAtTime(vol || 0.12, t0 + 0.012);
+g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+o.connect(g); g.connect(c.destination);
+o.start(t0); o.stop(t0 + dur + 0.02);
+}
+return {
+pop() { tone(360, 0.09, 'sine', 0.11, 0, 560); },
+chirp() { tone(440, 0.11, 'triangle', 0.10, 0, 740); tone(660, 0.08, 'sine', 0.06, 0.05, 880); },
+tick() { tone(780 + Math.random() * 140, 0.035, 'triangle', 0.035, 0); },
+complete(combo, isMatch) {
+const idx = Math.min(PENT.length - 1, Math.max(0, combo - 1));
+const f = PENT[idx];
+tone(f, 0.16, 'triangle', 0.14, 0);
+tone(f * 1.5, 0.18, 'sine', 0.09, 0.05);
+if (isMatch) tone(f * 2, 0.22, 'sine', 0.10, 0.09);
+},
+outage() {
+tone(220, 0.12, 'sawtooth', 0.08, 0, 120);
+tone(170, 0.14, 'sawtooth', 0.07, 0.1, 95);
+tone(523.25, 0.15, 'triangle', 0.11, 0.24);
+tone(659.25, 0.18, 'triangle', 0.11, 0.34);
+tone(1046.5, 0.24, 'sine', 0.12, 0.44);
+},
+ultimate() {
+[523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+tone(f, 0.2, 'triangle', 0.12, i * 0.055);
+});
+},
+miss() { tone(190, 0.14, 'triangle', 0.10, 0, 120); },
+finish() {
+[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.28, 'triangle', 0.13, i * 0.09));
+}
+};
 })();
-
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var audio = window.aaaAudio;
-  var juice = new window.AaaJuice();
-  var MODES = ['h5', 'bilibili-toy', 'douyin', 'wechat'];
-  var MODE_LABEL = {
-    'h5': '模式：标准 H5',
-    'bilibili-toy': '模式：B站Toy纯净',
-    'douyin': '模式：抖音小站',
-    'wechat': '模式：微信小游戏'
-  };
-
-  // === 背景神经网络数据流 + FX 粒子画布 ===
-  var bgC = $('bgCanvas'), bgX = bgC.getContext('2d');
-  var fxC = $('fxCanvas'), fxX = fxC.getContext('2d');
-  var W = 1280, H = 720, nodes = [], t = 0;
-
-  function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    bgC.width = fxC.width = W * dpr;
-    bgC.height = fxC.height = H * dpr;
-    bgX.setTransform(dpr, 0, 0, dpr, 0, 0);
-    fxX.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!nodes.length) {
-      var cnt = Math.min(48, Math.max(24, Math.floor(W / 28)));
-      for (var i = 0; i < cnt; i++) {
-        nodes.push({
-          x: Math.random() * W, y: Math.random() * H,
-          vx: (Math.random() - 0.5) * 28, vy: (Math.random() - 0.5) * 24,
-          c: i % 3 === 0 ? '#00f0ff' : (i % 3 === 1 ? '#ffb020' : '#ff3d8b')
-        });
-      }
-    }
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  var lastTs = performance.now();
-  function anim(now) {
-    requestAnimationFrame(anim);
-    var dt = Math.min(0.05, (now - lastTs) / 1000);
-    lastTs = now;
-    t += dt;
-
-    bgX.fillStyle = '#04070d';
-    bgX.fillRect(0, 0, W, H);
-
-    // 三路算力正弦波纹
-    var cols = ['rgba(0,240,255,.11)', 'rgba(255,176,32,.09)', 'rgba(255,61,139,.09)'];
-    for (var w = 0; w < 3; w++) {
-      bgX.beginPath();
-      bgX.strokeStyle = cols[w];
-      bgX.lineWidth = 1.4;
-      for (var x = 0; x <= W; x += 24) {
-        var y = H * (0.28 + w * 0.22) + Math.sin(x * 0.008 + t * (1.2 + w * 0.35) + w) * (18 + w * 6);
-        if (x === 0) bgX.moveTo(x, y); else bgX.lineTo(x, y);
-      }
-      bgX.stroke();
-    }
-
-    // 神经网络节点与连线
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      n.x += n.vx * dt; n.y += n.vy * dt;
-      if (n.x < 0 || n.x > W) n.vx *= -1;
-      if (n.y < 0 || n.y > H) n.vy *= -1;
-      for (var j = i + 1; j < nodes.length; j++) {
-        var m = nodes[j];
-        var d = Math.hypot(n.x - m.x, n.y - m.y);
-        if (d < 135) {
-          bgX.strokeStyle = 'rgba(0,240,255,' + ((1 - d / 135) * 0.14).toFixed(3) + ')';
-          bgX.lineWidth = 1;
-          bgX.beginPath(); bgX.moveTo(n.x, n.y); bgX.lineTo(m.x, m.y); bgX.stroke();
-        }
-      }
-      bgX.fillStyle = n.c;
-      bgX.globalAlpha = 0.65;
-      bgX.beginPath(); bgX.arc(n.x, n.y, 2.2, 0, Math.PI * 2); bgX.fill();
-      bgX.globalAlpha = 1;
-    }
-
-    // 粒子与飘字层
-    juice.update(dt);
-    fxX.clearRect(0, 0, W, H);
-    fxX.save();
-    fxX.translate(juice.shakeX, juice.shakeY);
-    juice.draw2D(fxX, W, H);
-    fxX.restore();
-  }
-  requestAnimationFrame(anim);
-
-  // === 平台模式切换 ===
-  function applyPlatformMode() {
-    var m = window.GAME_CONFIG.platformMode;
-    var isToy = m === 'bilibili-toy';
-    var isMini = m === 'douyin' || m === 'wechat';
-    $('backLink').style.display = isToy ? 'none' : '';
-    $('demoReward').classList.toggle('hide', isToy || isMini);
-    $('pureNote').classList.toggle('hide', !(isToy || isMini));
-    $('endModeTag').textContent = MODE_LABEL[m].replace('模式：', '');
-    if (isToy) {
-      $('pureNote').textContent = 'B站 Toy 纯净模式：已关闭示例权益与外跳链接（符合 Toy 协议 §2.5），保留纯战报海报与架构冲榜。';
-    } else if (m === 'douyin') {
-      $('pureNote').textContent = '抖音小站模式：无诱导分享发奖，支持一键保存电影级端侧架构师战报图。';
-    } else if (m === 'wechat') {
-      $('pureNote').textContent = '微信传播模式：零个人信息收集、无诱导奖励，纯战报海报展示。';
-    }
-    $('modeBtn').textContent = MODE_LABEL[m];
-    $('modeBtn').classList.toggle('active', m !== 'h5');
-  }
-  applyPlatformMode();
-
-  // === 游戏状态 ===
-  var state = {
-    round: 0,
-    battery: 100,
-    score: 0,
-    resolved: 0,
-    alloc: { scout: 2, forge: 2, shield: 2 },
-    totals: { scout: 0, forge: 0, shield: 0 },
-    strategy: 'balanced',
-    busy: false
-  };
-
-  function usedBlocks() { return state.alloc.scout + state.alloc.forge + state.alloc.shield; }
-
-  function renderAlloc() {
-    var left = window.GAME_CONFIG.totalBlocks - usedBlocks();
-    $('poolLeft').textContent = left;
-    $('valScout').textContent = state.alloc.scout;
-    $('valForge').textContent = state.alloc.forge;
-    $('valShield').textContent = state.alloc.shield;
-    var dots = '';
-    for (var i = 0; i < window.GAME_CONFIG.totalBlocks; i++) {
-      dots += '<div class="p-dot' + (i < left ? ' on' : '') + '"></div>';
-    }
-    $('poolDots').innerHTML = dots;
-    $('execBtn').disabled = state.busy || left !== 0;
-  }
-
-  function renderHud() {
-    $('hudRound').textContent = 'ROUND ' + (state.round + 1) + ' / ' + window.GAME_CONFIG.scenarios.length;
-    $('hudBat').textContent = state.battery + '%';
-    $('batFill').style.width = state.battery + '%';
-    $('batFill').style.background = state.battery <= 25
-      ? 'linear-gradient(90deg,#ff3d8b,#ffb020)'
-      : 'linear-gradient(90deg,#46ffb8,#00f0ff)';
-    $('hudRate').textContent = state.resolved + ' / ' + window.GAME_CONFIG.scenarios.length;
-    $('hudScore').textContent = state.score;
-  }
-
-  function loadRound(idx) {
-    state.round = idx;
-    state.busy = false;
-    state.alloc = { scout: 2, forge: 2, shield: 2 };
-    var sc = window.GAME_CONFIG.scenarios[idx];
-    $('crisisCode').textContent = sc.code;
-    $('crisisTitle').textContent = sc.title;
-    $('crisisDesc').textContent = sc.desc;
-    $('reqTags').innerHTML =
-      '<span class="req-tag">推荐侧重：<b>' + sc.hint + '</b></span>' +
-      '<span class="req-tag">算力预算：<b>6 块 NPU</b></span>';
-    $('pipeState').textContent = '待命';
-    $('pipeState').style.color = '#86a0be';
-    for (var i = 0; i < 3; i++) {
-      var nd = $('node' + i);
-      nd.classList.remove('running', 'done');
-      $('node' + i + 's').textContent = '等待执行';
-    }
-    $('termLog').innerHTML = '<div class="dim">[LOCAL-NPU] 危机 #' + (idx + 1) + ' 已接入。请分配全部 6 块算力并启动代理链。</div>';
-    $('roundRes').classList.add('hide');
-    $('nextBtn').classList.add('hide');
-    $('execBtn').classList.remove('hide');
-    renderHud();
-    renderAlloc();
-  }
-
-  function addLog(text, cls) {
-    var d = document.createElement('div');
-    if (cls) d.className = cls;
-    d.textContent = text;
-    $('termLog').appendChild(d);
-    $('termLog').scrollTop = $('termLog').scrollHeight;
-  }
-
-  function runPipeline() {
-    if (state.busy || usedBlocks() !== window.GAME_CONFIG.totalBlocks) return;
-    audio.unlock();
-    audio.play('uiClick');
-    state.busy = true;
-    $('execBtn').disabled = true;
-    $('pipeState').textContent = '代理链运行中...';
-    $('pipeState').style.color = '#ffb020';
-    $('termLog').innerHTML = '';
-
-    var sc = window.GAME_CONFIG.scenarios[state.round];
-    var steps = [
-      { id: 0, label: 'Scout 工具调用中', done: '检索完成', log: sc.logs[0], col: '#00f0ff' },
-      { id: 1, label: 'Forge 本地生成中', done: '生成就绪', log: sc.logs[1], col: '#ffb020' },
-      { id: 2, label: 'Shield 加密校验中', done: '安全归档', log: sc.logs[2], col: '#ff3d8b' }
-    ];
-
-    steps.forEach(function (st, i) {
-      setTimeout(function () {
-        var nd = $('node' + st.id);
-        nd.classList.add('running');
-        $('node' + st.id + 's').textContent = st.label;
-        audio.play('agentStep');
-        addLog(st.log, i === 2 ? 'ok' : '');
-        var r = nd.getBoundingClientRect();
-        juice.burst(r.left + r.width / 2, r.top + r.height / 2, st.col, 14, 150);
-      }, i * 380);
-      setTimeout(function () {
-        var nd = $('node' + st.id);
-        nd.classList.remove('running');
-        nd.classList.add('done');
-        $('node' + st.id + 's').textContent = st.done;
-      }, i * 380 + 320);
-    });
-
-    setTimeout(function () {
-      // 计算匹配度与得分
-      var diff =
-        Math.abs(state.alloc.scout - sc.focus.scout) +
-        Math.abs(state.alloc.forge - sc.focus.forge) +
-        Math.abs(state.alloc.shield - sc.focus.shield);
-      var matchRatio = Math.max(0.45, 1 - diff * 0.11);
-      var batCost = state.strategy === 'overclock' ? 22 : (state.strategy === 'eco' ? 8 : 14);
-      // Shield 投入高可降低额外耗电
-      batCost = Math.max(5, batCost - Math.floor(state.alloc.shield * 1.5));
-      state.battery = Math.max(6, state.battery - batCost);
-
-      var stratMul = state.strategy === 'overclock' ? (matchRatio >= 0.78 ? 1.35 : 0.92)
-        : (state.strategy === 'eco' ? 0.95 : 1.08);
-      var roundScore = Math.round(1800 * matchRatio * stratMul + state.battery * 4);
-      var success = matchRatio >= 0.56;
-      if (success) state.resolved++;
-      state.score += roundScore;
-      state.totals.scout += state.alloc.scout;
-      state.totals.forge += state.alloc.forge;
-      state.totals.shield += state.alloc.shield;
-
-      audio.play(matchRatio >= 0.85 ? 'crit' : 'agentDone');
-      juice.addShake(matchRatio >= 0.85 ? 8 : 4);
-      juice.popText(W * 0.5, H * 0.36, '+' + roundScore + (matchRatio >= 0.85 ? ' 完美协同!' : ' 危机化解'), '#46ffb8', 1.25);
-
-      $('pipeState').textContent = '执行完成';
-      $('pipeState').style.color = '#46ffb8';
-      addLog('[RESULT] 调度匹配度 ' + Math.round(matchRatio * 100) + '% · 耗电 -' + batCost + '% · 本轮 +' + roundScore + ' 分', 'ok');
-
-      $('roundRes').innerHTML =
-        '<strong>本轮评估：</strong>匹配度 <b>' + Math.round(matchRatio * 100) + '%</b> · 耗电 <b>-' + batCost + '%</b> · 得分 <b>+' + roundScore + '</b><br/>' +
-        (matchRatio >= 0.85 ? '星湖 NPU 代理链命中最佳配比，触发端侧协同暴击！' : '离线代理链顺利闭环交付，未依赖任何云端接口。');
-      $('roundRes').classList.remove('hide');
-      $('execBtn').classList.add('hide');
-      $('nextBtn').textContent = state.round === window.GAME_CONFIG.scenarios.length - 1
-        ? '生成专属端侧战报海报 →' : '进入下一轮危机 →';
-      $('nextBtn').classList.remove('hide');
-      renderHud();
-    }, 1220);
-  }
-
-  function finishGame() {
-    audio.play('win');
-    var ratePct = Math.round((state.resolved / window.GAME_CONFIG.scenarios.length) * 100);
-    var totalScore = state.score + state.battery * 25;
-    var grade = totalScore >= 10200 ? 'S+' : totalScore >= 8600 ? 'S' : totalScore >= 7000 ? 'A' : 'B';
-    var titles = {
-      'S+': 'S+ · 端侧架构宗师',
-      'S':  'S · 离线突围指挥官',
-      'A':  'A · 本地算力调度官',
-      'B':  'B · 应急响应工程师'
-    };
-    var summary = '在全城断网 72 小时极限推演中，你以 ' + ratePct + '% 危机解决率与 ' + state.battery + '% 剩余电量完成全离线 Agentic AI 协同交付。';
-
-    var tier = '铜阶示例徽章（示例）';
-    window.GAME_CONFIG.rewards.forEach(function (r) { if (totalScore >= r.minScore) tier = r.label; });
-
-    $('endRankTitle').textContent = titles[grade];
-    $('endSummary').textContent = summary;
-    $('endScore').textContent = totalScore;
-    $('endRate').textContent = ratePct + '%';
-    $('endBat').textContent = state.battery + '%';
-    $('endGrade').textContent = grade;
-    $('endTier').textContent = tier;
-
-    $('playView').classList.add('hide');
-    $('endView').classList.remove('hide');
-    renderPoster({ grade: grade, title: titles[grade], score: totalScore, ratePct: ratePct, bat: state.battery });
-  }
-
-  // === 电影级 Canvas 实时战报海报（720×1080，零个人信息） ===
-  function renderPoster(info) {
-    var c = $('posterCanvas'), ctx = c.getContext('2d');
-    var PW = c.width, PH = c.height;
-
-    var g = ctx.createLinearGradient(0, 0, PW, PH);
-    g.addColorStop(0, '#040814');
-    g.addColorStop(0.55, '#081529');
-    g.addColorStop(1, '#050912');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, PW, PH);
-
-    // 背景科技网格与光环
-    ctx.strokeStyle = 'rgba(0,240,255,0.08)';
-    ctx.lineWidth = 1;
-    for (var x = 40; x < PW; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, PH); ctx.stroke(); }
-    for (var y = 40; y < PH; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PW, y); ctx.stroke(); }
-
-    var rad = ctx.createRadialGradient(PW * 0.5, 340, 20, PW * 0.5, 340, 270);
-    rad.addColorStop(0, 'rgba(0,240,255,0.28)');
-    rad.addColorStop(0.6, 'rgba(255,61,139,0.09)');
-    rad.addColorStop(1, 'rgba(4,8,20,0)');
-    ctx.fillStyle = rad;
-    ctx.fillRect(0, 0, PW, PH);
-
-    // 外框
-    ctx.strokeStyle = 'rgba(0,240,255,0.45)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(24, 24, PW - 48, PH - 48);
-
-    // 顶标
-    ctx.fillStyle = '#00f0ff';
-    ctx.font = 'bold 20px system-ui,sans-serif';
-    ctx.fillText('XINRUI · NOVA-X（示例）// OFFLINE REPORT', 54, 82);
-    ctx.fillStyle = '#ff7eb3';
-    ctx.font = 'bold 18px system-ui,sans-serif';
-    ctx.fillText('CLOUD: OFFLINE   |   LOCAL NPU: ACTIVE', 54, 114);
-
-    // 主标题
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 48px system-ui,sans-serif';
-    ctx.fillText('断网 72 小时：端侧代理', 54, 190);
-
-    // 中心评级圆环
-    ctx.save();
-    ctx.translate(PW / 2, 360);
-    ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(0, 0, 112, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, 0, 128, -0.4, Math.PI * 1.45); ctx.stroke();
-    ctx.fillStyle = '#46ffb8';
-    ctx.font = '900 84px system-ui,sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(info.grade, 0, 26);
-    ctx.fillStyle = '#bfefff';
-    ctx.font = 'bold 20px system-ui,sans-serif';
-    ctx.fillText('AGENTIC ARCHITECT', 0, 62);
-    ctx.restore();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 34px system-ui,sans-serif';
-    ctx.fillText(info.title, PW / 2, 540);
-
-    // 核心三项指标
-    var metrics = [
-      { k: '综合架构分', v: String(info.score), c: '#00f0ff' },
-      { k: '危机解决率', v: info.ratePct + '%', c: '#46ffb8' },
-      { k: '剩余续航', v: info.bat + '%', c: '#ffb020' }
-    ];
-    metrics.forEach(function (m, idx) {
-      var bx = 54 + idx * 210;
-      ctx.fillStyle = 'rgba(255,255,255,0.05)';
-      ctx.fillRect(bx, 585, 192, 112);
-      ctx.strokeStyle = 'rgba(0,240,255,0.28)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(bx, 585, 192, 112);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#86a0be';
-      ctx.font = 'bold 18px system-ui,sans-serif';
-      ctx.fillText(m.k, bx + 96, 624);
-      ctx.fillStyle = m.c;
-      ctx.font = '900 34px system-ui,sans-serif';
-      ctx.fillText(m.v, bx + 96, 674);
-    });
-
-    // 3 代理算力分配条
-    var bars = [
-      { name: 'Scout 情报代理', v: state.totals.scout, col: '#00f0ff' },
-      { name: 'Forge 生成代理', v: state.totals.forge, col: '#ffb020' },
-      { name: 'Shield 调度代理', v: state.totals.shield, col: '#ff3d8b' }
-    ];
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#9ed8ff';
-    ctx.font = 'bold 20px system-ui,sans-serif';
-    ctx.fillText('LOCAL NPU AGENT DISTRIBUTION', 54, 756);
-    bars.forEach(function (b, idx) {
-      var by = 792 + idx * 58;
-      ctx.fillStyle = '#dbeeff';
-      ctx.font = 'bold 20px system-ui,sans-serif';
-      ctx.fillText(b.name + ' (' + b.v + ' 算力块)', 54, by);
-      ctx.fillStyle = 'rgba(255,255,255,0.1)';
-      ctx.fillRect(54, by + 12, PW - 108, 14);
-      ctx.fillStyle = b.col;
-      ctx.fillRect(54, by + 12, Math.max(24, (b.v / 30) * (PW - 108)), 14);
-    });
-
-    // 底部合规与原型标识
-    ctx.fillStyle = '#6f8aa8';
-    ctx.font = '16px system-ui,sans-serif';
-    ctx.fillText('原型演示战报 · 零个人信息收集 · 芯锐星湖 NOVA-X（示例）', 54, PH - 56);
-  }
-
-  // === 事件绑定 ===
-  $('startBtn').onclick = function () {
-    audio.unlock();
-    audio.play('phase');
-    state.battery = window.GAME_CONFIG.initialBattery;
-    state.score = 0;
-    state.resolved = 0;
-    state.totals = { scout: 0, forge: 0, shield: 0 };
-    $('titleView').classList.add('hide');
-    $('endView').classList.add('hide');
-    $('playView').classList.remove('hide');
-    loadRound(0);
-  };
-
-  $('replayBtn').onclick = function () { $('startBtn').click(); };
-
-  document.querySelectorAll('.st-btn').forEach(function (btn) {
-    btn.onclick = function () {
-      if (state.busy) return;
-      audio.unlock();
-      audio.play('uiClick');
-      var ag = btn.dataset.ag;
-      var d = parseInt(btn.dataset.d, 10);
-      var next = state.alloc[ag] + d;
-      if (next < 0 || next > window.GAME_CONFIG.totalBlocks) return;
-      if (d > 0 && usedBlocks() >= window.GAME_CONFIG.totalBlocks) return;
-      state.alloc[ag] = next;
-      renderAlloc();
-    };
-  });
-
-  document.querySelectorAll('.strat-btn').forEach(function (btn) {
-    btn.onclick = function () {
-      if (state.busy) return;
-      audio.unlock();
-      audio.play('uiClick');
-      document.querySelectorAll('.strat-btn').forEach(function (b) { b.classList.remove('on'); });
-      btn.classList.add('on');
-      state.strategy = btn.dataset.s;
-    };
-  });
-
-  $('execBtn').onclick = runPipeline;
-  $('nextBtn').onclick = function () {
-    audio.play('uiClick');
-    if (state.round + 1 < window.GAME_CONFIG.scenarios.length) {
-      loadRound(state.round + 1);
-    } else {
-      finishGame();
-    }
-  };
-
-  $('savePosterBtn').onclick = function () {
-    audio.play('pickup');
-    var a = document.createElement('a');
-    a.download = 'xinrui-nova-agentic-report.png';
-    a.href = $('posterCanvas').toDataURL('image/png');
-    a.click();
-  };
-
-  $('specBtn').onclick = function () { $('specModal').classList.remove('hide'); };
-  $('titleSpecBtn').onclick = function () { $('specModal').classList.remove('hide'); };
-  $('closeSpecBtn').onclick = function () { $('specModal').classList.add('hide'); };
-  $('muteBtn').onclick = function () {
-    var m = audio.toggleMute();
-    $('muteBtn').textContent = m ? '音效：关' : '音效：开';
-  };
-  $('modeBtn').onclick = function () {
-    var idx = MODES.indexOf(window.GAME_CONFIG.platformMode);
-    window.GAME_CONFIG.platformMode = MODES[(idx + 1) % MODES.length];
-    applyPlatformMode();
-  };
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const stageWrap = document.getElementById('stageWrap');
+const uiScore = document.getElementById('uiScore');
+const uiCombo = document.getElementById('uiCombo');
+const uiTimer = document.getElementById('uiTimer');
+const uiTimerPill = document.getElementById('uiTimerPill');
+const ultFill = document.getElementById('ultFill');
+const ultLabel = document.getElementById('ultLabel');
+const btnUlt = document.getElementById('btnUlt');
+const botRoster = document.getElementById('botRoster');
+const selPlatform = document.getElementById('selPlatform');
+const btnSound = document.getElementById('btnSound');
+const startOverlay = document.getElementById('startOverlay');
+const sellOverlay = document.getElementById('sellOverlay');
+const resultOverlay = document.getElementById('resultOverlay');
+const perkBox = document.getElementById('perkBox');
+selPlatform.value = CFG.platformMode;
+function syncPlatformUI() {
+CFG.platformMode = selPlatform.value;
+perkBox.style.display = CFG.platformMode === 'bilibili-toy' ? 'none' : 'block';
+}
+syncPlatformUI();
+selPlatform.addEventListener('change', syncPlatformUI);
+btnSound.addEventListener('click', () => {
+CFG.soundEnabled = !CFG.soundEnabled;
+btnSound.textContent = CFG.soundEnabled ? '🔊' : '🔇';
+if (CFG.soundEnabled) SFX.pop();
+});
+/* Render Selling Points Modal */
+const sellGrid = document.getElementById('sellGrid');
+sellGrid.innerHTML = CFG.sellingPoints.map(sp => (
+'<div class="sp-card" style="background:' + sp.bg + ';">' +
+'<div class="sp-tag" style="color:' + sp.color + ';">' + sp.tag + '</div>' +
+'<div class="sp-title"><span>' + sp.icon + '</span><span>' + sp.title + '</span></div>' +
+'<div class="sp-desc">' + sp.desc + '</div>' +
+'</div>'
+)).join('');
+const state = {
+phase: 'title', // 'title' | 'playing' | 'result'
+paused: false,
+timeLeft: CFG.roundSeconds,
+elapsed: 0,
+score: 0,
+combo: 0,
+maxCombo: 0,
+completed: 0,
+outageCompleted: 0,
+matchCompleted: 0,
+missed: 0,
+battery: 96,
+energy: 0,
+ultLeft: 0,
+outageLeft: 0,
+nextOutageAt: CFG.outageIntervalSec,
+spawnCooldown: 0.6,
+firstTaskDone: false,
+shake: 0,
+bannerText: '',
+bannerSub: '',
+bannerColor: '#f59e0b',
+bannerTimer: 0,
+isPortrait: false,
+vw: 1060,
+vh: 620,
+scale: 1,
+ox: 0,
+oy: 0,
+selectedRobotId: null,
+dragging: null, // { robotId, x, y, hoverDeskId }
+hoverDeskId: null,
+cloudProgress: 0.25,
+desks: [],
+robots: [],
+particles: [],
+floaters: [],
+plants: [],
+hub: { x: 530, y: 315, r: 58 },
+cloudDesk: { x: 920, y: 515, w: 148, h: 92 },
+router: { x: 955, y: 66 }
+};
+function buildLayout(isPortrait) {
+state.isPortrait = isPortrait;
+if (isPortrait) {
+state.vw = 440;
+state.vh = 660;
+state.hub = { x: 220, y: 336, r: 35 };
+state.router = { x: 382, y: 46 };
+state.cloudDesk = { x: 344, y: 586, w: 132, h: 78 };
+const deskCoords = [
+{ id: 0, x: 112, y: 158, w: 142, h: 86, label: 'A1 工位' },
+{ id: 1, x: 328, y: 158, w: 142, h: 86, label: 'A2 工位' },
+{ id: 2, x: 84,  y: 336, w: 122, h: 82, label: 'B1 工位' },
+{ id: 3, x: 356, y: 336, w: 122, h: 82, label: 'B2 工位' },
+{ id: 4, x: 122, y: 540, w: 148, h: 86, label: 'C1 工位' }
+];
+applyDeskCoords(deskCoords);
+state.plants = [{ x: 36, y: 78, r: 22 }, { x: 404, y: 465, r: 20 }, { x: 32, y: 618, r: 20 }];
+} else {
+state.vw = 1060;
+state.vh = 620;
+state.hub = { x: 530, y: 325, r: 58 };
+state.router = { x: 980, y: 62 };
+state.cloudDesk = { x: 916, y: 518, w: 162, h: 92 };
+const deskCoords = [
+{ id: 0, x: 210, y: 168, w: 164, h: 92, label: 'A1 策划桌' },
+{ id: 1, x: 530, y: 152, w: 164, h: 92, label: 'A2 设计桌' },
+{ id: 2, x: 850, y: 168, w: 164, h: 92, label: 'A3 研发桌' },
+{ id: 3, x: 245, y: 486, w: 164, h: 92, label: 'B1 剪辑桌' },
+{ id: 4, x: 585, y: 500, w: 164, h: 92, label: 'B2 会议桌' }
+];
+applyDeskCoords(deskCoords);
+state.plants = [{ x: 58, y: 92, r: 28 }, { x: 64, y: 560, r: 26 }, { x: 1005, y: 342, r: 24 }];
+}
+// Reposition idle robots around hub
+const offsets = isPortrait
+? [{ dx: -36, dy: 28 }, { dx: 0, dy: -28 }, { dx: 36, dy: 28 }]
+: [{ dx: -52, dy: 20 }, { dx: 0, dy: -36 }, { dx: 52, dy: 20 }];
+state.robots.forEach((r, i) => {
+r.homeX = state.hub.x + offsets[i].dx;
+r.homeY = state.hub.y + offsets[i].dy;
+if (r.state === 'idle') { r.x = r.homeX; r.y = r.homeY; }
+else if (r.targetDeskId !== null) {
+const d = state.desks[r.targetDeskId];
+if (d) { r.tx = d.x; r.ty = d.y + d.h * 0.42; if (r.state === 'working') { r.x = r.tx; r.y = r.ty; } }
+}
+});
+}
+function applyDeskCoords(coords) {
+if (state.desks.length === 0) {
+state.desks = coords.map(c => ({ ...c, task: null, popAnim: 0, flash: 0, assignedRobotId: null }));
+} else {
+coords.forEach((c, i) => {
+Object.assign(state.desks[i], { x: c.x, y: c.y, w: c.w, h: c.h, label: c.label });
+});
+}
+}
+function initRobots() {
+state.robots = CFG.robots.map((rc, i) => ({
+id: rc.id,
+name: rc.name,
+role: rc.role,
+color: rc.color,
+light: rc.light,
+accent: rc.accent,
+x: 0, y: 0, homeX: 0, homeY: 0, tx: 0, ty: 0,
+state: 'idle', // 'idle' | 'moving' | 'working' | 'returning'
+targetDeskId: null,
+bobPhase: i * 2.1,
+blinkTimer: 1.5 + i * 0.8,
+happyTimer: 0,
+tickAcc: 0,
+dustAcc: 0,
+scaleX: 1,
+scaleY: 1
+}));
+}
+function resizeCanvas() {
+const rect = stageWrap.getBoundingClientRect();
+const w = Math.max(200, rect.width);
+const h = Math.max(200, rect.height);
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = Math.round(w * dpr);
+canvas.height = Math.round(h * dpr);
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+const portrait = h > w * 1.05;
+if (portrait !== state.isPortrait || state.desks.length === 0) {
+buildLayout(portrait);
+}
+const sx = w / state.vw;
+const sy = h / state.vh;
+state.scale = Math.min(sx, sy);
+state.ox = (w - state.vw * state.scale) * 0.5;
+state.oy = (h - state.vh * state.scale) * 0.5;
+}
+function renderRoster() {
+botRoster.innerHTML = state.robots.map(r => {
+const sel = state.selectedRobotId === r.id ? ' selected' : '';
+const busy = r.state !== 'idle' && r.state !== 'returning' ? ' busy' : '';
+const stText = r.state === 'working' ? '干活中…' : r.state === 'moving' ? '冲刺中' : '空闲待命';
+return '<div class="bot-chip' + sel + busy + '" data-bot="' + r.id + '">' +
+'<div class="bot-dot" style="background:' + r.color + ';"></div>' +
+'<div class="bot-meta"><div class="bot-name">' + r.name + ' · ' + r.role.slice(0, 2) + '</div>' +
+'<div class="bot-status">' + stText + '</div></div></div>';
+}).join('');
+botRoster.querySelectorAll('.bot-chip').forEach(el => {
+el.addEventListener('click', () => {
+if (state.phase !== 'playing') return;
+const id = el.getAttribute('data-bot');
+state.selectedRobotId = state.selectedRobotId === id ? null : id;
+SFX.pop();
+renderRoster();
+});
+});
+}
+function showBanner(text, sub, color, dur) {
+state.bannerText = text;
+state.bannerSub = sub || '';
+state.bannerColor = color || '#f59e0b';
+state.bannerTimer = dur || 3.2;
+}
+function addFloater(x, y, text, color, size) {
+state.floaters.push({ x, y, vy: -46, text, color: color || '#2b211b', size: size || 17, life: 1.05, maxLife: 1.05 });
+}
+function spawnParticles(x, y, color, count, speed, shape) {
+for (let i = 0; i < count; i++) {
+const a = Math.random() * Math.PI * 2;
+const sp = (0.35 + Math.random() * 0.85) * (speed || 120);
+state.particles.push({
+x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 28,
+r: 3 + Math.random() * 4.5,
+color: Array.isArray(color) ? color[i % color.length] : color,
+life: 0.45 + Math.random() * 0.4, maxLife: 0.85,
+shape: shape || 'circle',
+rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 10
+});
+}
+}
+function spawnTask(forcedRobotIdx) {
+const freeDesks = state.desks.filter(d => !d.task);
+if (freeDesks.length === 0) return false;
+const desk = freeDesks[Math.floor(Math.random() * freeDesks.length)];
+const rIdx = typeof forcedRobotIdx === 'number' ? forcedRobotIdx : Math.floor(Math.random() * CFG.robots.length);
+const rc = CFG.robots[rIdx];
+const title = rc.tasks[Math.floor(Math.random() * rc.tasks.length)];
+const isLate = state.elapsed > 40;
+const duration = isLate ? 13.5 : (state.elapsed < 15 ? 19 : 16);
+desk.task = {
+type: rc.id,
+color: rc.color,
+light: rc.light,
+title,
+workNeeded: 2.35, // seconds at 1x speed (1.17s at 2x match!)
+workDone: 0,
+timeLeft: duration,
+maxTime: duration
+};
+desk.popAnim = 1;
+desk.assignedRobotId = null;
+SFX.pop();
+spawnParticles(desk.x, desk.y - 18, [rc.color, '#fde047', '#ffffff'], 6, 75, 'circle');
+return true;
+}
+function dispatchRobotToDesk(robot, desk) {
+if (!robot || !desk || !desk.task) return false;
+if (desk.assignedRobotId && desk.assignedRobotId !== robot.id) return false;
+// Free previous desk if moving
+if (robot.targetDeskId !== null && state.desks[robot.targetDeskId]) {
+if (state.desks[robot.targetDeskId].assignedRobotId === robot.id) {
+state.desks[robot.targetDeskId].assignedRobotId = null;
+}
+}
+robot.targetDeskId = desk.id;
+robot.tx = desk.x;
+robot.ty = desk.y + desk.h * 0.44;
+robot.state = 'moving';
+robot.scaleX = 1.24;
+robot.scaleY = 0.78;
+desk.assignedRobotId = robot.id;
+state.selectedRobotId = null;
+SFX.chirp();
+renderRoster();
+return true;
+}
+function smartDispatchDesk(desk) {
+if (!desk || !desk.task || desk.assignedRobotId) return false;
+const avail = state.robots.filter(r => r.state === 'idle' || r.state === 'returning');
+if (avail.length === 0) {
+addFloater(desk.x, desk.y - 36, '小分队都在忙！', '#b45309', 14);
+SFX.miss();
+return false;
+}
+// 1. If user manually selected an available robot, use it
+if (state.selectedRobotId) {
+const sel = avail.find(r => r.id === state.selectedRobotId);
+if (sel) return dispatchRobotToDesk(sel, desk);
+}
+// 2. Otherwise prefer exact color specialty match
+const match = avail.find(r => r.id === desk.task.type);
+if (match) return dispatchRobotToDesk(match, desk);
+// 3. Otherwise nearest available robot
+avail.sort((a, b) => Math.hypot(a.x - desk.x, a.y - desk.y) - Math.hypot(b.x - desk.x, b.y - desk.y));
+return dispatchRobotToDesk(avail[0], desk);
+}
+function completeTask(desk, robot) {
+const task = desk.task;
+if (!task) return;
+const isMatch = robot.id === task.type;
+const inOutage = state.outageLeft > 0;
+const inRush = state.timeLeft <= CFG.rushLastSeconds;
+const inUlt = state.ultLeft > 0;
+state.completed += 1;
+state.firstTaskDone = true;
+if (inOutage) state.outageCompleted += 1;
+if (isMatch) state.matchCompleted += 1;
+state.combo += 1;
+if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+let mult = 1;
+if (isMatch) mult *= 1.5;
+if (inOutage) mult *= CFG.outageScoreMult;
+if (inRush) mult *= 2;
+if (inUlt) mult *= 1.5;
+const comboBonus = Math.min(state.combo - 1, 10) * 15;
+const pts = Math.round(CFG.baseScore * mult + comboBonus);
+state.score += pts;
+if (!inUlt) {
+const charge = CFG.ultimateChargePerTask + (isMatch ? CFG.ultimateChargeMatchBonus : 0);
+state.energy = Math.min(100, state.energy + charge);
+}
+desk.task = null;
+desk.assignedRobotId = null;
+desk.flash = 1;
+robot.targetDeskId = null;
+robot.state = 'returning';
+robot.happyTimer = 0.65;
+robot.scaleX = 0.78;
+robot.scaleY = 1.28;
+state.shake = Math.min(7, state.shake + (isMatch ? 4 : 2.2));
+SFX.complete(state.combo, isMatch);
+spawnParticles(desk.x, desk.y - 10, [task.color, '#fde047', '#fb923c', '#34d399', '#ffffff'], isMatch ? 18 : 11, 165, 'confetti');
+addFloater(desk.x, desk.y - 34, '+' + pts, '#ea580c', 22);
+if (isMatch) addFloater(desk.x, desk.y - 60, '专长 2×!', '#2563eb', 16);
+else if (inOutage) addFloater(desk.x, desk.y - 60, '断网照跑!', '#b45309', 16);
+syncHUD();
+renderRoster();
+}
+function triggerUltimate() {
+if (state.phase !== 'playing' || state.energy < 100 || state.ultLeft > 0) return;
+state.energy = 0;
+state.ultLeft = CFG.ultimateDurationSec;
+state.shake = 8;
+SFX.ultimate();
+showBanner('⚡ 端侧全员狂飙！', 'Agentic 三代理协同光束 · 自动秒清全场', '#f59e0b', 3.5);
+spawnParticles(state.hub.x, state.hub.y, ['#fde047', '#fb923c', '#60a5fa', '#34d399'], 30, 220, 'confetti');
+syncHUD();
+}
+function syncHUD() {
+uiScore.textContent = String(state.score);
+uiCombo.textContent = state.combo + '×';
+const sec = Math.max(0, Math.ceil(state.timeLeft));
+uiTimer.textContent = String(sec);
+uiTimerPill.classList.toggle('urgent', sec <= CFG.rushLastSeconds && state.phase === 'playing');
+const pct = state.ultLeft > 0 ? Math.round((state.ultLeft / CFG.ultimateDurationSec) * 100) : Math.round(state.energy);
+ultFill.style.width = pct + '%';
+const ready = state.energy >= 100 && state.ultLeft <= 0 && state.phase === 'playing';
+btnUlt.disabled = !ready;
+btnUlt.classList.toggle('ready', ready);
+btnUlt.classList.toggle('active', state.ultLeft > 0);
+if (state.ultLeft > 0) {
+ultLabel.textContent = '⚡ 端侧狂飙中 ' + state.ultLeft.toFixed(1) + 's';
+} else if (ready) {
+ultLabel.textContent = '⚡ 端侧全员狂飙！(点我/空格)';
+} else {
+ultLabel.textContent = '⚡ 星湖 NPU 充能 ' + pct + '%';
+}
+}
+function startGame() {
+state.phase = 'playing';
+state.paused = false;
+state.timeLeft = CFG.roundSeconds;
+state.elapsed = 0;
+state.score = 0;
+state.combo = 0;
+state.maxCombo = 0;
+state.completed = 0;
+state.outageCompleted = 0;
+state.matchCompleted = 0;
+state.missed = 0;
+state.battery = 96;
+state.energy = 0;
+state.ultLeft = 0;
+state.outageLeft = 0;
+state.nextOutageAt = CFG.outageIntervalSec;
+state.spawnCooldown = 1.6;
+state.firstTaskDone = false;
+state.selectedRobotId = null;
+state.dragging = null;
+state.particles = [];
+state.floaters = [];
+state.desks.forEach(d => { d.task = null; d.assignedRobotId = null; d.flash = 0; d.popAnim = 0; });
+state.robots.forEach(r => {
+r.state = 'idle'; r.targetDeskId = null; r.x = r.homeX; r.y = r.homeY;
+r.scaleX = 1; r.scaleY = 1; r.happyTimer = 0;
+});
+startOverlay.classList.add('hidden');
+resultOverlay.classList.add('hidden');
+sellOverlay.classList.add('hidden');
+// Immediate 2 friendly tasks on frame 1 (Zero wait!)
+spawnTask(0);
+spawnTask(1);
+showBanner('🏢 开工啦！', '点击任务桌 或 拖小机器人过去干活', '#10b981', 2.8);
+syncHUD();
+renderRoster();
+}
+function finishGame() {
+state.phase = 'result';
+state.dragging = null;
+SFX.finish();
+const s = state.score;
+let rank = 'B 实习助理';
+if (s >= 2800) rank = 'S+ 端侧大管家';
+else if (s >= 1800) rank = 'S 极速调度官';
+else if (s >= 900) rank = 'A 效率达人';
+document.getElementById('resRank').textContent = rank;
+document.getElementById('resScore').textContent = String(s);
+const batLeft = Math.max(76, Math.round(state.battery));
+document.getElementById('resMap').innerHTML = [
+'<div class="res-map-item">📡 断网期间离线搞定 <b>' + state.outageCompleted + '</b> 单（全场共 <b>' + state.completed + '</b> 单）<br><span class="tag-sp">→ 本地 NPU 端侧算力（示例）</span></div>',
+'<div class="res-map-item">⚡ 多代理最高 <b>' + state.maxCombo + '×</b> 连击 · 专长精准匹配 <b>' + state.matchCompleted + '</b> 单<br><span class="tag-sp">→ Agentic AI 并行协同（示例）</span></div>',
+'<div class="res-map-item">🔋 全程 <b>22 dB</b> 图书馆级静音 · 电量剩余 <b>' + batLeft + '%</b><br><span class="tag-sp">→ 轻薄静音长续航（示例）</span></div>'
+].join('');
+const perkText = document.getElementById('perkText');
+const eligible = CFG.demoPerks.filter(p => s >= p.minScore);
+perkText.textContent = eligible.length
+? '已解锁至「' + eligible[eligible.length - 1].tier + '」，点击右侧试抽'
+: '本局得分 ' + s + '，可体验演示抽奖（示例）';
+drawBadgeCanvas(rank, s, batLeft);
+syncPlatformUI();
+resultOverlay.classList.remove('hidden');
+}
+function drawBadgeCanvas(rank, score, batLeft) {
+const bc = document.getElementById('badgeCanvas');
+const g = bc.getContext('2d');
+const W = bc.width, H = bc.height;
+// Warm cream background
+g.fillStyle = '#fff9ef';
+g.fillRect(0, 0, W, H);
+// Subtle polka pattern
+g.fillStyle = 'rgba(245, 158, 11, 0.10)';
+for (let y = 30; y < H; y += 36) {
+for (let x = 30; x < W; x += 36) {
+g.beginPath(); g.arc(x + ((y / 36) % 2) * 18, y, 4, 0, Math.PI * 2); g.fill();
+}
+}
+// Lanyard slot
+g.fillStyle = '#2b211b';
+roundRect(g, W / 2 - 48, 22, 96, 16, 8); g.fill();
+// Header ribbon
+g.fillStyle = '#fde68a';
+g.strokeStyle = '#2b211b'; g.lineWidth = 4;
+roundRect(g, 28, 56, W - 56, 98, 22); g.fill(); g.stroke();
+g.fillStyle = '#2b211b';
+g.font = '900 22px "PingFang SC", sans-serif';
+g.textAlign = 'center';
+g.fillText('🏢 胡闹办公室 · 今日端侧大管家', W / 2, 96);
+g.font = '700 18px "PingFang SC", sans-serif';
+g.fillStyle = '#92400e';
+g.fillText(CFG.brandName + ' Agentic AI 战报工牌', W / 2, 132);
+// Cute 3 robots portrait box
+g.fillStyle = '#f6ead4';
+roundRect(g, 36, 174, W - 72, 176, 22); g.fill(); g.stroke();
+// Sunlight beam inside portrait
+g.fillStyle = 'rgba(255, 245, 190, 0.55)';
+g.beginPath(); g.moveTo(90, 176); g.lineTo(250, 176); g.lineTo(180, 348); g.lineTo(40, 348); g.closePath(); g.fill();
+drawMiniRobot(g, W / 2 - 135, 272, '#2563eb', 'blue', 1.45);
+drawMiniRobot(g, W / 2, 260, '#f97316', 'orange', 1.55);
+drawMiniRobot(g, W / 2 + 135, 272, '#10b981', 'green', 1.45);
+// Rank & Score
+g.fillStyle = '#ea580c';
+g.font = '900 44px "PingFang SC", sans-serif';
+g.fillText(rank, W / 2, 412);
+g.fillStyle = '#2b211b';
+g.font = '900 30px "PingFang SC", sans-serif';
+g.fillText('总得分 ' + score + ' 分', W / 2, 456);
+// 3 Stat chips
+const rows = [
+['📡 断网离线搞定', state.outageCompleted + ' 单（本地 NPU 照跑）', '#eff6ff', '#2563eb'],
+['⚡ 多代理最高连击', state.maxCombo + '×（Agentic AI 协同）', '#fff7ed', '#f97316'],
+['🔋 静音续航表现', '22 dB · 剩电 ' + batLeft + '%', '#ecfdf5', '#10b981']
+];
+rows.forEach((row, idx) => {
+const y = 484 + idx * 72;
+g.fillStyle = row[2];
+g.strokeStyle = '#2b211b'; g.lineWidth = 3.5;
+roundRect(g, 36, y, W - 72, 58, 16); g.fill(); g.stroke();
+g.textAlign = 'left';
+g.fillStyle = '#2b211b';
+g.font = '800 20px "PingFang SC", sans-serif';
+g.fillText(row[0], 56, y + 36);
+g.textAlign = 'right';
+g.fillStyle = row[3];
+g.font = '900 21px "PingFang SC", sans-serif';
+g.fillText(row[1], W - 56, y + 36);
+});
+// Footer
+g.textAlign = 'center';
+g.fillStyle = '#6b5b4f';
+g.font = '700 15px "PingFang SC", sans-serif';
+g.fillText('零个人信息 · 示例演示工牌 · ' + CFG.brandName, W / 2, H - 26);
+}
+let rushAnnounced = false;
+function update(dt) {
+if (state.paused) return;
+// Gentle ambient animations on title screen
+state.robots.forEach(r => {
+r.bobPhase += dt * (r.state === 'moving' ? 14 : r.state === 'working' ? 11 : 3.2);
+r.blinkTimer -= dt;
+if (r.blinkTimer < -0.14) r.blinkTimer = 2.2 + Math.random() * 2.4;
+r.scaleX += (1 - r.scaleX) * Math.min(1, dt * 11);
+r.scaleY += (1 - r.scaleY) * Math.min(1, dt * 11);
+if (r.happyTimer > 0) r.happyTimer = Math.max(0, r.happyTimer - dt);
+});
+if (state.phase !== 'playing') return;
+state.elapsed += dt;
+state.timeLeft -= dt;
+state.battery = Math.max(76, 96 - (state.elapsed / CFG.roundSeconds) * 14);
+if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 22);
+if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - dt);
+// Final 15s rush banner
+if (state.timeLeft <= CFG.rushLastSeconds && !rushAnnounced) {
+rushAnnounced = true;
+showBanner('🔥 下班冲刺时刻！', '最后 15 秒全单双倍得分！', '#ef4444', 3.0);
+SFX.outage();
+}
+if (state.timeLeft <= 0) {
+state.timeLeft = 0;
+rushAnnounced = false;
+syncHUD();
+finishGame();
+return;
+}
+// Wi-Fi Outage Wave every 20s for 10s
+if (state.outageLeft > 0) {
+state.outageLeft = Math.max(0, state.outageLeft - dt);
+if (state.outageLeft === 0) {
+addFloater(state.router.x - 40, state.router.y + 34, 'Wi-Fi 恢复', '#10b981', 15);
+}
+} else if (state.elapsed >= state.nextOutageAt && state.timeLeft > 6) {
+state.outageLeft = CFG.outageDurationSec;
+state.nextOutageAt += CFG.outageIntervalSec;
+state.shake = 6;
+SFX.outage();
+showBanner('💥 全楼断网潮！', '云端电脑 404 瘫痪 · 本地 NPU 断网照跑 1.5×！', '#ef4444', 3.6);
+spawnParticles(state.router.x, state.router.y, ['#ef4444', '#fde047', '#f97316'], 14, 130, 'circle');
+}
+// Cloud NPC PC progress (slow when online, completely frozen during outage!)
+if (state.outageLeft <= 0) {
+state.cloudProgress += dt * 0.09;
+if (state.cloudProgress >= 1) state.cloudProgress = 0.05;
+}
+// Ultimate Agentic Synergy Auto-Rush
+if (state.ultLeft > 0) {
+state.ultLeft = Math.max(0, state.ultLeft - dt);
+// Auto-dispatch any idle robot to any unassigned desk
+state.robots.forEach(r => {
+if (r.state === 'idle' || r.state === 'returning') {
+const open = state.desks.filter(d => d.task && !d.assignedRobotId);
+if (open.length) {
+const pref = open.find(d => d.task.type === r.id) || open[0];
+dispatchRobotToDesk(r, pref);
+}
+}
+});
+}
+// Task Spawning Pacing Curve
+const activeCount = state.desks.filter(d => d.task).length;
+const targetMin = state.elapsed < 15 ? 2 : (state.elapsed < 45 ? 3 : 4);
+state.spawnCooldown -= dt;
+if (activeCount < targetMin && state.spawnCooldown <= 0.4) {
+spawnTask();
+state.spawnCooldown = state.elapsed < 15 ? 2.6 : (state.elapsed < 45 ? 1.8 : 1.25);
+} else if (state.spawnCooldown <= 0 && activeCount < CFG.maxActiveTasks) {
+spawnTask();
+state.spawnCooldown = state.elapsed < 15 ? 3.2 : (state.elapsed < 45 ? 2.2 : 1.45);
+}
+// Update Desks
+state.desks.forEach(d => {
+if (d.popAnim > 0) d.popAnim = Math.max(0, d.popAnim - dt * 4.5);
+if (d.flash > 0) d.flash = Math.max(0, d.flash - dt * 2.8);
+if (d.task) {
+// Slower timer drain while a robot is actively working on it
+const workingHere = d.assignedRobotId && state.robots.some(r => r.id === d.assignedRobotId && r.state === 'working');
+d.task.timeLeft -= dt * (workingHere ? 0.35 : 1.0);
+if (d.task.timeLeft <= 0) {
+// Task expired
+d.task = null;
+if (d.assignedRobotId) {
+const rb = state.robots.find(r => r.id === d.assignedRobotId);
+if (rb) { rb.state = 'returning'; rb.targetDeskId = null; }
+d.assignedRobotId = null;
+}
+state.combo = 0;
+state.missed += 1;
+SFX.miss();
+addFloater(d.x, d.y - 26, '超时啦！', '#dc2626', 16);
+syncHUD();
+renderRoster();
+}
+}
+});
+// Update Robots
+const inOutage = state.outageLeft > 0;
+const inUlt = state.ultLeft > 0;
+state.robots.forEach(r => {
+const moveSpeed = (inUlt ? 540 : inOutage ? 390 : 320) * (state.isPortrait ? 0.85 : 1);
+if (r.state === 'moving') {
+const dx = r.tx - r.x, dy = r.ty - r.y;
+const dist = Math.hypot(dx, dy);
+r.dustAcc += dt;
+if (r.dustAcc > 0.09) {
+r.dustAcc = 0;
+state.particles.push({
+x: r.x, y: r.y + 18, vx: (Math.random() - 0.5) * 20, vy: -8,
+r: 4 + Math.random() * 3, color: 'rgba(180,150,110,0.45)',
+life: 0.28, maxLife: 0.28, shape: 'circle', rot: 0, vrot: 0
+});
+}
+if (dist <= moveSpeed * dt + 4) {
+r.x = r.tx; r.y = r.ty;
+r.scaleX = 1.2; r.scaleY = 0.82;
+const d = state.desks[r.targetDeskId];
+if (d && d.task) {
+r.state = 'working';
+renderRoster();
+} else {
+r.state = 'returning'; r.targetDeskId = null;
+}
+} else {
+r.x += (dx / dist) * moveSpeed * dt;
+r.y += (dy / dist) * moveSpeed * dt;
+}
+} else if (r.state === 'working') {
+const d = state.desks[r.targetDeskId];
+if (!d || !d.task) {
+r.state = 'returning'; r.targetDeskId = null; renderRoster();
+} else {
+const isMatch = r.id === d.task.type;
+let spd = isMatch ? CFG.matchSpeedMult : 1.0;
+if (inOutage) spd *= CFG.outageSpeedBoost;
+if (inUlt) spd *= 2.8;
+d.task.workDone += dt * spd;
+r.tickAcc += dt * spd;
+if (r.tickAcc > 0.42) {
+r.tickAcc = 0;
+SFX.tick();
+spawnParticles(d.x + (Math.random() - 0.5) * 32, d.y - 6, [r.color, '#fde047'], 2, 55, 'circle');
+}
+if (d.task.workDone >= d.task.workNeeded) {
+completeTask(d, r);
+}
+}
+} else if (r.state === 'returning') {
+const dx = r.homeX - r.x, dy = r.homeY - r.y;
+const dist = Math.hypot(dx, dy);
+if (dist <= moveSpeed * 0.85 * dt + 3) {
+r.x = r.homeX; r.y = r.homeY;
+r.state = 'idle';
+renderRoster();
+} else {
+r.x += (dx / dist) * moveSpeed * 0.85 * dt;
+r.y += (dy / dist) * moveSpeed * 0.85 * dt;
+}
+}
+});
+// Particles & Floaters
+for (let i = state.particles.length - 1; i >= 0; i--) {
+const p = state.particles[i];
+p.life -= dt;
+if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; p.rot += p.vrot * dt;
+}
+for (let i = state.floaters.length - 1; i >= 0; i--) {
+const f = state.floaters[i];
+f.life -= dt;
+if (f.life <= 0) { state.floaters.splice(i, 1); continue; }
+f.y += f.vy * dt; f.vy *= 0.96;
+}
+syncHUD();
+}
+function roundRect(g, x, y, w, h, r) {
+const rr = Math.min(r, w / 2, h / 2);
+g.beginPath();
+g.moveTo(x + rr, y);
+g.arcTo(x + w, y, x + w, y + h, rr);
+g.arcTo(x + w, y + h, x, y + h, rr);
+g.arcTo(x, y + h, x, y, rr);
+g.arcTo(x, y, x + w, y, rr);
+g.closePath();
+}
+function drawMiniRobot(g, x, y, color, kind, sc, happy, blinking, glowGold) {
+g.save();
+g.translate(x, y);
+g.scale(sc || 1, sc || 1);
+// Outage/Ult Golden Aura
+if (glowGold) {
+g.save();
+g.fillStyle = 'rgba(250, 204, 21, 0.32)';
+g.beginPath(); g.arc(0, 0, 32, 0, Math.PI * 2); g.fill();
+g.strokeStyle = '#f59e0b'; g.lineWidth = 2.5;
+g.setLineDash([5, 4]);
+g.beginPath(); g.arc(0, 0, 30, 0, Math.PI * 2); g.stroke();
+g.restore();
+}
+// Shadow
+g.fillStyle = 'rgba(43, 33, 27, 0.18)';
+g.beginPath(); g.ellipse(0, 20, 18, 7, 0, 0, Math.PI * 2); g.fill();
+// Antenna / Ears by kind
+g.strokeStyle = '#2b211b'; g.lineWidth = 2.4;
+if (kind === 'blue') {
+// Quill pen antenna
+g.beginPath(); g.moveTo(0, -18); g.lineTo(0, -28); g.stroke();
+g.fillStyle = '#fde047';
+g.beginPath(); g.ellipse(5, -31, 9, 4.5, -0.45, 0, Math.PI * 2); g.fill(); g.stroke();
+} else if (kind === 'green') {
+// Cute cat ears
+g.fillStyle = color;
+g.beginPath(); g.moveTo(-15, -12); g.lineTo(-19, -26); g.lineTo(-6, -18); g.closePath(); g.fill(); g.stroke();
+g.beginPath(); g.moveTo(15, -12); g.lineTo(19, -26); g.lineTo(6, -18); g.closePath(); g.fill(); g.stroke();
+}
+// Main body
+g.fillStyle = color;
+if (kind === 'orange') {
+roundRect(g, -20, -20, 40, 38, 12); g.fill(); g.stroke();
+} else {
+roundRect(g, -19, -19, 38, 37, 17); g.fill(); g.stroke();
+}
+// Orange goggles on forehead
+if (kind === 'orange') {
+g.fillStyle = '#fff';
+g.beginPath(); g.arc(-8, -17, 6.5, 0, Math.PI * 2); g.fill(); g.stroke();
+g.beginPath(); g.arc(8, -17, 6.5, 0, Math.PI * 2); g.fill(); g.stroke();
+g.fillStyle = '#38bdf8';
+g.beginPath(); g.arc(-8, -17, 3.5, 0, Math.PI * 2); g.fill();
+g.beginPath(); g.arc(8, -17, 3.5, 0, Math.PI * 2); g.fill();
+}
+// Visor face
+g.fillStyle = '#1f2937';
+roundRect(g, -14, -10, 28, 16, 7); g.fill();
+// Eyes
+g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff'; g.lineWidth = 2.2; g.lineCap = 'round';
+if (happy) {
+g.beginPath(); g.arc(-6, -1, 3.5, Math.PI, 0); g.stroke();
+g.beginPath(); g.arc(6, -1, 3.5, Math.PI, 0); g.stroke();
+} else if (blinking) {
+g.beginPath(); g.moveTo(-9, -2); g.lineTo(-3, -2); g.moveTo(3, -2); g.lineTo(9, -2); g.stroke();
+} else {
+g.beginPath(); g.arc(-6, -2, 2.7, 0, Math.PI * 2); g.arc(6, -2, 2.7, 0, Math.PI * 2); g.fill();
+}
+// Cute cheek blush
+g.fillStyle = 'rgba(255, 180, 180, 0.55)';
+g.beginPath(); g.arc(-12, 4, 2.5, 0, Math.PI * 2); g.arc(12, 4, 2.5, 0, Math.PI * 2); g.fill();
+// Belly badge
+g.fillStyle = kind === 'green' ? '#fde047' : 'rgba(255,255,255,0.75)';
+g.beginPath(); g.arc(0, 11, 4, 0, Math.PI * 2); g.fill();
+g.restore();
+}
+function render() {
+const rect = stageWrap.getBoundingClientRect();
+ctx.clearRect(0, 0, rect.width, rect.height);
+// Outer warm wood fill
+ctx.fillStyle = '#eddab7';
+ctx.fillRect(0, 0, rect.width, rect.height);
+ctx.save();
+const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+ctx.translate(state.ox + sx, state.oy + sy);
+ctx.scale(state.scale, state.scale);
+const W = state.vw, H = state.vh;
+// 1. Sunlit Wooden Plank Floor
+ctx.fillStyle = '#f6ead4';
+ctx.fillRect(0, 0, W, H);
+const plankH = 38, plankW = 128;
+for (let y = 70; y < H; y += plankH) {
+const row = Math.floor(y / plankH);
+for (let x = -64; x < W + 64; x += plankW) {
+const px = x + (row % 2) * (plankW / 2);
+ctx.fillStyle = ((row + Math.floor(x / plankW)) % 2 === 0) ? '#f6ead4' : '#efe0c2';
+ctx.fillRect(px, y, plankW - 2, plankH - 2);
+}
+}
+// 2. Top Cream Wall + Sunlit Windows
+ctx.fillStyle = '#fff6e5';
+ctx.fillRect(0, 0, W, 72);
+ctx.fillStyle = '#d6b78b';
+ctx.fillRect(0, 68, W, 6);
+ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.5;
+ctx.beginPath(); ctx.moveTo(0, 74); ctx.lineTo(W, 74); ctx.stroke();
+// Windows casting diagonal warm sunlight
+const winXs = state.isPortrait ? [75, 225] : [170, 470, 740];
+winXs.forEach(wx => {
+ctx.fillStyle = '#bae6fd';
+roundRect(ctx, wx, 12, 92, 46, 8); ctx.fill(); ctx.stroke();
+ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+ctx.beginPath(); ctx.moveTo(wx + 46, 14); ctx.lineTo(wx + 46, 56); ctx.stroke();
+ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.2;
+// Diagonal sunbeam
+ctx.fillStyle = 'rgba(255, 245, 195, 0.28)';
+ctx.beginPath();
+ctx.moveTo(wx, 74); ctx.lineTo(wx + 92, 74);
+ctx.lineTo(wx + 148, 220); ctx.lineTo(wx + 46, 220);
+ctx.closePath(); ctx.fill();
+});
+// 3. Top-Right Wall Wi-Fi Router
+const rt = state.router;
+const isOut = state.outageLeft > 0;
+ctx.save();
+ctx.translate(rt.x, rt.y);
+ctx.fillStyle = isOut ? '#fee2e2' : '#ecfdf5';
+ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.2;
+roundRect(ctx, -38, -22, 76, 36, 10); ctx.fill(); ctx.stroke();
+ctx.font = '800 12px "PingFang SC", sans-serif';
+ctx.textAlign = 'center';
+ctx.fillStyle = isOut ? '#dc2626' : '#059669';
+ctx.fillText(isOut ? '⚡ 断网!' : '📶 Wi-Fi', 0, 1);
+if (isOut) {
+// Spark lines
+ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
+const t = performance.now() * 0.015;
+ctx.beginPath();
+ctx.moveTo(-24, -22); ctx.lineTo(-30 + Math.sin(t) * 4, -34);
+ctx.moveTo(22, -22); ctx.lineTo(29 + Math.cos(t) * 4, -34);
+ctx.stroke();
+}
+ctx.restore();
+// 4. Potted Plants
+state.plants.forEach(p => {
+ctx.save();
+ctx.translate(p.x, p.y);
+ctx.fillStyle = 'rgba(43,33,27,0.14)';
+ctx.beginPath(); ctx.ellipse(2, 10, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.2;
+ctx.beginPath(); ctx.arc(0, 4, p.r * 0.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+const sway = Math.sin(performance.now() * 0.002 + p.x) * 2;
+ctx.fillStyle = '#22c55e';
+for (let i = 0; i < 5; i++) {
+const a = (i / 5) * Math.PI * 2;
+ctx.beginPath();
+ctx.ellipse(Math.cos(a) * p.r * 0.55 + sway * 0.4, Math.sin(a) * p.r * 0.45 - 2, p.r * 0.48, p.r * 0.25, a, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+}
+ctx.restore();
+});
+// 5. Central 星湖 NPU 能量底座
+const hub = state.hub;
+ctx.save();
+ctx.translate(hub.x, hub.y);
+ctx.fillStyle = state.ultLeft > 0 ? '#fef08a' : (isOut ? '#fef3c7' : '#fffaf0');
+ctx.strokeStyle = (state.ultLeft > 0 || isOut) ? '#f59e0b' : '#2b211b';
+ctx.lineWidth = 3;
+ctx.beginPath(); ctx.arc(0, 0, hub.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.setLineDash([8, 6]);
+ctx.strokeStyle = isOut ? '#ea580c' : '#94a3b8'; ctx.lineWidth = 2;
+ctx.beginPath(); ctx.arc(0, 0, hub.r - 9, performance.now() * 0.001, performance.now() * 0.001 + Math.PI * 2); ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = '#78350f';
+ctx.font = '900 11px "PingFang SC", sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText(isOut ? '星湖 NPU 离线供电' : '星湖 NPU 底座', 0, hub.r + 15);
+ctx.restore();
+// 6. Corner "普通云端电脑" NPC Desk (Comedy Contrast!)
+drawCloudDesk(state.cloudDesk, isOut);
+// 7. 5 Player Work Desks
+state.desks.forEach(d => drawWorkDesk(d));
+// 8. Ultimate Golden Synergy Beams connecting all 3 robots
+if (state.ultLeft > 0 && state.robots.length === 3) {
+ctx.save();
+ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 5;
+ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12;
+ctx.beginPath();
+ctx.moveTo(state.robots[0].x, state.robots[0].y);
+ctx.lineTo(state.robots[1].x, state.robots[1].y);
+ctx.lineTo(state.robots[2].x, state.robots[2].y);
+ctx.closePath(); ctx.stroke();
+ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+ctx.stroke();
+ctx.restore();
+}
+// 9. Drag Elastic Dashed Arrow Preview
+if (state.dragging) {
+const rb = state.robots.find(r => r.id === state.dragging.robotId);
+if (rb) {
+ctx.save();
+ctx.strokeStyle = rb.color; ctx.lineWidth = 4; ctx.setLineDash([8, 6]);
+ctx.beginPath();
+ctx.moveTo(rb.x, rb.y);
+const mx = (rb.x + state.dragging.x) * 0.5;
+const my = Math.min(rb.y, state.dragging.y) - 36;
+ctx.quadraticCurveTo(mx, my, state.dragging.x, state.dragging.y);
+ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = rb.color;
+ctx.beginPath(); ctx.arc(state.dragging.x, state.dragging.y, 7, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+}
+// 10. Draw Robots sorted by Y
+const sortedBots = state.robots.slice().sort((a, b) => a.y - b.y);
+sortedBots.forEach(r => {
+const bounce = r.state === 'moving' ? Math.abs(Math.sin(r.bobPhase)) * 7
+: r.state === 'working' ? Math.abs(Math.sin(r.bobPhase)) * 4
+: Math.sin(r.bobPhase) * 2;
+const sxBot = r.scaleX * (r.state === 'moving' ? 1 + Math.sin(r.bobPhase * 2) * 0.06 : 1);
+const syBot = r.scaleY * (r.state === 'moving' ? 1 - Math.sin(r.bobPhase * 2) * 0.06 : 1);
+ctx.save();
+ctx.translate(r.x, r.y - bounce);
+ctx.scale(sxBot, syBot);
+const glow = state.outageLeft > 0 || state.ultLeft > 0;
+drawMiniRobot(ctx, 0, 0, r.color, r.id, state.isPortrait ? 0.92 : 1.05, r.happyTimer > 0 || r.state === 'working', r.blinkTimer < 0, glow);
+ctx.restore();
+// Outage NPU halo tag
+if (state.outageLeft > 0 && state.phase === 'playing') {
+ctx.save();
+ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 1.8;
+roundRect(ctx, r.x - 42, r.y - 48, 84, 18, 9); ctx.fill(); ctx.stroke();
+ctx.fillStyle = '#92400e'; ctx.font = '900 10px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+ctx.fillText('本地 NPU 1.5×', r.x, r.y - 35);
+ctx.restore();
+}
+// Selection ring
+if (state.selectedRobotId === r.id) {
+ctx.save();
+ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+ctx.beginPath(); ctx.arc(r.x, r.y, 28, 0, Math.PI * 2); ctx.stroke();
+ctx.restore();
+}
+});
+// 11. First-Task Onboarding Pointer (auto disappears after 1st task done)
+if (state.phase === 'playing' && !state.firstTaskDone) {
+const firstDesk = state.desks.find(d => d.task && !d.assignedRobotId);
+if (firstDesk) {
+const bob = Math.sin(performance.now() * 0.008) * 7;
+ctx.save();
+ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
+ctx.fillText('👆', firstDesk.x + 38, firstDesk.y + 42 + bob);
+ctx.fillStyle = '#2b211b';
+roundRect(ctx, firstDesk.x - 62, firstDesk.y + 48, 124, 22, 11); ctx.fill();
+ctx.fillStyle = '#fde047'; ctx.font = '900 11px "PingFang SC", sans-serif';
+ctx.fillText('点我直接派单！', firstDesk.x, firstDesk.y + 63);
+ctx.restore();
+}
+}
+// 12. Particles
+state.particles.forEach(p => {
+ctx.save();
+ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+ctx.translate(p.x, p.y);
+ctx.rotate(p.rot);
+ctx.fillStyle = p.color;
+if (p.shape === 'confetti') {
+ctx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
+} else {
+ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+}
+ctx.restore();
+});
+// 13. Floating Pop Texts
+state.floaters.forEach(f => {
+ctx.save();
+ctx.globalAlpha = Math.min(1, (f.life / f.maxLife) * 1.4);
+ctx.font = '900 ' + f.size + 'px "PingFang SC", sans-serif';
+ctx.textAlign = 'center';
+ctx.lineWidth = 4; ctx.strokeStyle = '#fff9ef';
+ctx.strokeText(f.text, f.x, f.y);
+ctx.fillStyle = f.color;
+ctx.fillText(f.text, f.x, f.y);
+ctx.restore();
+});
+// 14. Comic Event Banner (Top-Center inside Canvas)
+if (state.bannerTimer > 0 && state.phase === 'playing') {
+ctx.save();
+const bw = Math.min(W - 32, 430);
+const bx = (W - bw) * 0.5, by = 14;
+ctx.fillStyle = state.bannerColor;
+ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 3;
+roundRect(ctx, bx, by, bw, 52, 16); ctx.fill(); ctx.stroke();
+ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+ctx.font = '900 16px "PingFang SC", sans-serif';
+ctx.fillText(state.bannerText, W * 0.5, by + 23);
+ctx.font = '700 12px "PingFang SC", sans-serif';
+ctx.fillStyle = '#fef9c3';
+ctx.fillText(state.bannerSub, W * 0.5, by + 42);
+ctx.restore();
+}
+ctx.restore();
+}
+function drawWorkDesk(d) {
+const isHover = (state.dragging && state.dragging.hoverDeskId === d.id) || state.hoverDeskId === d.id;
+const sc = 1 + d.popAnim * 0.08 + (isHover && d.task ? 0.045 : 0);
+ctx.save();
+ctx.translate(d.x, d.y);
+ctx.scale(sc, sc);
+// Shadow
+ctx.fillStyle = 'rgba(43,33,27,0.14)';
+roundRect(ctx, -d.w / 2 + 4, -d.h / 2 + 8, d.w, d.h, 16); ctx.fill();
+// Desk front edge + top surface
+ctx.fillStyle = '#d9b584'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.5;
+roundRect(ctx, -d.w / 2, -d.h / 2 + 6, d.w, d.h, 15); ctx.fill(); ctx.stroke();
+ctx.fillStyle = d.flash > 0 ? '#fef08a' : '#fffaf0';
+roundRect(ctx, -d.w / 2, -d.h / 2, d.w, d.h - 6, 15); ctx.fill(); ctx.stroke();
+// Cute Laptop + Coffee Cup props
+ctx.fillStyle = '#cbd5e1';
+roundRect(ctx, -26, -18, 52, 26, 5); ctx.fill(); ctx.stroke();
+ctx.fillStyle = d.task ? d.task.color : '#e2e8f0';
+roundRect(ctx, -22, -14, 44, 18, 3); ctx.fill();
+// Coffee cup
+ctx.fillStyle = '#fb923c';
+ctx.beginPath(); ctx.arc(d.w / 2 - 22, 6, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+// Desk label
+ctx.fillStyle = '#8b735b'; ctx.font = '800 11px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+ctx.fillText(d.label, 0, d.h / 2 - 14);
+// Task Bubble & Bars
+if (d.task) {
+const t = d.task;
+const urgent = t.timeLeft / t.maxTime < 0.32;
+const pulse = urgent ? Math.sin(performance.now() * 0.018) * 3 : 0;
+// Hover highlight ring
+if (isHover) {
+ctx.strokeStyle = t.color; ctx.lineWidth = 4;
+roundRect(ctx, -d.w / 2 - 5, -d.h / 2 - 5, d.w + 10, d.h + 10, 18); ctx.stroke();
+}
+// Task Speech Bubble above desk
+const bw = Math.max(114, d.w - 16), bh = 38;
+const bx = -bw / 2, by = -d.h / 2 - 36 + pulse;
+ctx.fillStyle = t.light; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.4;
+roundRect(ctx, bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
+// Color dot
+ctx.fillStyle = t.color;
+ctx.beginPath(); ctx.arc(bx + 15, by + 15, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+// Task title
+ctx.fillStyle = '#2b211b'; ctx.font = '900 13px "PingFang SC", sans-serif'; ctx.textAlign = 'left';
+ctx.fillText(t.title, bx + 27, by + 19);
+// Urgency timer bar inside bubble bottom
+const pctTime = Math.max(0, t.timeLeft / t.maxTime);
+ctx.fillStyle = '#e5e7eb';
+roundRect(ctx, bx + 8, by + 27, bw - 16, 6, 3); ctx.fill();
+ctx.fillStyle = pctTime > 0.5 ? '#22c55e' : (pctTime > 0.3 ? '#f59e0b' : '#ef4444');
+roundRect(ctx, bx + 8, by + 27, Math.max(4, (bw - 16) * pctTime), 6, 3); ctx.fill();
+// Work Progress Bar (when robot is working)
+if (t.workDone > 0) {
+const wp = Math.min(1, t.workDone / t.workNeeded);
+ctx.fillStyle = '#2b211b';
+roundRect(ctx, -d.w / 2 + 10, 12, d.w - 20, 12, 6); ctx.fill();
+ctx.fillStyle = t.color;
+roundRect(ctx, -d.w / 2 + 12, 14, Math.max(6, (d.w - 24) * wp), 8, 4); ctx.fill();
+}
+// Drag match preview pill
+if (state.dragging && state.dragging.hoverDeskId === d.id) {
+const isMatch = state.dragging.robotId === t.type;
+ctx.fillStyle = isMatch ? '#fde047' : '#fff';
+roundRect(ctx, -40, by - 22, 80, 19, 9); ctx.fill(); ctx.stroke();
+ctx.fillStyle = isMatch ? '#b45309' : '#4b5563';
+ctx.font = '900 11px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+ctx.fillText(isMatch ? '专长 2×!' : '可支援 1×', 0, by - 9);
+}
+}
+ctx.restore();
+}
+function drawCloudDesk(cd, isOut) {
+ctx.save();
+ctx.translate(cd.x, cd.y);
+// Shadow
+ctx.fillStyle = 'rgba(43,33,27,0.12)';
+roundRect(ctx, -cd.w / 2 + 3, -cd.h / 2 + 6, cd.w, cd.h, 14); ctx.fill();
+// Grayish office desk
+ctx.fillStyle = '#d1d5db'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.3;
+roundRect(ctx, -cd.w / 2, -cd.h / 2, cd.w, cd.h, 14); ctx.fill(); ctx.stroke();
+// Monitor
+ctx.fillStyle = isOut ? '#111827' : '#e0f2fe';
+roundRect(ctx, -34, -26, 68, 36, 6); ctx.fill(); ctx.stroke();
+if (isOut) {
+// Spinning white loader + 404 + sweat drop!
+const ang = performance.now() * 0.008;
+ctx.strokeStyle = '#f87171'; ctx.lineWidth = 3;
+ctx.beginPath(); ctx.arc(-14, -8, 7, ang, ang + Math.PI * 1.3); ctx.stroke();
+ctx.fillStyle = '#fca5a5'; ctx.font = '900 12px monospace'; ctx.textAlign = 'center';
+ctx.fillText('404', 12, -4);
+// Sweat drop
+ctx.fillStyle = '#38bdf8';
+const sw = (performance.now() * 0.03) % 10;
+ctx.beginPath(); ctx.arc(40, -18 + sw, 4, 0, Math.PI * 2); ctx.fill();
+// Comic speech bubble
+ctx.fillStyle = '#fee2e2'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2;
+roundRect(ctx, -58, -cd.h / 2 - 28, 116, 24, 10); ctx.fill(); ctx.stroke();
+ctx.fillStyle = '#b91c1c'; ctx.font = '900 11px "PingFang SC", sans-serif';
+ctx.fillText('⏳ 断网了… 404', 0, -cd.h / 2 - 12);
+} else {
+// Slow progress bar
+ctx.fillStyle = '#94a3b8';
+roundRect(ctx, -24, -12, 48, 8, 4); ctx.fill();
+ctx.fillStyle = '#60a5fa';
+roundRect(ctx, -24, -12, Math.max(4, 48 * state.cloudProgress), 8, 4); ctx.fill();
+}
+ctx.fillStyle = '#4b5563'; ctx.font = '800 11px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+ctx.fillText('普通云端电脑(NPC)', 0, cd.h / 2 - 11);
+ctx.restore();
+}
+function toVirtual(clientX, clientY) {
+const rect = canvas.getBoundingClientRect();
+return {
+x: (clientX - rect.left - state.ox) / state.scale,
+y: (clientY - rect.top - state.oy) / state.scale
+};
+}
+function findDeskAt(vx, vy) {
+for (const d of state.desks) {
+if (vx >= d.x - d.w / 2 - 10 && vx <= d.x + d.w / 2 + 10 &&
+vy >= d.y - d.h / 2 - 42 && vy <= d.y + d.h / 2 + 10) {
+return d;
+}
+}
+return null;
+}
+function findRobotAt(vx, vy) {
+for (const r of state.robots) {
+if (Math.hypot(vx - r.x, vy - r.y) <= 34) return r;
+}
+return null;
+}
+canvas.addEventListener('pointerdown', (e) => {
+if (state.phase !== 'playing' || state.paused) return;
+canvas.setPointerCapture(e.pointerId);
+const p = toVirtual(e.clientX, e.clientY);
+// 1. Check robot drag start
+const rb = findRobotAt(p.x, p.y);
+if (rb && (rb.state === 'idle' || rb.state === 'returning')) {
+state.dragging = { robotId: rb.id, x: p.x, y: p.y, hoverDeskId: null };
+state.selectedRobotId = rb.id;
+SFX.pop();
+renderRoster();
+return;
+}
+// 2. One-tap desk auto-dispatch!
+const dk = findDeskAt(p.x, p.y);
+if (dk && dk.task) {
+smartDispatchDesk(dk);
+}
+});
+canvas.addEventListener('pointermove', (e) => {
+const p = toVirtual(e.clientX, e.clientY);
+const dk = findDeskAt(p.x, p.y);
+state.hoverDeskId = dk ? dk.id : null;
+if (state.dragging) {
+state.dragging.x = p.x;
+state.dragging.y = p.y;
+state.dragging.hoverDeskId = dk && dk.task ? dk.id : null;
+}
+});
+function endDrag(e) {
+if (!state.dragging) return;
+const p = toVirtual(e.clientX, e.clientY);
+const dk = findDeskAt(p.x, p.y);
+const rb = state.robots.find(r => r.id === state.dragging.robotId);
+state.dragging = null;
+if (rb && dk && dk.task) {
+dispatchRobotToDesk(rb, dk);
+}
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', () => { state.dragging = null; });
+document.getElementById('btnStart').addEventListener('click', startGame);
+document.getElementById('btnReplay').addEventListener('click', startGame);
+btnUlt.addEventListener('click', triggerUltimate);
+function openSell() {
+state.paused = true;
+sellOverlay.classList.remove('hidden');
+}
+function closeSell() {
+sellOverlay.classList.add('hidden');
+state.paused = false;
+}
+document.getElementById('btnSell').addEventListener('click', openSell);
+document.getElementById('btnResSell').addEventListener('click', openSell);
+document.getElementById('btnCloseSell').addEventListener('click', closeSell);
+document.getElementById('btnCloseSell2').addEventListener('click', closeSell);
+document.getElementById('btnSaveBadge').addEventListener('click', () => {
+const bc = document.getElementById('badgeCanvas');
+const a = document.createElement('a');
+a.download = 'xingrui-office-badge.png';
+a.href = bc.toDataURL('image/png');
+a.click();
+});
+document.getElementById('btnDemoDraw').addEventListener('click', () => {
+const r = Math.random();
+const pick = r < 0.10 ? CFG.demoPerks[2] : (r < 0.45 ? CFG.demoPerks[1] : CFG.demoPerks[0]);
+document.getElementById('perkText').textContent = '🎉 演示抽中：' + pick.reward + '（演示用，非真实发奖）';
+SFX.ultimate();
+});
+window.addEventListener('keydown', (e) => {
+if (e.code === 'Space' && state.phase === 'playing' && !state.paused) {
+e.preventDefault();
+triggerUltimate();
+}
+});
+/* Expose lightweight debug/test hooks for automated QA */
+window.__OFFICE_TEST__ = {
+getState: () => ({
+phase: state.phase, score: state.score, combo: state.combo,
+completed: state.completed, outageLeft: state.outageLeft,
+energy: state.energy, ultLeft: state.ultLeft,
+activeTasks: state.desks.filter(d => d.task).map(d => ({ id: d.id, x: d.x, y: d.y, type: d.task.type, assigned: d.assignedRobotId })),
+robots: state.robots.map(r => ({ id: r.id, state: r.state, x: r.x, y: r.y })),
+scale: state.scale, ox: state.ox, oy: state.oy
+}),
+forceOutage: () => { state.outageLeft = CFG.outageDurationSec; showBanner('💥 全楼断网潮！', '云端电脑 404 瘫痪 · 本地 NPU 断网照跑 1.5×！', '#ef4444', 3.6); },
+fillEnergy: () => { state.energy = 100; syncHUD(); },
+finishNow: () => { finishGame(); }
+};
+initRobots();
+resizeCanvas();
+renderRoster();
+window.addEventListener('resize', resizeCanvas);
+let lastTs = performance.now();
+function frame(ts) {
+const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+lastTs = ts;
+update(dt);
+render();
+requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 })();
 </script>
-<script src="../compliance-ui.js"></script>
 </body>
 </html>

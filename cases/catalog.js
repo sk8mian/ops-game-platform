@@ -17,6 +17,20 @@ window.CASE_TYPE_MAP = [
 
 window.CASE_CATALOG = [
   {
+    id: 'c-agentic', title: '胡闹办公室：端侧小分队（2027 星湖 Agentic AI 标杆示例）', goal: 'AI PC / Agentic AI 本地 NPU 端侧算力',
+    type: '明亮卡通俯视角 · 派单动作策略', platform: 'h5', platformLabel: 'H5 / 微信传播 / B站Toy纯净',
+    viral: '全楼断网云端 404 vs 本地 NPU 照跑 + 可爱工牌战报 PNG', effort: '中（明亮木质卡通 + 弹性手感 + 欢快音效）',
+    why: '彻底告别暗黑面板风！用《胡闹厨房》式的明亮日间卡通办公室和 3 只萌系本地 NPU 小机器人，让玩家在「全楼断网时云端电脑转圈 404、我方端侧小分队照常 1.5× 狂飙」的喜剧反差里 3 秒秒懂 AI PC 卖点。',
+    play: '3 秒上手双操作：直接点任务桌自动派单，或按住蓝宝（写作）/ 橙宝（创作）/ 绿宝（代码）拖到对应工位！同色专长 2× 极速 + 五声音阶连击，攒满 NPU 能量一键触发 6 秒全员协同狂飙！',
+    ops: '规则与卖点文案集中在 window.GAME_CONFIG，支持四平台一键切换（H5 / B站Toy纯净 / 抖音 / 微信）。局末自动把战绩翻译为星湖 3 大卖点并生成零隐私卡通工牌 PNG；前端示例权益标明演示用，B站 Toy 自动隐藏。',
+    kpi: '3 秒首单转化率、75 秒完局率、工牌战报保存率、复玩率',
+    need: '正式品牌视觉替换与服务端防刷发奖（如需抽奖）',
+    todo: '【待填】正式产品卖点口径与联名工牌底图。',
+    playable: '真实可玩（明亮卡通标杆重做）',
+    ship: '纯静态零外链单页（< 65 KB），手机竖屏与电脑宽屏自适应布局，内置欢快 Web Audio 合成音效。',
+    href: 'cases/c-agentic.html', thumb: 'cases/thumbs/c-agentic.png'
+  },
+  {
     id: 'c-boss', title: '极寒超频：过载核心（2027 星湖代号示例 / 3A 质感）', goal: '星湖游戏本 · 高帧/散热/睿频',
     type: '3D 动作 / 温控 Boss 战', platform: 'h5', platformLabel: 'H5 / B站Toy纯净版',
     viral: '极寒冷却波压温 + 2.0× 睿频破防高光榜', effort: '高（3A Bloom 管线 + 程序化音效）',
@@ -29,20 +43,6 @@ window.CASE_CATALOG = [
     playable: '真实可玩（3A 质感升级）',
     ship: '全离线单页运行（零外部 CDN）。前端示例权益仅供演示用，正式活动需后端防刷；B站 Toy 可切纯净打分版。',
     href: 'cases/c-boss.html', thumb: 'cases/thumbs/c-boss.png'
-  },
-  {
-    id: 'c-agentic', title: '断网 72 小时：端侧代理（2027 星湖 Agentic AI 示例）', goal: 'AI PC / Agentic AI 端侧算力',
-    type: 'Agentic AI 策略推演 + 战报海报', platform: 'h5', platformLabel: 'H5 / 微信传播 / B站Toy纯净',
-    viral: '5 轮断网危机 + Canvas 电影级专属战报海报', effort: '中（战术终端数据流 + 实时海报生成）',
-    why: '用「全城断网、云端 AI 瘫痪、只有星湖本地 NPU 能跑多智能体」的剧情反差，让用户秒懂 Agentic AI 与 AI PC 离线算力价值，零硬广说教。',
-    play: '每轮将 6 块本地 NPU 算力分配给 Scout（情报）/ Forge（生成）/ Shield（调度与控电）三个代理，选择调度策略并观看 3 步 Agentic 工作流实时推进，5 轮后生成专属战报 PNG。',
-    ops: '规则集中在 window.GAME_CONFIG，支持四平台模式切换（H5 / B站Toy / 抖音 / 微信）。海报零个人信息收集，分享不发奖；前端示例权益标明演示用。',
-    kpi: '完局率、海报生成与保存率、多策略复玩率',
-    need: '正式活动剧情文案与品牌视觉替换',
-    todo: '【待填】正式产品卖点口径与联名海报底图。',
-    playable: '真实可玩（离线端侧海报）',
-    ship: '纯静态零外链单页（~40 KB），适配独立 H5、微信生态传播与 B站 Toy 纯净模式。',
-    href: 'cases/c-agentic.html', thumb: 'cases/thumbs/c-agentic.png'
   },
   {
     id: 'c-silent', title: '静默巡航：36H 满电突围（2027 星湖轻薄本示例）', goal: '轻薄本 · 36H 续航 / 静音 / 双核',
