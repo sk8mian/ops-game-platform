@@ -1,39 +1,496 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta charset="UTF-8"/>
 <meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#04070f"/>
+<title>极寒超频：过载核心 · 芯锐星湖 3A 3D Boss 战</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
 <link rel="icon" href="../favicon.ico" sizes="any"/>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<meta name="theme-color" content="#050816"/>
-<title>案例</title>
-<script src="../brand-vi.js" data-game="c-boss"></script>
-<link rel="stylesheet" href="case-shell.css"/>
+<style>
+  :root{
+    --bg:#04070f; --panel:rgba(8,14,26,.82); --line:rgba(0,240,255,.28);
+    --cyan:#00f0ff; --ice:#66f7ff; --amber:#ffb020; --red:#ff2e55; --mint:#46ffb8; --txt:#e8f4ff; --muted:#8fa6c2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+  body{display:flex;flex-direction:column;min-height:100vh}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:rgba(6,11,22,.94);border-bottom:1px solid rgba(0,240,255,.18);font-size:12px;flex:none;z-index:20}
+  .topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .topbar a{color:#9ed8ff;text-decoration:none;white-space:nowrap}
+  .topbar a:hover{color:#fff}
+  .brand-tag{font-weight:700;letter-spacing:.05em;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar-right{display:flex;align-items:center;gap:6px;flex:none}
+  .pill-btn{background:rgba(20,34,58,.85);border:1px solid rgba(0,240,255,.32);color:var(--txt);border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;white-space:nowrap}
+  .pill-btn.active{background:rgba(0,240,255,.22);border-color:var(--cyan);color:#fff}
+  .stage-wrap{position:relative;flex:1;width:100%;min-height:540px;overflow:hidden;background:#04070f}
+  #stage3d{position:absolute;inset:0;width:100%;height:100%}
+  #screenFlash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .28s ease-out;z-index:12}
+  #floatLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:11}
+  .dmg-pop{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:15px;text-shadow:0 2px 10px rgba(0,0,0,.9);animation:popUp .62s ease-out forwards;white-space:nowrap}
+  @keyframes popUp{0%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-150%) scale(.88)}}
 
-<style></style>
+  /* 战斗 HUD */
+  .hud{position:absolute;inset:0;pointer-events:none;z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
+  .hud.hide{display:none}
+  .hud-top{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+  .boss-bar-wrap{width:min(540px,100%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;backdrop-filter:blur(8px)}
+  .boss-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:5px;gap:8px}
+  .boss-name{font-weight:800;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .phase-chip{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(0,240,255,.16);border:1px solid var(--cyan);color:var(--cyan);white-space:nowrap}
+  .bar-track{width:100%;height:9px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+  .bar-fill{height:100%;width:100%;background:linear-gradient(90deg,#00f0ff,#46ffb8);transition:width .08s linear}
+  .shield-track{width:100%;height:5px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin-top:5px}
+  .shield-fill{height:100%;width:100%;background:linear-gradient(90deg,#ffd84a,#ff9b20);transition:width .08s linear}
+  .hud-meta{width:min(540px,100%);display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted);background:rgba(6,11,22,.62);padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
+  .hud-meta b{color:#fff}
+
+  /* 阶段/极寒冷却提示条：固定在 hud-top 下方充足安全间距处，绝不遮挡连击与破防状态行 */
+  #phaseBanner{position:absolute;top:158px;left:50%;transform:translateX(-50%);padding:7px 18px;border-radius:999px;background:rgba(6,12,24,.92);border:1px solid var(--cyan);font-size:12px;font-weight:800;letter-spacing:.06em;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:13;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #phaseBanner.show{opacity:1}
+
+  .hud-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;width:100%}
+  .player-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:215px;backdrop-filter:blur(8px)}
+  .hp-hearts{display:flex;gap:5px;margin-bottom:7px}
+  .hp-pip{width:20px;height:7px;border-radius:3px;background:var(--mint);box-shadow:0 0 8px rgba(70,255,184,.5)}
+  .hp-pip.off{background:rgba(255,255,255,.12);box-shadow:none}
+  .ult-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px;gap:8px}
+  .ult-track{width:100%;height:7px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+  .ult-fill{height:100%;width:35%;background:linear-gradient(90deg,#00c8ff,#46ffb8);transition:width .1s}
+  .temp-wrap{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.08)}
+  .temp-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px;gap:8px}
+  .temp-val{font-weight:800;color:var(--ice)}
+  .temp-val.warn{color:var(--red);animation:pulseWarn .55s infinite alternate}
+  @keyframes pulseWarn{from{opacity:1}to{opacity:.45}}
+  .temp-track{width:100%;height:6px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+  .temp-fill{height:100%;width:42%;background:linear-gradient(90deg,#66f7ff,#46ffb8);transition:width .1s,background .2s}
+  .desktop-keys{background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+  .desktop-keys kbd{background:rgba(255,255,255,.1);color:#fff;padding:1px 6px;border-radius:4px;font-family:inherit;margin-right:3px}
+
+  /* 手机触控层 */
+  .touch-layer{position:absolute;inset:0;pointer-events:none;z-index:11;display:none}
+  .joy-zone{position:absolute;left:12px;bottom:14px;width:132px;height:132px;border-radius:50%;background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.28);pointer-events:auto;touch-action:none}
+  .joy-knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(0,240,255,.32);border:1.5px solid var(--cyan);box-shadow:0 0 14px rgba(0,240,255,.45)}
+  .touch-actions{position:absolute;right:12px;bottom:16px;display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+  .t-btn{width:62px;height:62px;border-radius:50%;border:1.5px solid var(--cyan);background:rgba(8,18,34,.82);color:#fff;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none}
+  .t-btn.ult{width:72px;height:72px;border-color:var(--amber);color:var(--amber)}
+  .t-btn.ult.ready{background:rgba(255,176,32,.24);box-shadow:0 0 18px rgba(255,176,32,.55);color:#fff}
+
+  /* 电影感标题、卖点弹层与结算遮罩 */
+  .overlay{position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 42%,rgba(6,16,32,.32),rgba(3,6,14,.86))}
+  .overlay.hide{display:none}
+  .card{width:min(480px,100%);background:rgba(8,14,26,.9);border:1px solid rgba(0,240,255,.35);border-radius:16px;padding:22px 20px;backdrop-filter:blur(12px);box-shadow:0 18px 48px rgba(0,0,0,.6)}
+  .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--cyan);font-weight:700;margin-bottom:6px}
+  .card h1{font-size:24px;line-height:1.2;margin-bottom:8px;letter-spacing:.03em}
+  .card p.sub{font-size:13px;line-height:1.55;color:var(--muted);margin-bottom:14px}
+  .cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .cfg-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px}
+  .cfg-box label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+  .seg{display:flex;gap:4px}
+  .seg button{flex:1;padding:5px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--muted);font-size:11px;cursor:pointer}
+  .seg button.on{background:rgba(0,240,255,.22);border-color:var(--cyan);color:#fff;font-weight:700}
+  .cta{width:100%;padding:12px 16px;border-radius:10px;border:0;background:linear-gradient(90deg,#00d4ff,#46ffb8);color:#04101d;font-size:15px;font-weight:900;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 24px rgba(0,240,255,.35)}
+  .cta:active{transform:scale(.98)}
+  .cta-sub{width:100%;margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.08);color:#bcefff;font-size:12px;font-weight:700;cursor:pointer}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+  .stat-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px}
+  .stat-item span{display:block;font-size:11px;color:var(--muted)}
+  .stat-item b{font-size:16px;color:#fff}
+  .demo-reward{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.32);font-size:12px;line-height:1.5;color:#ffe2a8}
+  .demo-reward.hide{display:none}
+  .pure-note{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.28);font-size:12px;line-height:1.5;color:#c9f6ff}
+  .pure-note.hide{display:none}
+  .spec-list{display:flex;flex-direction:column;gap:8px;margin:12px 0 16px}
+  .spec-item{background:rgba(255,255,255,.04);border:1px solid rgba(0,240,255,.2);border-radius:10px;padding:10px 12px}
+  .spec-item b{display:block;font-size:13px;color:var(--ice);margin-bottom:3px}
+  .spec-item p{font-size:12px;color:var(--muted);line-height:1.5}
+  .tiny-note{margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5}
+
+  @media (max-width:720px){
+    .topbar{padding:6px 10px}
+    .brand-tag{max-width:132px;font-size:11px}
+    .pill-btn{padding:4px 8px;font-size:10px}
+    .desktop-keys{display:none}
+    .touch-layer.active{display:block}
+    .hud{padding:10px}
+    #phaseBanner{top:166px;font-size:11px;padding:6px 14px}
+    .player-panel{min-width:168px;padding:7px 9px;margin-bottom:144px}
+    .card h1{font-size:20px}
+  }
+</style>
 </head>
 <body>
-<div id="app"><div id="boot" class="cs-pad" style="align-items:center;justify-content:center;min-height:420px;gap:12px"><p>3D 资源较大，点击后再加载试玩。</p><button class="cs-cta" id="bootBtn" type="button">开始试玩</button></div><iframe id="play" title="芯锐 3D 闯关试玩" allow="clipboard-write" hidden></iframe></div>
-<script src="../ops-config.js"></script>
-<script src="sandbox.js"></script>
-<script src="../ops-engine.js"></script>
-<script src="../ops-ui.js"></script>
-<script src="catalog.js"></script>
-<script src="case-shell.js"></script>
+<header class="topbar" id="topBar">
+  <div class="topbar-left">
+    <a id="backLink" href="../cases.html">← 案例库</a>
+    <span class="brand-tag">极寒超频：过载核心 · 芯锐星湖 NOVA-X</span>
+  </div>
+  <div class="topbar-right">
+    <button type="button" class="pill-btn" id="specBtn">星湖卖点</button>
+    <button type="button" class="pill-btn" id="modeBtn">模式：标准 H5</button>
+    <button type="button" class="pill-btn" id="muteBtn">音效：开</button>
+  </div>
+</header>
 
+<div class="stage-wrap">
+  <div id="stage3d"></div>
+  <div id="screenFlash"></div>
+  <div id="floatLayer"></div>
+  <div id="phaseBanner"></div>
+
+  <!-- 实战 HUD -->
+  <div class="hud hide" id="hud">
+    <div class="hud-top">
+      <div class="boss-bar-wrap">
+        <div class="boss-head">
+          <span class="boss-name">NOVA-09 · 热穹过载核心（示例 Boss）</span>
+          <span class="phase-chip" id="phaseChip">PHASE 01</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="bossHpFill"></div></div>
+        <div class="shield-track"><div class="shield-fill" id="bossShieldFill"></div></div>
+      </div>
+      <div class="hud-meta" id="hudMeta">
+        <span>得分 <b id="scoreVal">0</b></span>
+        <span>连击 <b id="comboVal">0</b>x</span>
+        <span>破防状态 <b id="breakVal">护盾激活</b></span>
+        <span>FPS <b id="fpsVal">60</b></span>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="player-panel">
+        <div class="hp-hearts" id="hpPips"></div>
+        <div class="ult-row"><span>满血睿频 [Q / 右键]</span><b id="ultPct">35%</b></div>
+        <div class="ult-track"><div class="ult-fill" id="ultFill"></div></div>
+        <div class="temp-wrap">
+          <div class="temp-row"><span id="tempLabel">核心温度 · 正常</span><b class="temp-val" id="tempVal">42°C</b></div>
+          <div class="temp-track"><div class="temp-fill" id="tempFill"></div></div>
+        </div>
+      </div>
+      <div class="desktop-keys">
+        <span><kbd>WASD</kbd>移动</span>
+        <span><kbd>左键</kbd>连射</span>
+        <span><kbd>Space</kbd>无敌冲刺</span>
+        <span><kbd>Q / 右键</kbd>满血睿频</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手机竖屏触控层 -->
+  <div class="touch-layer" id="touchLayer">
+    <div class="joy-zone" id="joyZone"><div class="joy-knob" id="joyKnob"></div></div>
+    <div class="touch-actions">
+      <button type="button" class="t-btn" id="btnDash">冲刺</button>
+      <button type="button" class="t-btn ult" id="btnUlt">睿频<span id="btnUltPct" style="font-size:10px">35%</span></button>
+    </div>
+  </div>
+
+  <!-- 电影感标题界面 -->
+  <div class="overlay" id="titleOverlay">
+    <div class="card">
+      <div class="eyebrow">XINRUI · NOVA-X（示例代号）· 3A WEBGL</div>
+      <h1>极寒超频：过载核心</h1>
+      <p class="sub">2027 星湖游戏本概念演示（影射品牌「芯锐」）。连射与大招会推高机身温度，超过 85°C 触发降频预警；击毁能源柱释放「极寒冷却波」瞬间降温 35°C 并削减 Boss 破防条，打出 2.0× 满血睿频暴击！</p>
+      <div class="cfg-grid">
+        <div class="cfg-box">
+          <label>战斗难度</label>
+          <div class="seg" id="diffSeg">
+            <button type="button" data-v="standard" class="on">标准</button>
+            <button type="button" data-v="hardcore">极限</button>
+          </div>
+        </div>
+        <div class="cfg-box">
+          <label>渲染画质（含 Bloom）</label>
+          <div class="seg" id="qualSeg">
+            <button type="button" data-v="high" class="on">高画质</button>
+            <button type="button" data-v="medium">流畅</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="cta" id="startBtn">启动极寒超频</button>
+      <button type="button" class="cta-sub" id="titleSpecBtn">查看星湖架构卖点（示例）</button>
+      <p class="tiny-note">规则与四平台模式集中在 <code>window.GAME_CONFIG</code>；不收集个人信息。右上角可切换 H5 / B站Toy纯净 / 抖音 / 微信模式。</p>
+    </div>
+  </div>
+
+  <!-- 星湖架构卖点（示例）弹层 -->
+  <div class="overlay hide" id="specOverlay">
+    <div class="card">
+      <div class="eyebrow">ARCHITECTURE BRIEF · 示例文案</div>
+      <h1>星湖 / NOVA-X 卖点映射（示例）</h1>
+      <div class="spec-list">
+        <div class="spec-item">
+          <b>01 · 高帧爆发渲染（UnrealBloom + ACES 电影调色）</b>
+          <p>全离线 WebGL2 管线稳帧运行，三阶段动态光影与 3D 粒子对应星湖平台高帧率图形输出体验（示例）。</p>
+        </div>
+        <div class="spec-item">
+          <b>02 · 极寒散热压制（85°C 温控与 -35°C 冷却波）</b>
+          <p>把散热设计做成核心博弈：连射升温超 85°C 触发降频预警，击毁能源柱释放极寒冷却波，瞬间压温并激活 4 秒睿频加速。</p>
+        </div>
+        <div class="spec-item">
+          <b>03 · 满血睿频破防（2.0× 暴击窗口）</b>
+          <p>清空 Boss 破防护盾或释放 Q/右键过载大招，触发全屏顿帧与 2.0× 伤害爆发，对应高负载瞬时睿频释放（示例）。</p>
+        </div>
+      </div>
+      <button type="button" class="cta" id="closeSpecBtn">返回战场</button>
+      <p class="tiny-note">注：以上文案与芯片代号均为原型演示示例，不代表真实官方参数。</p>
+    </div>
+  </div>
+
+  <!-- 结算界面 -->
+  <div class="overlay hide" id="resultOverlay">
+    <div class="card">
+      <div class="eyebrow" id="resEyebrow">MISSION COMPLETE</div>
+      <h1 id="resTitle">过载核心已击破</h1>
+      <div class="stat-grid">
+        <div class="stat-item"><span>最终得分</span><b id="resScore">0</b></div>
+        <div class="stat-item"><span>最高连击</span><b id="resCombo">0x</b></div>
+        <div class="stat-item"><span>战斗用时</span><b id="resTime">0.0s</b></div>
+        <div class="stat-item"><span>剩余护盾</span><b id="resHp">5/5</b></div>
+      </div>
+      <div class="demo-reward" id="demoReward">
+        <strong>示例档位：</strong><span id="resTier">铜阶示例徽章（示例）</span><br/>
+        <span>前端示例权益仅供演示用，正式活动需后端防刷与开奖公示；分享不发奖。</span>
+      </div>
+      <div class="pure-note hide" id="pureNote"></div>
+      <button type="button" class="cta" id="retryBtn">再来一局 · 刷新纪录</button>
+    </div>
+  </div>
+</div>
+
+<script src="../vendor/three.bundle.min.js"></script>
+<script src="../assets/aaa-audio.js"></script>
+<script src="../assets/aaa-juice.js"></script>
+<script src="../assets/boss-3d-engine.js"></script>
 <script>
-CaseShell.mount('c-boss');
-(function(){
-  const boot=document.getElementById('boot'), btn=document.getElementById('bootBtn'), fr=document.getElementById('play');
-  if(!btn||!fr) return;
-  btn.onclick=function(){
-    fr.src='../games/chip-3d.html?sandbox=1';
-    fr.hidden=false; fr.style.width='100%'; fr.style.minHeight='640px'; fr.style.border='0';
-    if(boot) boot.remove();
+/* =========================================================================
+ * GAME_CONFIG：数值、温控、画质、四平台纯净开关与示例权益集中配置
+ * 支持 URL 参数 ?mode=toy | bilibili-toy | douyin | wechat | h5
+ * ========================================================================= */
+(function () {
+  var qm = (new URLSearchParams(location.search).get('mode') || '').toLowerCase();
+  var initMode = qm === 'toy' || qm === 'bilibili-toy' ? 'bilibili-toy'
+    : (qm === 'douyin' || qm === 'wechat' || qm === 'h5') ? qm : 'h5';
+
+  window.GAME_CONFIG = {
+    platformMode: initMode,   // 'h5' | 'bilibili-toy' | 'douyin' | 'wechat'
+    difficulty: 'standard',   // 'standard' | 'hardcore'
+    quality: 'high',          // 'high' | 'medium'
+    bloom: { strength: 0.44, radius: 0.34, threshold: 0.64 },
+    thermal: { ambient: 36, warnAt: 85, cryoDrop: 35 },
+    boss: {
+      maxHp: 2200,
+      maxShield: 160,
+      phase2Ratio: 0.65,
+      phase3Ratio: 0.30,
+      breakDuration: 3.2,
+      bulletSpeed: 9.2
+    },
+    player: {
+      maxHp: 5,
+      moveSpeed: 11.2,
+      fireRate: 7.5,
+      dashSpeed: 31,
+      dashCd: 1.05,
+      dashInvuln: 0.32,
+      ultCost: 100,
+      ultDamage: 320
+    },
+    // 仅作前端示例，正式活动须后端校验与公示；platformMode='bilibili-toy' 时自动隐藏
+    rewards: [
+      { minScore: 0,     label: '铜阶示例徽章（示例）' },
+      { minScore: 6000,  label: '银阶示例权益券（示例）' },
+      { minScore: 11000, label: '金阶示例礼遇包（示例）' }
+    ]
   };
 })();
 
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var bannerTimer = null;
+  var MODES = ['h5', 'bilibili-toy', 'douyin', 'wechat'];
+  var MODE_LABEL = {
+    'h5': '模式：标准 H5',
+    'bilibili-toy': '模式：B站Toy纯净',
+    'douyin': '模式：抖音小站',
+    'wechat': '模式：微信小游戏'
+  };
+
+  function applyPlatformMode() {
+    var m = window.GAME_CONFIG.platformMode;
+    var isToy = m === 'bilibili-toy';
+    var isMini = m === 'douyin' || m === 'wechat';
+    $('backLink').style.display = isToy ? 'none' : '';
+    $('demoReward').classList.toggle('hide', isToy || isMini);
+    $('pureNote').classList.toggle('hide', !(isToy || isMini));
+    if (isToy) {
+      $('pureNote').textContent = 'B站 Toy 纯净打分模式：已自动关闭抽奖、示例权益与外跳链接（符合 Toy 协议 §2.5），纯享 3A Boss 冲榜。';
+    } else if (m === 'douyin') {
+      $('pureNote').textContent = '抖音短局模式：禁诱导分享得奖，主打 60 秒高光录屏与极寒破防冲榜。';
+    } else if (m === 'wechat') {
+      $('pureNote').textContent = '微信小游戏模式：禁诱导传播发奖，支持战绩卡展示与好友纯比拼。';
+    }
+    $('modeBtn').textContent = MODE_LABEL[m] || '模式：标准 H5';
+    $('modeBtn').classList.toggle('active', m !== 'h5');
+  }
+  applyPlatformMode();
+
+  var ui = {
+    setScreen: function (mode) {
+      $('titleOverlay').classList.toggle('hide', mode !== 'title');
+      $('resultOverlay').classList.toggle('hide', mode !== 'result');
+      $('hud').classList.toggle('hide', mode !== 'playing');
+      $('touchLayer').classList.toggle('active', mode === 'playing');
+    },
+    showBanner: function (text, color) {
+      var el = $('phaseBanner');
+      el.textContent = text;
+      el.style.borderColor = color || '#00f0ff';
+      el.style.color = color || '#00f0ff';
+      el.classList.add('show');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    },
+    flashScreen: function (color) {
+      var el = $('screenFlash');
+      el.style.background = color || '#ffffff';
+      el.style.opacity = '0.32';
+      setTimeout(function () { el.style.opacity = '0'; }, 40);
+    },
+    popFloat: function (x, y, text, color) {
+      var d = document.createElement('div');
+      d.className = 'dmg-pop';
+      d.textContent = text;
+      d.style.left = x + 'px';
+      d.style.top = y + 'px';
+      d.style.color = color || '#ffffff';
+      $('floatLayer').appendChild(d);
+      setTimeout(function () { d.remove(); }, 640);
+    },
+    updateHud: function (s) {
+      $('bossHpFill').style.width = Math.max(0, (s.bossHp / s.bossMaxHp) * 100) + '%';
+      $('bossShieldFill').style.width = Math.max(0, (s.bossShield / s.bossMaxShield) * 100) + '%';
+      var pNames = { 1: 'PHASE 01 · 极寒青', 2: 'PHASE 02 · 琥珀过载', 3: 'PHASE 03 · 熔岩暴走' };
+      var pCols = { 1: '#00f0ff', 2: '#ffb020', 3: '#ff2e55' };
+      $('phaseChip').textContent = pNames[s.bossPhase] || 'PHASE 01';
+      $('phaseChip').style.color = pCols[s.bossPhase];
+      $('phaseChip').style.borderColor = pCols[s.bossPhase];
+      $('scoreVal').textContent = s.score;
+      $('comboVal').textContent = s.combo;
+      $('breakVal').textContent = s.breakTimer > 0 ? ('BREAK 2x (' + s.breakTimer.toFixed(1) + 's)') : '护盾激活';
+      $('fpsVal').textContent = s.fps;
+
+      var pipsHtml = '';
+      for (var i = 0; i < s.playerMaxHp; i++) {
+        pipsHtml += '<div class="hp-pip' + (i < s.playerHp ? '' : ' off') + '"></div>';
+      }
+      $('hpPips').innerHTML = pipsHtml;
+
+      $('ultPct').textContent = s.ultPct + '%';
+      $('ultFill').style.width = s.ultPct + '%';
+      $('btnUltPct').textContent = s.ultPct + '%';
+      $('btnUlt').classList.toggle('ready', s.ultPct >= 100);
+
+      // 核心温度仪表
+      var temp = typeof s.temp === 'number' ? s.temp : 42;
+      $('tempVal').textContent = temp + '°C';
+      $('tempVal').classList.toggle('warn', !!s.overheated);
+      $('tempFill').style.width = Math.min(100, Math.max(10, temp)) + '%';
+      if (s.overheated) {
+        $('tempLabel').textContent = '核心温度 · 过热降频!';
+        $('tempFill').style.background = 'linear-gradient(90deg,#ff6b35,#ff2e55)';
+      } else if (s.cryoBoost > 0) {
+        $('tempLabel').textContent = '极寒压温 · 睿频+22%';
+        $('tempFill').style.background = 'linear-gradient(90deg,#66f7ff,#00f0ff)';
+      } else if (temp >= 68) {
+        $('tempLabel').textContent = '核心温度 · 负载升温';
+        $('tempFill').style.background = 'linear-gradient(90deg,#ffd84a,#ff9b20)';
+      } else {
+        $('tempLabel').textContent = '核心温度 · 极寒稳定';
+        $('tempFill').style.background = 'linear-gradient(90deg,#66f7ff,#46ffb8)';
+      }
+    },
+    showResult: function (win, st) {
+      $('resEyebrow').textContent = win ? 'CORE TERMINATED · 3A VICTORY' : 'SIGNAL LOST · RETRY';
+      $('resTitle').textContent = win ? '星湖过载核心已击破' : '机甲过载退场';
+      $('resScore').textContent = st.score;
+      $('resCombo').textContent = st.maxCombo + 'x';
+      $('resTime').textContent = st.duration + 's';
+      $('resHp').textContent = st.hpLeft + '/' + window.GAME_CONFIG.player.maxHp;
+      $('resTier').textContent = st.tier;
+      this.setScreen('result');
+    }
+  };
+
+  var game = new window.AetherBossGame({ mountEl: $('stage3d'), config: window.GAME_CONFIG, ui: ui });
+
+  $('startBtn').onclick = function () { game.start(); };
+  $('retryBtn').onclick = function () { game.start(); };
+  $('btnDash').addEventListener('pointerdown', function (e) { e.preventDefault(); game.triggerDash(); });
+  $('btnUlt').addEventListener('pointerdown', function (e) { e.preventDefault(); game.triggerUlt(); });
+
+  $('specBtn').onclick = function () { $('specOverlay').classList.remove('hide'); };
+  $('titleSpecBtn').onclick = function () { $('specOverlay').classList.remove('hide'); };
+  $('closeSpecBtn').onclick = function () { $('specOverlay').classList.add('hide'); };
+
+  $('muteBtn').onclick = function () {
+    var m = window.aaaAudio.toggleMute();
+    $('muteBtn').textContent = m ? '音效：关' : '音效：开';
+  };
+  $('modeBtn').onclick = function () {
+    var idx = MODES.indexOf(window.GAME_CONFIG.platformMode);
+    window.GAME_CONFIG.platformMode = MODES[(idx + 1) % MODES.length];
+    applyPlatformMode();
+  };
+
+  function bindSeg(id, cb) {
+    var btns = $(id).querySelectorAll('button');
+    btns.forEach(function (b) {
+      b.onclick = function () {
+        btns.forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        cb(b.dataset.v);
+      };
+    });
+  }
+  bindSeg('diffSeg', function (v) { game.setDifficulty(v); });
+  bindSeg('qualSeg', function (v) { game.setQuality(v); });
+
+  // 虚拟摇杆
+  var jz = $('joyZone'), jk = $('joyKnob');
+  function updateJoy(cx, cy) {
+    var r = jz.getBoundingClientRect();
+    var ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    var dx = cx - ox, dy = cy - oy;
+    var maxD = r.width * 0.36;
+    var dist = Math.hypot(dx, dy);
+    if (dist > maxD) { dx = (dx / dist) * maxD; dy = (dy / dist) * maxD; }
+    jk.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    game.joy.dx = dx / maxD;
+    game.joy.dy = dy / maxD;
+  }
+  jz.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    game.audio.unlock();
+    game.joy.active = true;
+    game.joy.id = e.pointerId;
+    jz.setPointerCapture(e.pointerId);
+    updateJoy(e.clientX, e.clientY);
+  });
+  jz.addEventListener('pointermove', function (e) {
+    if (!game.joy.active || e.pointerId !== game.joy.id) return;
+    updateJoy(e.clientX, e.clientY);
+  });
+  function endJoy(e) {
+    if (!game.joy.active || (e && e.pointerId !== game.joy.id)) return;
+    game.joy.active = false;
+    game.joy.dx = 0; game.joy.dy = 0;
+    jk.style.transform = 'translate(0,0)';
+  }
+  jz.addEventListener('pointerup', endJoy);
+  jz.addEventListener('pointercancel', endJoy);
+})();
 </script>
 <script src="../compliance-ui.js"></script>
 </body>

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#040812"/>
+<title>静默巡航：36H 满电突围 · 芯锐星湖轻薄本</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="../favicon.ico" sizes="any"/>
+<style>
+  :root{
+    --bg:#040812; --panel:rgba(7,13,26,.86); --line:rgba(0,240,255,.26);
+    --cyan:#00f0ff; --mint:#46ffb8; --amber:#ffb020; --mag:#ff3d8b; --txt:#eaf5ff; --muted:#88a4c2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+  body{display:flex;flex-direction:column;min-height:100vh}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:rgba(5,9,18,.95);border-bottom:1px solid rgba(0,240,255,.18);font-size:12px;flex:none;z-index:20}
+  .topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .topbar a{color:#9ed8ff;text-decoration:none;white-space:nowrap}
+  .topbar a:hover{color:#fff}
+  .brand-tag{font-weight:700;letter-spacing:.05em;color:var(--mint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar-right{display:flex;align-items:center;gap:6px;flex:none}
+  .pill-btn{background:rgba(18,32,54,.88);border:1px solid rgba(0,240,255,.3);color:var(--txt);border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;white-space:nowrap}
+  .pill-btn.active{background:rgba(70,255,184,.2);border-color:var(--mint);color:#fff}
+
+  .stage{position:relative;flex:1;width:100%;min-height:540px;overflow:hidden;background:#040812}
+  #gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  /* 战斗 HUD */
+  .hud{position:absolute;inset:0;pointer-events:none;z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
+  .hud.hide{display:none}
+  .hud-top{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(820px,100%);margin:0 auto}
+  .h-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;backdrop-filter:blur(8px)}
+  .h-box span{display:block;font-size:10px;color:var(--muted);letter-spacing:.08em}
+  .h-box b{font-size:15px;color:#fff}
+  .bar-t{width:100%;height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px}
+  .bar-f{height:100%;width:100%;background:linear-gradient(90deg,#46ffb8,#00f0ff);transition:width .1s}
+
+  .zone-banner{position:absolute;top:90px;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.06em;background:rgba(6,13,26,.88);border:1px solid var(--mint);color:var(--mint);white-space:nowrap;z-index:11;transition:all .2s}
+  .zone-banner.warn{border-color:var(--mag);color:#ff84b5;background:rgba(48,8,24,.92)}
+
+  .hud-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;width:min(820px,100%);margin:0 auto;pointer-events:auto}
+  .lane-pad{display:flex;gap:8px}
+  .lane-btn{width:54px;height:54px;border-radius:14px;border:1.5px solid rgba(0,240,255,.4);background:rgba(8,16,32,.84);color:#fff;font-size:18px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .lane-btn:active{transform:scale(.94);background:rgba(0,240,255,.22)}
+  .core-btn{flex:1;max-width:340px;height:56px;border-radius:14px;border:1.5px solid var(--mint);background:linear-gradient(90deg,rgba(70,255,184,.2),rgba(0,240,255,.18));color:#eafff8;font-size:14px;font-weight:900;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 22px rgba(70,255,184,.2);transition:all .14s}
+  .core-btn.burst{border-color:var(--amber);background:linear-gradient(90deg,rgba(255,176,32,.32),rgba(255,61,139,.3));color:#fff5e0;box-shadow:0 0 26px rgba(255,61,139,.36)}
+  .key-hint{background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;font-size:11px;color:var(--muted);white-space:nowrap}
+  .key-hint kbd{background:rgba(255,255,255,.12);color:#fff;padding:1px 6px;border-radius:4px;margin-right:3px;font-family:inherit}
+
+  /* 遮罩卡片 */
+  .overlay{position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 40%,rgba(6,16,32,.35),rgba(3,6,14,.88))}
+  .overlay.hide{display:none}
+  .card{width:min(480px,100%);background:rgba(8,14,28,.92);border:1px solid rgba(70,255,184,.36);border-radius:16px;padding:22px 20px;backdrop-filter:blur(12px);box-shadow:0 20px 54px rgba(0,0,0,.65)}
+  .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--mint);font-weight:700;margin-bottom:6px}
+  .card h1{font-size:24px;line-height:1.22;margin-bottom:8px}
+  .card p.sub{font-size:13px;line-height:1.6;color:#b8d0e8;margin-bottom:14px}
+  .mode-tips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .mt-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 10px;font-size:11px;line-height:1.45;color:var(--muted)}
+  .mt-box b{display:block;font-size:12px;margin-bottom:3px}
+  .cta{width:100%;padding:13px 16px;border-radius:10px;border:0;background:linear-gradient(90deg,#46ffb8,#00e0ff);color:#04121b;font-size:15px;font-weight:900;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 24px rgba(70,255,184,.32)}
+  .cta-sub{width:100%;margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.08);color:#bcefff;font-size:12px;font-weight:700;cursor:pointer}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+  .stat-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 11px}
+  .stat-item span{display:block;font-size:11px;color:var(--muted)}
+  .stat-item b{font-size:17px;color:#fff}
+  .demo-reward{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.34);font-size:12px;line-height:1.5;color:#ffe2a8}
+  .demo-reward.hide{display:none}
+  .pure-note{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:rgba(70,255,184,.08);border:1px solid rgba(70,255,184,.28);font-size:12px;line-height:1.5;color:#ccffec}
+  .pure-note.hide{display:none}
+  .spec-item{background:rgba(255,255,255,.04);border:1px solid rgba(70,255,184,.2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .spec-item b{display:block;font-size:13px;color:var(--mint);margin-bottom:3px}
+  .spec-item p{font-size:12px;color:var(--muted);line-height:1.5}
+  .tiny{margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5}
+
+  @media (max-width:720px){
+    .topbar{padding:6px 10px}
+    .brand-tag{max-width:130px;font-size:11px}
+    .pill-btn{padding:4px 8px;font-size:10px}
+    .hud{padding:8px 10px 12px}
+    .hud-top{grid-template-columns:repeat(2,1fr);gap:6px}
+    .zone-banner{top:138px;font-size:11px;padding:4px 12px}
+    .key-hint{display:none}
+    .mode-tips{grid-template-columns:1fr}
+    .card h1{font-size:20px}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <a id="backLink" href="../cases.html">← 案例库</a>
+    <span class="brand-tag">静默巡航：36H 满电突围 · 芯锐星湖</span>
+  </div>
+  <div class="topbar-right">
+    <button type="button" class="pill-btn" id="specBtn">星湖卖点</button>
+    <button type="button" class="pill-btn" id="modeBtn">模式：抖音小站</button>
+    <button type="button" class="pill-btn" id="muteBtn">音效：开</button>
+  </div>
+</header>
+
+<div class="stage">
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="hud hide" id="hud">
+    <div class="hud-top">
+      <div class="h-box"><span id="sceneTag">01 · 图书馆静音区</span><b id="timeVal">60.0s</b></div>
+      <div class="h-box">
+        <span>36H 续航电量</span>
+        <b id="batVal">100%</b>
+        <div class="bar-t"><div class="bar-f" id="batBar"></div></div>
+      </div>
+      <div class="h-box"><span>实时声波分贝</span><b id="dbVal" style="color:var(--mint)">22 dB · 静音</b></div>
+      <div class="h-box"><span>巡航得分 / 连击</span><b id="scoreVal">0 · 0x</b></div>
+    </div>
+
+    <div class="zone-banner" id="zoneBanner">图书馆静音巡航 · 保持 22 dB 翠青低噪</div>
+
+    <div class="hud-bottom">
+      <div class="lane-pad">
+        <button type="button" class="lane-btn" id="btnUp" aria-label="上移轨道">↑</button>
+        <button type="button" class="lane-btn" id="btnDown" aria-label="下移轨道">↓</button>
+      </div>
+      <button type="button" class="core-btn" id="coreBtn">静音能效 22dB · 点此切星湖爆发</button>
+      <div class="key-hint"><kbd>W/S</kbd>或<kbd>↑/↓</kbd>换道 · <kbd>Space</kbd>大小核切换</div>
+    </div>
+  </div>
+
+  <!-- 标题界面 -->
+  <div class="overlay" id="titleOverlay">
+    <div class="card">
+      <div class="eyebrow">XINRUI · NOVA-X（示例）· 60S ARCADE</div>
+      <h1>静默巡航：36H 满电突围</h1>
+      <p class="sub">专为轻薄本「超长续航 + 极致静音 + 大小核毫秒调度」打造的 60 秒声波夜航街机。横跨图书馆、红眼航班与深夜咖啡馆三大无插座场景！</p>
+      <div class="mode-tips">
+        <div class="mt-box"><b style="color:var(--mint)">静音能效态（22 dB）</b>耗电极低，安全穿过「静音警戒区」并吸收绿色续航电池块。</div>
+        <div class="mt-box"><b style="color:var(--amber)">星湖爆发态（48 dB）</b>展开金红护盾撞碎「4K 渲染巨块 / 弹窗墙」拿高连击；静音区内慎开！</div>
+      </div>
+      <button type="button" class="cta" id="startBtn">开启 60 秒静默巡航</button>
+      <button type="button" class="cta-sub" id="titleSpecBtn">查看轻薄本续航与静音卖点（示例）</button>
+      <p class="tiny">单页轻量离线包（无外部 CDN），规则集中在 <code>window.GAME_CONFIG</code>；不收集个人信息。右上角可切抖音/微信/B站Toy/H5 模式。</p>
+    </div>
+  </div>
+
+  <!-- 卖点弹层 -->
+  <div class="overlay hide" id="specOverlay">
+    <div class="card">
+      <div class="eyebrow">ULTRABOOK BRIEF · 示例文案</div>
+      <h1>星湖轻薄本卖点映射（示例）</h1>
+      <div class="spec-item">
+        <b>01 · 36 小时超长续航（能效核低耗巡航）</b>
+        <p>轻负载默认走能效核巡航，跨越早八、红眼航班与出差全天无插座焦虑（示例）。</p>
+      </div>
+      <div class="spec-item">
+        <b>02 · 22 dB 图书馆级极致静音</b>
+        <p>实时声波示波器把噪音可视化：静音区保持 22 dB 零打扰，听感滤波器同步切入丝滑低噪氛围（示例）。</p>
+      </div>
+      <div class="spec-item">
+        <b>03 · 性能核 / 能效核毫秒级双核调度</b>
+        <p>遇到 4K 渲染大文件或多任务弹窗墙，一键切「星湖爆发」瞬间击碎重载，过后秒切静音省电（示例）。</p>
+      </div>
+      <button type="button" class="cta" id="closeSpecBtn">返回巡航</button>
+      <p class="tiny">注：以上数据与代号均为原型演示示例，不代表官方参数。</p>
+    </div>
+  </div>
+
+  <!-- 结算界面 -->
+  <div class="overlay hide" id="resultOverlay">
+    <div class="card">
+      <div class="eyebrow" id="resEye">CRUISE COMPLETE · 36H ARRIVED</div>
+      <h1 id="resTitle">满电抵达深夜终点！</h1>
+      <div class="stat-grid">
+        <div class="stat-item"><span>巡航总分</span><b id="resScore">0</b></div>
+        <div class="stat-item"><span>剩余电量</span><b id="resBat">0%</b></div>
+        <div class="stat-item"><span>击碎 4K 重载</span><b id="resShatter">0</b></div>
+        <div class="stat-item"><span>最高连击</span><b id="resCombo">0x</b></div>
+      </div>
+      <div class="demo-reward" id="demoReward">
+        <strong>示例档位：</strong><span id="resTier">铜阶示例徽章（示例）</span><br/>
+        <span>前端示例权益仅供演示用，正式活动需后端防刷与公示；分享不发奖。</span>
+      </div>
+      <div class="pure-note hide" id="pureNote"></div>
+      <button type="button" class="cta" id="retryBtn">再来 60 秒 · 刷新纪录</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/aaa-audio.js"></script>
+<script src="../assets/aaa-juice.js"></script>
+<script>
+/* =========================================================================
+ * GAME_CONFIG：60 秒三段夜航场景、双核数值、四平台开关集中配置
+ * 默认 platformMode='douyin'（适配抖音小站/小游戏短局，可切 h5/wechat/bilibili-toy）
+ * ========================================================================= */
+(function () {
+  var qm = (new URLSearchParams(location.search).get('mode') || '').toLowerCase();
+  var initMode = qm === 'toy' || qm === 'bilibili-toy' ? 'bilibili-toy'
+    : (qm === 'h5' || qm === 'wechat' || qm === 'douyin') ? qm : 'douyin';
+
+  window.GAME_CONFIG = {
+    platformMode: initMode, // 'douyin' | 'wechat' | 'h5' | 'bilibili-toy'
+    duration: 60,
+    baseSpeed: 390,
+    silentDrain: 0.72,   // 每秒掉电 %
+    burstDrain: 2.35,    // 爆发态每秒掉电 %
+    rewards: [
+      { minScore: 0,    label: '铜阶示例徽章（示例）' },
+      { minScore: 4500, label: '银阶示例权益券（示例）' },
+      { minScore: 8000, label: '金阶示例礼遇包（示例）' }
+    ]
+  };
+})();
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $('gameCanvas'), ctx = canvas.getContext('2d');
+  var audio = window.aaaAudio;
+  var juice = new window.AaaJuice();
+
+  var MODES = ['douyin', 'wechat', 'h5', 'bilibili-toy'];
+  var MODE_LABEL = {
+    'douyin': '模式：抖音小站',
+    'wechat': '模式：微信小游戏',
+    'h5': '模式：标准 H5',
+    'bilibili-toy': '模式：B站Toy纯净'
+  };
+
+  function applyPlatformMode() {
+    var m = window.GAME_CONFIG.platformMode;
+    var isToy = m === 'bilibili-toy';
+    var isMini = m === 'douyin' || m === 'wechat';
+    $('backLink').style.display = isToy ? 'none' : '';
+    $('demoReward').classList.toggle('hide', isToy || isMini);
+    $('pureNote').classList.toggle('hide', !(isToy || isMini));
+    if (isToy) {
+      $('pureNote').textContent = 'B站 Toy 纯净模式：已关闭示例权益与外跳链接（符合 Toy 协议 §2.5），纯享 60 秒双核冲榜。';
+    } else if (m === 'douyin') {
+      $('pureNote').textContent = '抖音短局模式：严禁诱导分享得奖，主打 60 秒声波反差高光录屏与极速复玩。';
+    } else if (m === 'wechat') {
+      $('pureNote').textContent = '微信小游戏模式：零个人信息、无诱导传播奖，支持战绩卡展示与好友比拼。';
+    }
+    $('modeBtn').textContent = MODE_LABEL[m];
+    $('modeBtn').classList.toggle('active', m !== 'h5');
+  }
+  applyPlatformMode();
+
+  var W = 1280, H = 720, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth || window.innerWidth;
+    H = canvas.clientHeight || (window.innerHeight - 40);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // 游戏核心状态
+  var G = {
+    state: 'title', // title | playing | end
+    t: 0,
+    elapsed: 0,
+    battery: 100,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    shatters: 0,
+    lane: 1,       // 0, 1, 2
+    playerY: 0,
+    mode: 'silent', // 'silent' | 'burst'
+    db: 22,
+    inQuietZone: false,
+    noiseWarnCd: 0,
+    spawnCd: 0,
+    quietCd: 5.5,
+    items: [],      // { type: 'battery'|'block'|'popup', lane, x, w, h, hit }
+    quietZones: [], // { x, w }
+    scrollX: 0
+  };
+
+  function laneY(idx) {
+    var top = H * 0.48;
+    var span = Math.min(230, H * 0.30);
+    return top + (idx - 1) * (span * 0.52);
+  }
+
+  function chapterInfo(elapsed) {
+    if (elapsed < 20) return { idx: 0, name: '01 · 图书馆静音区', c1: '#050c1d', c2: '#091f38', accent: '#46ffb8' };
+    if (elapsed < 40) return { idx: 1, name: '02 · 红眼航班高空机舱', c1: '#08071b', c2: '#1b113d', accent: '#00f0ff' };
+    return { idx: 2, name: '03 · 深夜咖啡馆 4K 导出', c1: '#120814', c2: '#2c1222', accent: '#ffb020' };
+  }
+
+  function setCoreMode(m) {
+    if (G.state !== 'playing' || G.mode === m) return;
+    G.mode = m;
+    audio.play(m === 'burst' ? 'burstMode' : 'silentMode');
+    audio.setBgmTone(m);
+    juice.addShake(m === 'burst' ? 5 : 2);
+    var btn = $('coreBtn');
+    btn.classList.toggle('burst', m === 'burst');
+    btn.textContent = m === 'burst'
+      ? '星湖爆发 48dB · 点此切回静音能效'
+      : '静音能效 22dB · 点此切星湖爆发';
+  }
+
+  function toggleCoreMode() {
+    setCoreMode(G.mode === 'silent' ? 'burst' : 'silent');
+  }
+
+  function moveLane(delta) {
+    if (G.state !== 'playing') return;
+    var next = Math.max(0, Math.min(2, G.lane + delta));
+    if (next !== G.lane) {
+      G.lane = next;
+      audio.play('uiClick');
+    }
+  }
+
+  function startGame() {
+    audio.unlock();
+    audio.startBgm(1);
+    audio.setBgmTone('silent');
+    audio.play('phase');
+
+    G.state = 'playing';
+    G.elapsed = 0;
+    G.battery = 100;
+    G.score = 0;
+    G.combo = 0;
+    G.maxCombo = 0;
+    G.shatters = 0;
+    G.lane = 1;
+    G.playerY = laneY(1);
+    G.mode = 'silent';
+    G.db = 22;
+    G.inQuietZone = false;
+    G.noiseWarnCd = 0;
+    G.spawnCd = 0.55;
+    G.quietCd = 6.2;
+    G.items = [];
+    G.quietZones = [];
+
+    $('coreBtn').classList.remove('burst');
+    $('coreBtn').textContent = '静音能效 22dB · 点此切星湖爆发';
+    $('titleOverlay').classList.add('hide');
+    $('resultOverlay').classList.add('hide');
+    $('hud').classList.remove('hide');
+  }
+
+  function endGame(win) {
+    G.state = 'end';
+    audio.stopBgm();
+    audio.play(win ? 'win' : 'lose');
+    var finalScore = Math.round(G.score + G.battery * 20);
+    var tier = '铜阶示例徽章（示例）';
+    window.GAME_CONFIG.rewards.forEach(function (r) { if (finalScore >= r.minScore) tier = r.label; });
+
+    $('resEye').textContent = win ? 'CRUISE COMPLETE · 36H ARRIVED' : 'BATTERY DEPLETED · RETRY';
+    $('resTitle').textContent = win ? '满电抵达深夜终点！' : '电量耗尽 · 再来一局';
+    $('resScore').textContent = finalScore;
+    $('resBat').textContent = Math.max(0, Math.round(G.battery)) + '%';
+    $('resShatter').textContent = G.shatters + ' 个';
+    $('resCombo').textContent = G.maxCombo + 'x';
+    $('resTier').textContent = tier;
+
+    $('hud').classList.add('hide');
+    $('resultOverlay').classList.remove('hide');
+  }
+
+  function spawnWave() {
+    var r = Math.random();
+    var lane = Math.floor(Math.random() * 3);
+    if (r < 0.40) {
+      // 绿色续航电池块
+      G.items.push({ type: 'battery', lane: lane, x: W + 60, w: 34, h: 24, hit: false });
+    } else if (r < 0.78) {
+      // 4K 渲染巨块（适合爆发态撞碎）
+      G.items.push({ type: 'block', lane: lane, x: W + 80, w: 54, h: 42, hit: false });
+    } else {
+      // 多任务弹窗墙
+      G.items.push({ type: 'popup', lane: lane, x: W + 80, w: 62, h: 44, hit: false });
+    }
+  }
+
+  function update(dt) {
+    G.t += dt;
+    var speed = window.GAME_CONFIG.baseSpeed * (G.mode === 'burst' ? 1.24 : 1.0) * (1 + G.elapsed / 120);
+    G.scrollX += speed * dt;
+
+    if (G.state !== 'playing') return;
+
+    G.elapsed += dt;
+    if (G.elapsed >= window.GAME_CONFIG.duration) {
+      endGame(true);
+      return;
+    }
+
+    // 电量消耗
+    var drain = G.mode === 'burst' ? window.GAME_CONFIG.burstDrain : window.GAME_CONFIG.silentDrain;
+    G.battery = Math.max(0, G.battery - drain * dt);
+    if (G.battery <= 0) {
+      endGame(false);
+      return;
+    }
+
+    // 分贝平滑过渡
+    var targetDb = G.mode === 'burst' ? 48 : 22;
+    G.db += (targetDb - G.db) * Math.min(1, dt * 10);
+
+    // 玩家平滑换道
+    var ty = laneY(G.lane);
+    G.playerY += (ty - G.playerY) * Math.min(1, dt * 16);
+    var px = Math.max(76, Math.min(200, W * 0.22));
+
+    // 生成障碍/电池
+    G.spawnCd -= dt;
+    if (G.spawnCd <= 0) {
+      spawnWave();
+      G.spawnCd = Math.max(0.46, 0.92 - G.elapsed * 0.005);
+    }
+
+    // 生成静音警戒区
+    G.quietCd -= dt;
+    if (G.quietCd <= 0) {
+      G.quietZones.push({ x: W + 120, w: 320 + Math.random() * 140 });
+      G.quietCd = 9.5 + Math.random() * 4;
+    }
+
+    // 更新静音警戒区判定
+    G.inQuietZone = false;
+    for (var q = G.quietZones.length - 1; q >= 0; q--) {
+      var qz = G.quietZones[q];
+      qz.x -= speed * dt;
+      if (px > qz.x && px < qz.x + qz.w) G.inQuietZone = true;
+      if (qz.x + qz.w < -40) G.quietZones.splice(q, 1);
+    }
+
+    if (G.noiseWarnCd > 0) G.noiseWarnCd -= dt;
+    if (G.inQuietZone && G.mode === 'burst' && G.noiseWarnCd <= 0) {
+      G.noiseWarnCd = 0.85;
+      G.score = Math.max(0, G.score - 180);
+      G.combo = 0;
+      audio.play('noiseWarn');
+      juice.addShake(9);
+      juice.addFlash(0.22);
+      juice.popText(px + 20, G.playerY - 36, '噪音警告 48dB! -180', '#ff3d8b', 1.2);
+    }
+
+    // 巡航里程分
+    G.score += Math.round((G.mode === 'burst' ? 18 : 14) * dt);
+
+    // 物品碰撞
+    for (var i = G.items.length - 1; i >= 0; i--) {
+      var it = G.items[i];
+      it.x -= speed * dt;
+      var iy = laneY(it.lane);
+      var dx = Math.abs(it.x - px);
+      var dy = Math.abs(iy - G.playerY);
+      if (!it.hit && dx < (it.w * 0.5 + 24) && dy < 32) {
+        it.hit = true;
+        if (it.type === 'battery') {
+          G.battery = Math.min(100, G.battery + 7);
+          G.combo++;
+          if (G.combo > G.maxCombo) G.maxCombo = G.combo;
+          var pts = 160 + G.combo * 15;
+          G.score += pts;
+          audio.play('pickup');
+          juice.burst(it.x, iy, '#46ffb8', 14, 150);
+          juice.popText(it.x, iy - 16, '+7% 续航 +' + pts, '#46ffb8', 1.05);
+        } else {
+          // 4K 渲染块 / 弹窗墙
+          if (G.mode === 'burst') {
+            G.shatters++;
+            G.combo++;
+            if (G.combo > G.maxCombo) G.maxCombo = G.combo;
+            var spts = 320 + G.combo * 30;
+            G.score += spts;
+            audio.play('shatter');
+            juice.triggerHitstop(0.032);
+            juice.addShake(8);
+            juice.burst(it.x, iy, '#ffb020', 22, 220);
+            juice.burst(it.x, iy, '#ff3d8b', 10, 170);
+            juice.popText(it.x, iy - 20, 'SHATTER +' + spts + ' (' + G.combo + 'x)', '#ffd84a', 1.2);
+          } else {
+            G.battery = Math.max(0, G.battery - 13);
+            G.combo = 0;
+            audio.play('hurt');
+            juice.addShake(11);
+            juice.addFlash(0.24);
+            juice.burst(it.x, iy, '#ff3d8b', 16, 160);
+            juice.popText(it.x, iy - 20, '重载阻塞 -13% 电量', '#ff6b8a', 1.1);
+          }
+        }
+        G.items.splice(i, 1);
+        continue;
+      }
+      if (it.x < -90) G.items.splice(i, 1);
+    }
+
+    // 更新 HUD
+    var ch = chapterInfo(G.elapsed);
+    $('sceneTag').textContent = ch.name;
+    $('timeVal').textContent = Math.max(0, window.GAME_CONFIG.duration - G.elapsed).toFixed(1) + 's';
+    $('batVal').textContent = Math.round(G.battery) + '%';
+    $('batBar').style.width = G.battery + '%';
+    $('batBar').style.background = G.battery <= 25
+      ? 'linear-gradient(90deg,#ff3d8b,#ffb020)'
+      : 'linear-gradient(90deg,#46ffb8,#00f0ff)';
+    $('dbVal').textContent = Math.round(G.db) + ' dB · ' + (G.mode === 'burst' ? '爆发' : '静音');
+    $('dbVal').style.color = G.mode === 'burst' ? '#ffb020' : '#46ffb8';
+    $('scoreVal').textContent = G.score + ' · ' + G.combo + 'x';
+
+    var zb = $('zoneBanner');
+    if (G.inQuietZone && G.mode === 'burst') {
+      zb.className = 'zone-banner warn';
+      zb.textContent = '⚠ 静音警戒区！请立即切回 22 dB 静音能效';
+    } else if (G.inQuietZone) {
+      zb.className = 'zone-banner';
+      zb.textContent = '静音警戒区通过中 · 22 dB 图书馆级低噪完美适配';
+    } else {
+      zb.className = 'zone-banner';
+      zb.textContent = ch.name + ' · ' + (G.mode === 'burst' ? '星湖爆发护盾激活，撞碎 4K 重载！' : '能效核巡航中，省电吸收续航电池');
+    }
+  }
+
+  function draw() {
+    var ch = chapterInfo(G.elapsed);
+    ctx.save();
+    ctx.translate(juice.shakeX, juice.shakeY);
+
+    // 1. 夜航渐变背景
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, ch.c1);
+    bg.addColorStop(0.55, ch.c2);
+    bg.addColorStop(1, '#03060e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(-16, -16, W + 32, H + 32);
+
+    // 2. 视差几何城市 / 书架 / 云层剪影
+    var silBase = H * 0.37;
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    var step = 84;
+    var off = (G.scrollX * 0.18) % step;
+    for (var sx = -step; sx < W + step; sx += step) {
+      var idx = Math.floor((sx + G.scrollX * 0.18) / step);
+      var bh = 36 + ((Math.abs(idx * 37) % 5) * 18);
+      ctx.fillRect(sx - off, silBase - bh, step - 10, bh + 18);
+      // 霓虹小窗
+      ctx.fillStyle = G.mode === 'burst' ? 'rgba(255,176,32,0.18)' : 'rgba(0,240,255,0.14)';
+      ctx.fillRect(sx - off + 10, silBase - bh + 10, 14, 4);
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    }
+
+    // 3. 实时分贝示波器波形（视觉核心记忆点）
+    var waveY = H * 0.25;
+    var isBurst = G.mode === 'burst';
+    var amp = isBurst ? 32 : 9;
+    var freq = isBurst ? 0.042 : 0.016;
+    ctx.save();
+    ctx.lineWidth = isBurst ? 3 : 2;
+    ctx.strokeStyle = isBurst ? '#ffb020' : '#46ffb8';
+    ctx.shadowBlur = isBurst ? 18 : 10;
+    ctx.shadowColor = isBurst ? '#ff3d8b' : '#00f0ff';
+    ctx.beginPath();
+    for (var wx = 0; wx <= W; wx += 8) {
+      var s1 = Math.sin(wx * freq + G.t * (isBurst ? 14 : 4.2));
+      var s2 = isBurst ? Math.sin(wx * 0.09 - G.t * 21) * 0.45 : Math.cos(wx * 0.008 + G.t * 2) * 0.3;
+      var wy = waveY + (s1 + s2) * amp;
+      if (wx === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+    }
+    ctx.stroke();
+    // 第二层淡影波
+    ctx.globalAlpha = 0.3;
+    ctx.strokeStyle = isBurst ? '#ff3d8b' : '#00f0ff';
+    ctx.beginPath();
+    for (var wx2 = 0; wx2 <= W; wx2 += 12) {
+      var wy2 = waveY + Math.cos(wx2 * freq * 0.8 - G.t * (isBurst ? 11 : 3)) * (amp * 0.65);
+      if (wx2 === 0) ctx.moveTo(wx2, wy2); else ctx.lineTo(wx2, wy2);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. 三条夜航霓虹轨道
+    for (var l = 0; l < 3; l++) {
+      var ly = laneY(l);
+      ctx.strokeStyle = l === G.lane
+        ? (isBurst ? 'rgba(255,176,32,0.55)' : 'rgba(70,255,184,0.45)')
+        : 'rgba(0,240,255,0.16)';
+      ctx.lineWidth = l === G.lane ? 2.2 : 1;
+      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke();
+    }
+
+    // 5. 静音警戒区光幕
+    for (var q = 0; q < G.quietZones.length; q++) {
+      var qz = G.quietZones[q];
+      var qTop = laneY(0) - 44, qBot = laneY(2) + 44;
+      ctx.fillStyle = isBurst ? 'rgba(255,61,139,0.15)' : 'rgba(70,255,184,0.11)';
+      ctx.fillRect(qz.x, qTop, qz.w, qBot - qTop);
+      ctx.strokeStyle = isBurst ? '#ff3d8b' : '#46ffb8';
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(qz.x, qTop, qz.w, qBot - qTop);
+      ctx.setLineDash([]);
+      ctx.fillStyle = isBurst ? '#ff84b5' : '#46ffb8';
+      ctx.font = 'bold 12px system-ui,sans-serif';
+      ctx.fillText('QUIET ZONE · 静音警戒区 (≤30dB)', qz.x + 12, qTop + 18);
+    }
+
+    // 6. 电池块 / 4K 渲染巨块 / 弹窗墙
+    for (var i = 0; i < G.items.length; i++) {
+      var it = G.items[i];
+      var iy = laneY(it.lane);
+      ctx.save();
+      ctx.translate(it.x, iy);
+      if (it.type === 'battery') {
+        ctx.fillStyle = '#46ffb8';
+        ctx.shadowBlur = 14; ctx.shadowColor = '#46ffb8';
+        ctx.fillRect(-16, -11, 30, 22);
+        ctx.fillRect(14, -5, 5, 10);
+        ctx.fillStyle = '#04121b';
+        ctx.font = '900 11px system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('36H', -1, 4);
+      } else if (it.type === 'block') {
+        ctx.fillStyle = 'rgba(255,176,32,0.22)';
+        ctx.strokeStyle = '#ffb020';
+        ctx.lineWidth = 2.4;
+        ctx.shadowBlur = 14; ctx.shadowColor = '#ffb020';
+        ctx.fillRect(-26, -20, 52, 40);
+        ctx.strokeRect(-26, -20, 52, 40);
+        ctx.fillStyle = '#ffe5a8';
+        ctx.font = '900 13px system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('4K', 0, 5);
+      } else {
+        ctx.fillStyle = 'rgba(255,61,139,0.24)';
+        ctx.strokeStyle = '#ff3d8b';
+        ctx.lineWidth = 2.4;
+        ctx.shadowBlur = 14; ctx.shadowColor = '#ff3d8b';
+        ctx.fillRect(-30, -21, 60, 42);
+        ctx.strokeRect(-30, -21, 60, 42);
+        ctx.fillStyle = '#ffc1da';
+        ctx.font = 'bold 11px system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('弹窗墙', 0, 4);
+      }
+      ctx.restore();
+    }
+
+    // 7. 玩家「星湖光翼」
+    var px = Math.max(76, Math.min(200, W * 0.22));
+    var py = G.state === 'playing' ? G.playerY : laneY(1);
+    ctx.save();
+    ctx.translate(px, py);
+    // 尾迹
+    var tr = ctx.createLinearGradient(-70, 0, 0, 0);
+    tr.addColorStop(0, 'rgba(0,0,0,0)');
+    tr.addColorStop(1, isBurst ? 'rgba(255,176,32,0.7)' : 'rgba(70,255,184,0.65)');
+    ctx.fillStyle = tr;
+    ctx.beginPath();
+    ctx.moveTo(-72, 0); ctx.lineTo(-4, -12); ctx.lineTo(-4, 12); ctx.closePath();
+    ctx.fill();
+
+    // 爆发护盾光环
+    if (isBurst) {
+      ctx.strokeStyle = '#ffb020';
+      ctx.lineWidth = 3;
+      ctx.shadowBlur = 20; ctx.shadowColor = '#ff3d8b';
+      ctx.beginPath(); ctx.arc(2, 0, 28 + Math.sin(G.t * 24) * 2.5, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // 光翼主体（锐利科幻三角翼）
+    ctx.fillStyle = isBurst ? '#ffd84a' : '#46ffb8';
+    ctx.shadowBlur = 16; ctx.shadowColor = isBurst ? '#ffb020' : '#00f0ff';
+    ctx.beginPath();
+    ctx.moveTo(26, 0);
+    ctx.lineTo(-16, -15);
+    ctx.lineTo(-8, 0);
+    ctx.lineTo(-16, 15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 8. 粒子与飘字
+    juice.draw2D(ctx, W, H);
+    ctx.restore();
+  }
+
+  var last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    var inHitstop = juice.update(dt);
+    if (!inHitstop) update(dt);
+    draw();
+  }
+  requestAnimationFrame(loop);
+
+  // === 输入绑定 ===
+  $('startBtn').onclick = startGame;
+  $('retryBtn').onclick = startGame;
+  $('btnUp').onclick = function () { moveLane(-1); };
+  $('btnDown').onclick = function () { moveLane(1); };
+  $('coreBtn').onclick = toggleCoreMode;
+
+  window.addEventListener('keydown', function (e) {
+    if (G.state !== 'playing') return;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); moveLane(-1); }
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); moveLane(1); }
+    if (e.code === 'Space') { e.preventDefault(); toggleCoreMode(); }
+  });
+
+  // 手机竖屏滑动换道
+  var touchY = null;
+  canvas.addEventListener('pointerdown', function (e) { touchY = e.clientY; });
+  canvas.addEventListener('pointerup', function (e) {
+    if (touchY === null || G.state !== 'playing') return;
+    var dy = e.clientY - touchY;
+    if (Math.abs(dy) > 24) moveLane(dy > 0 ? 1 : -1);
+    touchY = null;
+  });
+
+  $('specBtn').onclick = function () { $('specOverlay').classList.remove('hide'); };
+  $('titleSpecBtn').onclick = function () { $('specOverlay').classList.remove('hide'); };
+  $('closeSpecBtn').onclick = function () { $('specOverlay').classList.add('hide'); };
+  $('muteBtn').onclick = function () {
+    var m = audio.toggleMute();
+    $('muteBtn').textContent = m ? '音效：关' : '音效：开';
+  };
+  $('modeBtn').onclick = function () {
+    var idx = MODES.indexOf(window.GAME_CONFIG.platformMode);
+    window.GAME_CONFIG.platformMode = MODES[(idx + 1) % MODES.length];
+    applyPlatformMode();
+  };
+})();
+</script>
+<script src="../compliance-ui.js"></script>
+</body>
+</html>

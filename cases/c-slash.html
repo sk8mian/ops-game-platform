@@ -14,7 +14,9 @@
 <script src="sandbox.js"></script>
 <script src="catalog.js"></script>
 <script src="case-shell.js"></script>
-<style>#end.hide,#cover.hide{display:none}</style>
+<script src="../assets/aaa-audio.js"></script>
+<script src="../assets/aaa-juice.js"></script>
+<style>#end.hide,#cover.hide{display:none}.sfx-btn{background:rgba(42,212,196,.15);border:1px solid rgba(42,212,196,.4);color:#e8f0ff;border-radius:999px;padding:2px 8px;font-size:11px;cursor:pointer}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -23,19 +25,28 @@ CaseShell.mount('c-slash');
 
 const app=document.getElementById('app');
 app.innerHTML=`<div class="play">
-  <div class="play-hud"><span>波次 <b id="wave">1</b>/3</span><span>清理 <b id="killed">0</b></span><span>生命 <b id="hp">5</b></span></div>
+  <div class="play-hud"><span>波次 <b id="wave">1</b>/3</span><span>清理 <b id="killed">0</b></span><span>生命 <b id="hp">5</b></span><button type="button" class="sfx-btn" id="sfxBtn">音效：开</button></div>
   <canvas id="cv" width="390" height="480"></canvas>
   <div class="play-dock"><button type="button" id="leftBtn">←</button><button type="button" id="rightBtn">→</button></div>
-  <div class="play-cover" id="cover"><h2>杂讯清场</h2><p>左右移动，芯片会自动清理靠近的杂讯。挡住三波即过关。示例玩法。</p><button class="cs-cta" id="startBtn" type="button">开始清场</button></div>
+  <div class="play-cover" id="cover"><h2>杂讯清场</h2><p>左右移动，芯片会自动清理靠近的杂讯。挡住三波即过关。示例玩法（已接入 3A 音效与打击感组件）。</p><button class="cs-cta" id="startBtn" type="button">开始清场</button></div>
   <div class="play-cover hide" id="end"><h2 id="endTitle"></h2><p id="endMsg"></p><button class="cs-cta" id="retryBtn" type="button">再来一局</button></div>
 </div>`;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-let st,raf,hold=0;
+const juice = new window.AaaJuice();
+let st,raf,hold=0,lastTs=performance.now();
+
+document.getElementById('sfxBtn').onclick = () => {
+  const m = window.aaaAudio.toggleMute();
+  document.getElementById('sfxBtn').textContent = m ? '音效：关' : '音效：开';
+};
+
 function start(){
-  st={on:true,x:195,hp:5,killed:0,wave:1,t:0,en:[],cd:0};
+  window.aaaAudio.unlock();
+  st={on:true,x:195,hp:5,killed:0,wave:1,t:0,en:[],cd:0,slashFx:0};
   document.getElementById('cover').classList.add('hide');
   document.getElementById('end').classList.add('hide');
-  cancelAnimationFrame(raf); loop();
+  lastTs = performance.now();
+  cancelAnimationFrame(raf); loop(lastTs);
 }
 document.getElementById('startBtn').onclick=start;
 document.getElementById('retryBtn').onclick=start;
@@ -45,28 +56,75 @@ window.addEventListener('pointerup',()=>hold=0);
 cv.addEventListener('pointermove',e=>{ if(!st||!st.on)return; const r=cv.getBoundingClientRect(); st.x=Math.max(24,Math.min(366,(e.clientX-r.left)*cv.width/r.width)); });
 function end(ok){
   st.on=false; const el=document.getElementById('end'); el.classList.remove('hide'); el.dataset.done=ok?'1':'0';
+  window.aaaAudio.play(ok ? 'win' : 'lose');
   document.getElementById('endTitle').textContent=ok?'三波杂讯已清':'被杂讯淹没';
   document.getElementById('endMsg').textContent='本局清理 '+st.killed+'（示例成绩）。';
 }
-function loop(){
-  raf=requestAnimationFrame(loop); if(!st||!st.on) return;
-  const W=cv.width,H=cv.height; st.t++; st.x+=hold*6;
-  st.x=Math.max(24,Math.min(W-24,st.x));
-  const cap = 6+st.wave*3;
-  if(st.en.length<cap && st.cd<=0){ st.en.push({x:30+Math.random()*(W-60),y:-10,v:1.2+st.wave*0.35+Math.random()}); st.cd=22-st.wave*4; } else st.cd--;
-  st.en.forEach(e=>{ e.y+=e.v; if(Math.hypot(e.x-st.x,e.y-(H-70))<36){ e.dead=true; st.killed++; } if(e.y>H-8){ e.dead=true; st.hp--; } });
-  st.en=st.en.filter(e=>!e.dead);
-  if(st.hp<=0) return end(false);
-  if(st.killed >= 5*st.wave){ if(st.wave>=3) return end(true); st.wave++; }
+function loop(now){
+  raf=requestAnimationFrame(loop);
+  const dt = Math.min(0.05, Math.max(0.001, ((now || performance.now()) - lastTs) / 1000));
+  lastTs = now || performance.now();
+  if(!st||!st.on) return;
+
+  const hitstop = juice.update(dt);
+  const W=cv.width,H=cv.height;
+  if (st.slashFx > 0) st.slashFx = Math.max(0, st.slashFx - dt * 5);
+
+  if (!hitstop) {
+    st.t++; st.x+=hold*6;
+    st.x=Math.max(24,Math.min(W-24,st.x));
+    const cap = 6+st.wave*3;
+    if(st.en.length<cap && st.cd<=0){ st.en.push({x:30+Math.random()*(W-60),y:-10,v:1.2+st.wave*0.35+Math.random()}); st.cd=22-st.wave*4; } else st.cd--;
+    st.en.forEach(e=>{
+      e.y+=e.v;
+      if(Math.hypot(e.x-st.x,e.y-(H-70))<40){
+        e.dead=true; st.killed++; st.slashFx = 1;
+        window.aaaAudio.play('slash');
+        juice.triggerHitstop(0.025);
+        juice.addShake(4.2);
+        juice.burst(e.x, e.y, '#2ad4c4', 11, 150);
+        juice.popText(e.x, e.y-8, '+1', '#46ffb8', 1.05);
+      }
+      if(e.y>H-8){
+        e.dead=true; st.hp--;
+        window.aaaAudio.play('hurt');
+        juice.addShake(9);
+        juice.addFlash(0.24);
+        juice.burst(e.x, H-12, '#ff5578', 14, 140);
+        juice.popText(e.x, H-26, '-1 HP', '#ff5578', 1.1);
+      }
+    });
+    st.en=st.en.filter(e=>!e.dead);
+    if(st.hp<=0) return end(false);
+    if(st.killed >= 5*st.wave){
+      if(st.wave>=3) return end(true);
+      st.wave++;
+      window.aaaAudio.play('phase');
+      juice.addShake(6);
+      juice.popText(W/2, H/2, 'WAVE ' + st.wave, '#ffd84a', 1.4);
+    }
+  }
+
   document.getElementById('wave').textContent=Math.min(3,st.wave);
   document.getElementById('killed').textContent=st.killed;
   document.getElementById('hp').textContent=st.hp;
-  ctx.fillStyle='#070b16'; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#ff8095'; st.en.forEach(e=>{ ctx.beginPath(); ctx.arc(e.x,e.y,10,0,Math.PI*2); ctx.fill(); });
-  ctx.fillStyle='#2ad4c4'; ctx.fillRect(st.x-18,H-86,36,36);
-  ctx.strokeStyle='rgba(42,212,196,.5)'; ctx.beginPath(); ctx.arc(st.x,H-68,34,0,Math.PI*2); ctx.stroke();
-}
 
+  ctx.save();
+  ctx.translate(juice.shakeX, juice.shakeY);
+  ctx.fillStyle='#070b16'; ctx.fillRect(-16,-16,W+32,H+32);
+  ctx.fillStyle='#ff5578';
+  st.en.forEach(e=>{
+    ctx.beginPath(); ctx.arc(e.x,e.y,10,0,Math.PI*2); ctx.fill();
+  });
+  ctx.shadowColor='#2ad4c4'; ctx.shadowBlur=12;
+  ctx.fillStyle='#2ad4c4'; ctx.fillRect(st.x-18,H-86,36,36);
+  ctx.shadowBlur=0;
+  ctx.strokeStyle = st.slashFx > 0 ? 'rgba(70,255,184,.95)' : 'rgba(42,212,196,.48)';
+  ctx.lineWidth = st.slashFx > 0 ? 3.5 : 1.5;
+  ctx.beginPath(); ctx.arc(st.x,H-68,36 + st.slashFx*6,0,Math.PI*2); ctx.stroke();
+  juice.draw2D(ctx, W, H);
+  ctx.restore();
+}
 </script>
 <script src="../compliance-ui.js"></script>
 </body>

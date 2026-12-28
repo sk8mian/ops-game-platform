@@ -17,6 +17,48 @@ window.CASE_TYPE_MAP = [
 
 window.CASE_CATALOG = [
   {
+    id: 'c-boss', title: '极寒超频：过载核心（2027 星湖代号示例 / 3A 质感）', goal: '星湖游戏本 · 高帧/散热/睿频',
+    type: '3D 动作 / 温控 Boss 战', platform: 'h5', platformLabel: 'H5 / B站Toy纯净版',
+    viral: '极寒冷却波压温 + 2.0× 睿频破防高光榜', effort: '高（3A Bloom 管线 + 程序化音效）',
+    why: '面向 2027 星湖游戏本新品，采用 ACES 电影调色 + UnrealBloom 泛光，把「高帧爆发、85°C 散热压制、满血睿频」做成击毁能源柱释放 -35°C 极寒冷却波的可玩循环。',
+    play: '桌面 WASD 移动 + 鼠标连射 + Space 冲刺 + Q/右键满血睿频；手机竖屏虚拟摇杆 + 技能键。连射升温超 85°C 会降频，击毁能源柱释放极寒冷却波降温 35°C 并破防。',
+    ops: '规则集中在 window.GAME_CONFIG，支持四平台一键切换（H5 / B站Toy纯净 / 抖音 / 微信）。B站 Toy 自动隐藏示例权益与外跳；不收集个人信息。',
+    kpi: '进入、开局、击破率、最高连击、复玩率（正式需后端校验）',
+    need: '正式排行防刷与登录；移动端画质自适应',
+    todo: '【待填】正式品牌授权、活动主办方与正式奖品清单。',
+    playable: '真实可玩（3A 质感升级）',
+    ship: '全离线单页运行（零外部 CDN）。前端示例权益仅供演示用，正式活动需后端防刷；B站 Toy 可切纯净打分版。',
+    href: 'cases/c-boss.html', thumb: 'cases/thumbs/c-boss.png'
+  },
+  {
+    id: 'c-agentic', title: '断网 72 小时：端侧代理（2027 星湖 Agentic AI 示例）', goal: 'AI PC / Agentic AI 端侧算力',
+    type: 'Agentic AI 策略推演 + 战报海报', platform: 'h5', platformLabel: 'H5 / 微信传播 / B站Toy纯净',
+    viral: '5 轮断网危机 + Canvas 电影级专属战报海报', effort: '中（战术终端数据流 + 实时海报生成）',
+    why: '用「全城断网、云端 AI 瘫痪、只有星湖本地 NPU 能跑多智能体」的剧情反差，让用户秒懂 Agentic AI 与 AI PC 离线算力价值，零硬广说教。',
+    play: '每轮将 6 块本地 NPU 算力分配给 Scout（情报）/ Forge（生成）/ Shield（调度与控电）三个代理，选择调度策略并观看 3 步 Agentic 工作流实时推进，5 轮后生成专属战报 PNG。',
+    ops: '规则集中在 window.GAME_CONFIG，支持四平台模式切换（H5 / B站Toy / 抖音 / 微信）。海报零个人信息收集，分享不发奖；前端示例权益标明演示用。',
+    kpi: '完局率、海报生成与保存率、多策略复玩率',
+    need: '正式活动剧情文案与品牌视觉替换',
+    todo: '【待填】正式产品卖点口径与联名海报底图。',
+    playable: '真实可玩（离线端侧海报）',
+    ship: '纯静态零外链单页（~40 KB），适配独立 H5、微信生态传播与 B站 Toy 纯净模式。',
+    href: 'cases/c-agentic.html', thumb: 'cases/thumbs/c-agentic.png'
+  },
+  {
+    id: 'c-silent', title: '静默巡航：36H 满电突围（2027 星湖轻薄本示例）', goal: '轻薄本 · 36H 续航 / 静音 / 双核',
+    type: '60 秒声波示波器街机跑酷', platform: 'douyin-game', platformLabel: '抖音小站 / 抖音&微信小游戏',
+    viral: '22dB 静音 vs 48dB 爆发声波反差 + 60 秒爽感录屏', effort: '中（声波示波器 + 自适应听感滤波）',
+    why: '面向轻薄本大促拉新，把「36 小时续航、22 dB 图书馆静音、大小核毫秒切换」做成极简高冲击声波夜航街机，单页仅 ~30 KB，极适合抖音短视频录屏与微信小游戏复玩。',
+    play: '桌面 W/S 或 ↑/↓ 换道，Space 一键切换「静音能效 22dB / 星湖爆发 48dB」；手机支持滑屏/按键换道 + 底部大按钮切换。静音区保 22dB 吸电池，切爆发撞碎 4K 渲染块拿高连击。',
+    ops: '规则集中在 window.GAME_CONFIG，内置四平台模式切换（默认抖音短局模式，严禁诱导分享得奖；可切微信/B站Toy/H5）。',
+    kpi: '首局转化率、60 秒完局率、复玩率、短视频录屏分享率',
+    need: '抖音/微信小游戏主体资质与服务端排行榜',
+    todo: '【待填】大促节点落地页跳转与正式卖点文案。',
+    playable: '真实可玩（超轻 30KB 单页）',
+    ship: '单页 < 35 KB 零外部 CDN，内置自适应 Web Audio 滤波器与顿帧碎裂反馈，完美适配抖音小站与小游戏包体限制。',
+    href: 'cases/c-silent.html', thumb: 'cases/thumbs/c-silent.png'
+  },
+  {
     id: 'c-run', title: '芯速追核', goal: '游戏本新品发布',
     type: '横版跑酷', platform: 'douyin-game', platformLabel: '抖音小游戏（示意）',
     viral: '短局录屏 + 分数量挑战', effort: '中',
@@ -156,20 +198,6 @@ window.CASE_CATALOG = [
     playable: '真实可玩（开奖为演示）',
     ship: '容器与评论均为示意。演示抽奖可被篡改，正式活动必须后端开奖防刷并公示。',
     href: 'cases/c-live.html', thumb: 'cases/thumbs/c-live.png'
-  },
-  {
-    id: 'c-boss', title: '芯锐争霸 · 3D 闯关', goal: '游戏本卖点体验',
-    type: '3D 闯关 / Boss', platform: 'h5', platformLabel: 'H5',
-    viral: '完局与卖点卡阅读', effort: '中高（3D 真机性能）',
-    why: '需要把卖点「玩一遍」时，3D 闯关仍适合作为主会场，但不再用它去冒充所有案例。',
-    play: '操控芯锐新芯清开杂讯，连闯三关；途中拾取道具并阅读卖点卡。',
-    ops: '每日场次、完局积分、可组队。奖励挂完局，不挂分享。',
-    kpi: '进入、开局、完局、卖点卡阅读',
-    need: '局分校验、防刷、登录；真机性能档',
-    todo: '【待填】Boss 造型法务目视、正式卖点参数。',
-    playable: '真实可玩',
-    ship: 'H5 可托管。正式需后端记账与防刷，3D 需补真机性能档。',
-    href: 'cases/c-boss.html', thumb: 'cases/thumbs/c-boss.png'
   },
   {
     id: 'c-team', title: '战队进度挑战', goal: '电竞社群',
