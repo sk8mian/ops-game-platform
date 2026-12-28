@@ -3,1663 +3,2095 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>胡闹办公室：端侧小分队 · 芯锐星湖（示例）</title>
+<title>胡闹办公室：端侧小分队 · 2.5D 像素沙盘 · 芯锐星湖（示例）</title>
 <script>
 /* ==========================================================================
-运营游戏配置中心（所有规则、数值、卖点文案与多平台开关均在此集中修改）
-========================================================================== */
+   运营游戏配置中心（所有规则、数值、卖点文案与多平台开关均在此集中修改）
+   ========================================================================== */
 window.GAME_CONFIG = {
-brandName: '芯锐 · 星湖（示例）',
-gameTitle: '胡闹办公室：端侧小分队',
-platformMode: 'h5', // 'h5' | 'bilibili-toy' | 'douyin' | 'wechat'（也支持 URL ?mode=toy / douyin / wechat）
-roundSeconds: 75,
-rushLastSeconds: 15,
-outageIntervalSec: 20,
-outageDurationSec: 10,
-outageSpeedBoost: 1.5,
-outageScoreMult: 2.0,
-matchSpeedMult: 2.0,
-ultimateDurationSec: 6.0,
-ultimateChargePerTask: 20,
-ultimateChargeMatchBonus: 8,
-baseScore: 100,
-maxActiveTasks: 5,
-soundEnabled: true,
-robots: [
-{ id: 'blue', name: '蓝宝', role: '写作代理', color: '#2563eb', light: '#dbeafe', accent: '#60a5fa',
-tasks: ['会议纪要', '急件PPT', '双语邮件'] },
-{ id: 'orange', name: '橙宝', role: '创作代理', color: '#f97316', light: '#ffedd5', accent: '#fb923c',
-tasks: ['4K急剪', '离线生图', '发布会海报'] },
-{ id: 'green', name: '绿宝', role: '代码代理', color: '#10b981', light: '#d1fae5', accent: '#34d399',
-tasks: ['线上修Bug', '脚本自动化', '表格整理'] }
-],
-sellingPoints: [
-{
-tag: '核心卖点 01 · 示例文案',
-title: '本地 NPU 端侧算力 · 断网照跑',
-desc: '全楼 Wi-Fi 瘫痪时云端电脑只能转圈 404，星湖端侧 NPU 本地跑满写作、生图与代码推理，断网照样 1.5× 极速完工，文件不出本机。',
-color: '#2563eb', bg: '#eff6ff', icon: '📡'
-},
-{
-tag: '核心卖点 02 · 示例文案',
-title: 'Agentic AI 多代理并行协同',
-desc: '蓝宝（写作）、橙宝（创作）、绿宝（代码）三个本地智能体并行接单，攒满 NPU 能量一键触发协同狂飙，复杂办公任务自动串联秒清。',
-color: '#f97316', bg: '#fff7ed', icon: '⚡'
-},
-{
-tag: '核心卖点 03 · 示例文案',
-title: '轻薄静音 22 dB · 全天长续航',
-desc: '高负载多任务依然保持图书馆级 22 dB 轻音控噪与低功耗能效调度，离电狂飙一整局电量依旧充沛。',
-color: '#10b981', bg: '#ecfdf5', icon: '🔋'
-}
-],
-demoPerks: [
-{ tier: '铜牌示例权益', minScore: 600, reward: '「端侧效率徽章」数字纪念贴纸（示例）', prob: '55%' },
-{ tier: '银牌示例权益', minScore: 1600, reward: '芯锐星湖联名桌面鼠标垫优惠券（示例）', prob: '35%' },
-{ tier: '金牌示例权益', minScore: 2800, reward: '芯锐星湖体验官盲盒抽奖资格（示例）', prob: '10%' }
-]
+  brandName: '芯锐 · 星湖（示例）',
+  gameTitle: '胡闹办公室：端侧小分队',
+  platformMode: 'h5', // 'h5' | 'bilibili-toy' | 'douyin' | 'wechat'（也支持 URL ?mode=toy / douyin / wechat）
+  roundSeconds: 75,
+  rushLastSeconds: 15,
+  outageIntervalSec: 20,
+  outageDurationSec: 10,
+  outageSpeedBoost: 1.5,
+  outageScoreMult: 2.0,
+  matchSpeedMult: 2.0,
+  ultimateDurationSec: 6.0,
+  ultimateChargePerTask: 20,
+  ultimateChargeMatchBonus: 8,
+  baseScore: 100,
+  maxActiveTasks: 5,
+  soundEnabled: true,
+  robots: [
+    { id: 'blue', name: '蓝宝', role: '写作代理', color: '#2563eb', light: '#93c5fd', dark: '#1e3a8a', accent: '#60a5fa',
+      tasks: ['会议纪要', '急件PPT', '双语邮件'] },
+    { id: 'orange', name: '橙宝', role: '创作代理', color: '#f97316', light: '#fdba74', dark: '#9a3412', accent: '#fb923c',
+      tasks: ['4K急剪', '离线生图', '发布会海报'] },
+    { id: 'green', name: '绿宝', role: '代码代理', color: '#10b981', light: '#6ee7b7', dark: '#065f46', accent: '#34d399',
+      tasks: ['线上修Bug', '脚本自动化', '表格整理'] }
+  ],
+  sellingPoints: [
+    {
+      tag: 'CORE 01 · 示例文案',
+      title: '本地 NPU 端侧算力 · 断网照跑',
+      desc: '全楼 Wi-Fi 瘫痪时云端电脑只能黑屏转圈 404 冒黑烟，星湖端侧 NPU 本地跑满写作、生图与代码推理，断网照样 1.5× 极速完工，文件不出本机。',
+      color: '#38bdf8', bg: '#132442', icon: '📡'
+    },
+    {
+      tag: 'CORE 02 · 示例文案',
+      title: 'Agentic AI 多代理并行协同',
+      desc: '蓝宝（写作）、橙宝（创作）、绿宝（代码）三个本地智能体并行接单，攒满 NPU 能量一键召唤黑金协同龙全屏自动秒清。',
+      color: '#facc15', bg: '#261e12', icon: '⚡'
+    },
+    {
+      tag: 'CORE 03 · 示例文案',
+      title: '轻薄静音 22 dB · 全天长续航',
+      desc: '高负载多任务依然保持图书馆级 22 dB 轻音控噪与低功耗能效调度，离电狂飙一整局电量依旧充沛。',
+      color: '#4ade80', bg: '#102922', icon: '🔋'
+    }
+  ],
+  demoPerks: [
+    { tier: '铜牌示例权益', minScore: 600, reward: '「端侧效率徽章」数字纪念贴纸（示例）', prob: '55%' },
+    { tier: '银牌示例权益', minScore: 1600, reward: '芯锐星湖联名桌面鼠标垫优惠券（示例）', prob: '35%' },
+    { tier: '金牌示例权益', minScore: 2800, reward: '芯锐星湖体验官盲盒抽奖资格（示例）', prob: '10%' }
+  ]
 };
 </script>
 <style>
 :root {
---ink: #2b211b;
---cream: #fff9ef;
---wood-bg: #f3e2c3;
---amber: #f59e0b;
---coral: #ef4444;
---blue: #2563eb;
---orange: #f97316;
---green: #10b981;
+  --sky-dark: #0c162b;
+  --sky-mid: #142340;
+  --panel: #101d36;
+  --panel-light: #1a2d52;
+  --ink: #090e1a;
+  --yellow: #facc15;
+  --yellow-hi: #fde047;
+  --orange: #f97316;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --green: #10b981;
+  --text: #f8fafc;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
-margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
-background: var(--wood-bg); color: var(--ink);
-font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-user-select: none; -webkit-user-select: none; touch-action: none;
+  margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+  background: var(--sky-dark); color: var(--text);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  user-select: none; -webkit-user-select: none; touch-action: none;
 }
 body { display: flex; flex-direction: column; }
 .app-shell {
-flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; overflow: hidden;
+  flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; overflow: hidden;
 }
-/* Top HUD */
+
+/* ===== Top HUD: ICE WHIPPER Skewed Yellow Tags + Deep Navy Arcade Bar ===== */
 .hud-top {
-flex: none; background: var(--cream); border-bottom: 2.5px solid var(--ink);
-padding: 6px 12px; display: flex; align-items: center; justify-content: space-between;
-gap: 8px; flex-wrap: wrap; z-index: 10;
-box-shadow: 0 3px 0 rgba(43,33,27,0.08);
+  flex: none; background: var(--panel); border-bottom: 3px solid var(--ink);
+  padding: 6px 12px; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; z-index: 12;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.35);
 }
-.hud-left, .hud-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hud-left, .hud-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.skew-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 11px; background: var(--yellow); color: var(--ink);
+  border: 2px solid var(--ink); transform: skewX(-12deg);
+  box-shadow: 3px 3px 0 var(--ink); font-weight: 900; font-size: 13px;
+  font-style: italic; letter-spacing: 0.3px;
+}
+.skew-tag > span, .skew-tag > b { transform: skewX(12deg); display: inline-flex; align-items: center; gap: 4px; }
+.skew-tag.dark { background: var(--panel-light); color: #fff; }
+.skew-tag.combo { background: #fb923c; color: var(--ink); }
+.skew-tag.timer { background: #e2e8f0; color: var(--ink); }
+.skew-tag.timer.urgent { background: var(--red); color: #fff; animation: pulseTag 0.55s infinite alternate; }
+@keyframes pulseTag { from { transform: skewX(-12deg) scale(1); } to { transform: skewX(-12deg) scale(1.07); } }
+
 .back-link {
-text-decoration: none; color: var(--ink); font-weight: 800; font-size: 13px;
-background: #fde68a; border: 2px solid var(--ink); border-radius: 10px;
-padding: 4px 9px; box-shadow: 0 2px 0 var(--ink); transition: transform .08s;
+  text-decoration: none; color: #cbd5e1; font-weight: 800; font-size: 12px;
+  background: var(--panel-light); border: 2px solid var(--ink); padding: 4px 9px;
+  box-shadow: 2px 2px 0 var(--ink);
 }
-.back-link:active { transform: translateY(2px); box-shadow: none; }
-.brand-pill {
-font-weight: 900; font-size: 14px; letter-spacing: .2px; color: var(--ink);
-display: flex; align-items: center; gap: 4px;
+.back-link:hover { background: #263f6e; color: #fff; }
+.hud-btn, .hud-select {
+  background: var(--panel-light); color: #fff; border: 2px solid var(--ink);
+  padding: 4px 10px; font-weight: 900; font-size: 12px; cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink); font-family: inherit;
 }
-.stat-pill {
-background: #fff; border: 2px solid var(--ink); border-radius: 999px;
-padding: 3px 10px; font-size: 13px; font-weight: 800;
-display: inline-flex; align-items: center; gap: 4px;
-box-shadow: 0 2px 0 rgba(43,33,27,0.12);
+.hud-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.hud-btn.sell {
+  background: var(--yellow); color: var(--ink); transform: skewX(-10deg);
+  font-style: italic;
 }
-.stat-pill.score { background: #fef3c7; }
-.stat-pill.combo { background: #ffedd5; color: #c2410c; }
-.stat-pill.timer { background: #dbeafe; color: #1d4ed8; }
-.stat-pill.timer.urgent { background: #fee2e2; color: #b91c1c; animation: pulsePop .5s infinite alternate; }
-@keyframes pulsePop { from { transform: scale(1); } to { transform: scale(1.06); } }
-.hud-btn {
-appearance: none; border: 2px solid var(--ink); border-radius: 10px;
-background: #fff; color: var(--ink); font-weight: 800; font-size: 12px;
-padding: 5px 10px; cursor: pointer; box-shadow: 0 2px 0 var(--ink);
-display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-}
-.hud-btn:active { transform: translateY(2px); box-shadow: none; }
-.hud-btn.sell { background: #dcfce7; }
-.hud-select {
-appearance: none; border: 2px solid var(--ink); border-radius: 10px;
-background: #fff; color: var(--ink); font-weight: 800; font-size: 12px;
-padding: 5px 8px; cursor: pointer; box-shadow: 0 2px 0 var(--ink);
-}
-/* Playfield */
+.hud-btn.sell span { display: inline-block; transform: skewX(10deg); }
+.hud-select option { background: var(--panel); color: #fff; }
+
+/* ===== Stage ===== */
 .stage-wrap {
-flex: 1; min-height: 0; position: relative; width: 100%; overflow: hidden;
-background: #f6ead4;
+  flex: 1; min-height: 0; position: relative; width: 100%; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #192d52 0%, #0d182e 70%, #080f1f 100%);
 }
 #gameCanvas {
-display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer;
+  display: block; width: 100%; height: 100%;
+  image-rendering: pixelated; image-rendering: crisp-edges;
 }
-/* Bottom Bar */
+
+/* ===== Bottom Arcade Dock ===== */
 .hud-bottom {
-flex: none; background: var(--cream); border-top: 2.5px solid var(--ink);
-padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;
-gap: 10px; z-index: 10;
+  flex: none; background: var(--panel); border-top: 3px solid var(--ink);
+  padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; z-index: 12;
 }
-.bot-roster { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.bot-roster { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; overflow-x: auto; }
 .bot-chip {
-flex: 1; max-width: 155px; min-width: 0;
-border: 2px solid var(--ink); border-radius: 12px; background: #fff;
-padding: 4px 8px; display: flex; align-items: center; gap: 6px;
-cursor: pointer; box-shadow: 0 2px 0 var(--ink); transition: transform .1s, background .15s;
+  display: flex; align-items: center; gap: 7px; padding: 5px 10px;
+  background: var(--panel-light); border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink); cursor: pointer; flex: none;
+  transition: transform 0.1s, background 0.1s;
 }
-.bot-chip.selected { transform: translateY(-2px); background: #fef9c3; box-shadow: 0 4px 0 var(--ink); }
-.bot-chip.busy { opacity: .75; background: #f3f4f6; }
+.bot-chip.selected {
+  background: var(--yellow); color: var(--ink); transform: translateY(-2px);
+}
+.bot-chip.selected .bot-status { color: #334155; }
+.bot-chip.busy { opacity: 0.78; }
 .bot-dot {
-width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); flex: none;
+  width: 14px; height: 14px; border: 2px solid var(--ink);
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,0.28);
 }
-.bot-meta { min-width: 0; line-height: 1.15; }
-.bot-name { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bot-status { font-size: 10px; font-weight: 700; color: #6b5b4f; white-space: nowrap; }
+.bot-meta { line-height: 1.15; }
+.bot-name { font-size: 12px; font-weight: 900; }
+.bot-status { font-size: 10px; font-weight: 700; color: #94a3b8; }
+
 .ult-btn {
-flex: none; min-width: 210px; height: 42px; position: relative; overflow: hidden;
-border: 2.5px solid var(--ink); border-radius: 14px; background: #e7dcc8;
-color: var(--ink); font-weight: 900; font-size: 13px; cursor: not-allowed;
-box-shadow: 0 3px 0 var(--ink); padding: 0 14px;
-display: flex; align-items: center; justify-content: center; gap: 6px;
+  position: relative; overflow: hidden; flex: none; min-width: 185px;
+  height: 40px; border: 2.5px solid var(--ink); background: #1e293b;
+  color: #cbd5e1; font-weight: 900; font-size: 13px; font-style: italic;
+  cursor: pointer; transform: skewX(-10deg); box-shadow: 3px 3px 0 var(--ink);
+  font-family: inherit;
+}
+.ult-btn:disabled { cursor: default; }
+.ult-btn.ready {
+  background: #422006; color: var(--ink);
+  animation: ultPulse 0.7s infinite alternate;
+}
+@keyframes ultPulse {
+  from { box-shadow: 3px 3px 0 var(--ink), 0 0 0 rgba(250,204,21,0); }
+  to { box-shadow: 3px 3px 0 var(--ink), 0 0 18px rgba(250,204,21,0.85); }
 }
 .ult-fill {
-position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
-background: linear-gradient(90deg, #f59e0b, #fbbf24, #fde047);
-transition: width .18s ease-out; z-index: 0;
+  position: absolute; inset: 0 auto 0 0; width: 0%;
+  background: linear-gradient(90deg, #f59e0b, #facc15, #fef08a);
+  transition: width 0.18s ease-out;
 }
-.ult-label { position: relative; z-index: 1; white-space: nowrap; }
-.ult-btn.ready {
-cursor: pointer; background: #fde047;
-animation: ultBounce .55s infinite alternate;
-box-shadow: 0 4px 0 var(--ink), 0 0 16px rgba(245,158,11,0.55);
+.ult-label {
+  position: relative; z-index: 2; display: inline-block; transform: skewX(10deg);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.4);
 }
-.ult-btn.active {
-background: #fef08a; box-shadow: 0 2px 0 var(--ink), 0 0 20px rgba(250,204,21,0.8);
-}
-@keyframes ultBounce { from { box-shadow: 0 4px 0 var(--ink), 0 0 8px rgba(245,158,11,0.45); } to { box-shadow: 0 4px 0 var(--ink), 0 0 22px rgba(245,158,11,0.95); } }
-/* Overlays & Modals */
+.ult-btn.ready .ult-label { color: var(--ink); text-shadow: none; }
+
+/* ===== Overlays (ICE WHIPPER Arcade Title + Modals) ===== */
 .overlay {
-position: absolute; inset: 0; z-index: 25;
-background: rgba(43, 33, 27, 0.42); backdrop-filter: blur(3px);
-display: flex; align-items: center; justify-content: center; padding: 14px;
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px; background: rgba(8, 15, 31, 0.58);
+  backdrop-filter: blur(2px);
 }
 .overlay.hidden { display: none; }
-.card {
-background: var(--cream); border: 3px solid var(--ink); border-radius: 22px;
-box-shadow: 0 8px 0 var(--ink); max-width: 520px; width: 100%;
-max-height: 100%; overflow-y: auto; padding: 20px 20px 18px;
-position: relative;
+.overlay.title-mode {
+  background: radial-gradient(circle at 50% 45%, rgba(12,22,43,0.18) 0%, rgba(8,15,31,0.72) 100%);
+  backdrop-filter: none;
 }
-.card.wide { max-width: 720px; }
-.badge-top {
-display: inline-block; background: #fde68a; border: 2px solid var(--ink);
-border-radius: 999px; padding: 3px 11px; font-size: 12px; font-weight: 900;
-margin-bottom: 8px;
+
+.title-hero {
+  text-align: center; max-width: 560px; width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
 }
-.card h1 {
-margin: 0 0 6px; font-size: 26px; line-height: 1.2; font-weight: 900; color: var(--ink);
+.ice-tag {
+  display: inline-block; background: var(--yellow); color: var(--ink);
+  font-weight: 900; font-style: italic; font-size: 13px; letter-spacing: 0.8px;
+  padding: 5px 16px; border: 2.5px solid var(--ink); transform: skewX(-14deg);
+  box-shadow: 4px 4px 0 var(--ink);
 }
-.card h2 { margin: 0 0 10px; font-size: 20px; font-weight: 900; }
-.sub { margin: 0 0 14px; font-size: 13px; color: #5c4b3f; font-weight: 600; line-height: 1.45; }
+.ice-tag span { display: inline-block; transform: skewX(14deg); }
+.arcade-title {
+  margin: 0; font-size: clamp(34px, 6.5vw, 54px); font-weight: 900; font-style: italic;
+  letter-spacing: 2px; line-height: 1.08;
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 35%, #f97316 78%, #dc2626 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 #090e1a) drop-shadow(3px 0 0 #090e1a) drop-shadow(-2px 0 0 #090e1a) drop-shadow(0 -2px 0 #090e1a);
+}
+.arcade-sub {
+  margin: 0; font-size: clamp(14px, 2.3vw, 18px); font-weight: 900; font-style: italic;
+  color: #ffffff; text-shadow: 0 3px 0 #090e1a, 2px 2px 0 #090e1a;
+  max-width: 480px; line-height: 1.45;
+}
 .tip-row {
-display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 500px;
 }
 .tip-box {
-background: #fff; border: 2px solid var(--ink); border-radius: 14px;
-padding: 9px 7px; text-align: center; font-size: 12px; font-weight: 800;
-box-shadow: 0 3px 0 rgba(43,33,27,0.1);
+  background: rgba(16, 29, 54, 0.92); border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink); padding: 8px 6px;
+  font-size: 12px; font-weight: 800; color: #e2e8f0; line-height: 1.35;
 }
-.tip-box span { display: block; font-size: 22px; margin-bottom: 3px; }
-.cta-btn {
-width: 100%; appearance: none; border: 3px solid var(--ink); border-radius: 16px;
-background: linear-gradient(180deg, #fb923c, #f97316); color: #fff;
-font-size: 18px; font-weight: 900; padding: 12px 18px; cursor: pointer;
-box-shadow: 0 5px 0 var(--ink); letter-spacing: .5px;
-text-shadow: 0 1.5px 0 var(--ink);
+.tip-box b { color: var(--yellow); display: block; font-size: 13px; margin-bottom: 2px; }
+
+.card {
+  position: relative; width: 100%; max-width: 540px; max-height: 92%;
+  overflow-y: auto; background: var(--panel); border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink); padding: 18px 20px; color: #f8fafc;
 }
-.cta-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
-.cta-btn.secondary {
-background: #fff; color: var(--ink); text-shadow: none; font-size: 14px; padding: 9px 14px;
-box-shadow: 0 3px 0 var(--ink);
+.card.wide { max-width: 820px; }
+.card h2 {
+  margin: 10px 0 12px; font-size: 22px; font-weight: 900; font-style: italic;
+  color: #fff; text-shadow: 2px 2px 0 var(--ink);
 }
 .close-x {
-position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
-border: 2px solid var(--ink); border-radius: 10px; background: #fff;
-font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 var(--ink);
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+  background: var(--red); color: #fff; border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink); font-weight: 900; cursor: pointer;
 }
-/* Selling Points Cards */
+.cta-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 26px; background: var(--yellow); color: var(--ink);
+  border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  font-size: 16px; font-weight: 900; font-style: italic; cursor: pointer;
+  transform: skewX(-10deg); font-family: inherit;
+}
+.cta-btn span { display: inline-block; transform: skewX(10deg); }
+.cta-btn:active { transform: skewX(-10deg) translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.cta-btn.secondary { background: var(--panel-light); color: #fff; font-size: 14px; padding: 9px 18px; }
+
 .sp-grid { display: grid; gap: 10px; margin-bottom: 14px; }
 .sp-card {
-border: 2.5px solid var(--ink); border-radius: 16px; padding: 12px 14px;
-box-shadow: 0 3px 0 var(--ink);
+  border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  padding: 11px 13px; text-align: left;
 }
-.sp-tag { font-size: 11px; font-weight: 900; opacity: .85; margin-bottom: 3px; }
-.sp-title { font-size: 15px; font-weight: 900; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-.sp-desc { font-size: 12.5px; line-height: 1.5; color: #3f3229; font-weight: 600; }
-/* Result Layout */
-.res-grid {
-display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; align-items: start;
-}
+.sp-tag { font-size: 11px; font-weight: 900; letter-spacing: 0.6px; margin-bottom: 4px; font-style: italic; }
+.sp-title { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: #fff; }
+.sp-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+
+/* Result Grid */
+.res-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
 .res-hero {
-background: #fef3c7; border: 2.5px solid var(--ink); border-radius: 16px;
-padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
-margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--yellow); color: var(--ink); border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink); padding: 10px 14px; margin-bottom: 10px;
 }
-.res-rank {
-font-size: 28px; font-weight: 900; color: #ea580c;
-text-shadow: 1.5px 1.5px 0 var(--ink);
-}
-.res-score { font-size: 24px; font-weight: 900; color: var(--ink); }
+.res-rank { font-size: 20px; font-weight: 900; font-style: italic; }
+.res-score { font-size: 28px; font-weight: 900; font-style: italic; }
 .res-map { display: grid; gap: 7px; margin-bottom: 10px; }
 .res-map-item {
-background: #fff; border: 2px solid var(--ink); border-radius: 12px;
-padding: 8px 10px; font-size: 12px; font-weight: 700; line-height: 1.4;
+  background: var(--panel-light); border: 2px solid var(--ink);
+  padding: 8px 10px; font-size: 12.5px; line-height: 1.45;
 }
-.res-map-item b { color: #1d4ed8; font-weight: 900; }
-.res-map-item .tag-sp {
-display: inline-block; margin-top: 2px; font-size: 11px; font-weight: 800;
-background: #ecfdf5; color: #047857; border: 1.5px solid #10b981;
-border-radius: 6px; padding: 1px 6px;
+.tag-sp { color: var(--yellow); font-weight: 900; font-size: 11.5px; }
+.perk-box {
+  background: #1c2944; border: 2px dashed var(--yellow);
+  padding: 9px 11px; margin-bottom: 12px;
 }
+.perk-note { font-size: 11px; color: #fde047; font-weight: 800; margin-bottom: 6px; }
+.perk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+.res-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .badge-wrap {
-background: #fff; border: 2.5px solid var(--ink); border-radius: 16px;
-padding: 8px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: #0b1324; border: 2.5px solid var(--ink); padding: 10px;
 }
 #badgeCanvas {
-width: 100%; max-width: 240px; height: auto; border-radius: 10px;
-border: 2px solid var(--ink); display: block; margin: 0 auto 8px;
+  width: 100%; max-width: 240px; height: auto; border: 2px solid var(--yellow);
+  box-shadow: 3px 3px 0 var(--ink);
 }
-.perk-box {
-background: #fff7ed; border: 2px dashed #ea580c; border-radius: 14px;
-padding: 10px 12px; margin-top: 10px; font-size: 12px;
-}
-.perk-note { font-size: 11px; color: #9a3412; font-weight: 700; margin-bottom: 6px; }
-.perk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.res-actions { display: flex; gap: 8px; margin-top: 12px; }
-.res-actions .cta-btn { flex: 1; font-size: 15px; padding: 10px 12px; }
-@media (max-width: 680px) {
-.hud-top { padding: 5px 8px; gap: 5px; }
-.brand-pill { display: none; }
-.stat-pill { padding: 2px 7px; font-size: 12px; }
-.hud-btn, .hud-select { padding: 4px 7px; font-size: 11px; }
-.hud-bottom { padding: 6px 8px; gap: 6px; flex-direction: column; align-items: stretch; }
-.bot-roster { width: 100%; }
-.bot-chip { max-width: none; padding: 4px 6px; }
-.ult-btn { width: 100%; min-width: 0; height: 38px; font-size: 13px; }
-.tip-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.tip-box { font-size: 11px; padding: 7px 4px; }
-.card { padding: 15px 14px 14px; }
-.card h1 { font-size: 21px; }
-.res-grid { grid-template-columns: 1fr; }
-#badgeCanvas { max-width: 190px; }
+
+@media (max-width: 720px) {
+  .hud-top { padding: 5px 8px; gap: 5px; }
+  .skew-tag { padding: 3px 8px; font-size: 11.5px; }
+  .hud-btn, .hud-select { padding: 3px 7px; font-size: 11px; }
+  .hud-bottom { padding: 6px 8px; flex-direction: column; align-items: stretch; gap: 6px; }
+  .ult-btn { width: 100%; min-width: 0; height: 36px; font-size: 12px; }
+  .bot-chip { padding: 4px 8px; }
+  .res-grid { grid-template-columns: 1fr; }
+  .tip-row { gap: 5px; }
+  .tip-box { font-size: 11px; padding: 6px 4px; }
 }
 </style>
 </head>
 <body>
 <script src="../compliance-ui.js"></script>
 <div class="app-shell">
-<header class="hud-top">
-<div class="hud-left">
-<a class="back-link" href="../cases.html">← 案例库</a>
-<div class="brand-pill">🏢 胡闹办公室</div>
-<div class="stat-pill score">⭐ <span id="uiScore">0</span></div>
-<div class="stat-pill combo">🔥 <span id="uiCombo">0×</span></div>
-<div class="stat-pill timer" id="uiTimerPill">⏱ <span id="uiTimer">75</span>s</div>
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-link" href="../cases.html">← 案例库</a>
+      <div class="skew-tag"><span>⭐ <b id="uiScore">0</b></span></div>
+      <div class="skew-tag combo"><span>🔥 <b id="uiCombo">0×</b></span></div>
+      <div class="skew-tag timer" id="uiTimerPill"><span>⏱ <b id="uiTimer">75</b>s</span></div>
+    </div>
+    <div class="hud-right">
+      <button class="hud-btn sell" id="btnSell" type="button"><span>✨ 芯锐·星湖卖点</span></button>
+      <select class="hud-select" id="selPlatform" aria-label="平台模式">
+        <option value="h5">标准 H5</option>
+        <option value="bilibili-toy">B站 Toy 纯净</option>
+        <option value="douyin">抖音小站</option>
+        <option value="wechat">微信生态</option>
+      </select>
+      <button class="hud-btn" id="btnSound" type="button" aria-label="音效开关">🔊</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap" id="stageWrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Start Overlay (Live 2.5D Diorama Visible Behind!) -->
+    <div class="overlay title-mode" id="startOverlay">
+      <div class="title-hero">
+        <div class="ice-tag"><span>AGENTIC AI · 2.5D 像素沙盘 · 芯锐星湖（示例）</span></div>
+        <h1 class="arcade-title">胡闹办公室</h1>
+        <p class="arcade-sub">指挥 3 只本地 NPU 像素小分队秒清办公急单！<br>全楼断网云端 404 冒黑烟，只有你的端侧小分队 1.5× 照跑！</p>
+        <div class="tip-row">
+          <div class="tip-box"><b>👆 3秒上手</b>点任务桌或拖机器人<br>立刻冲刺干活</div>
+          <div class="tip-box"><b>🎯 同色 2×</b>蓝写作·橙创作·绿代码<br>专长连击音阶飙升</div>
+          <div class="tip-box"><b>🐉 满能狂飙</b>断网照跑 1.5×<br>召唤黑金协同龙清屏</div>
+        </div>
+        <button class="cta-btn" id="btnStart" type="button"><span>▶ 立刻开工（75 秒）</span></button>
+      </div>
+    </div>
+
+    <!-- Selling Points Modal -->
+    <div class="overlay hidden" id="sellOverlay">
+      <div class="card">
+        <button class="close-x" id="btnCloseSell" type="button" aria-label="关闭">✕</button>
+        <div class="ice-tag"><span>芯锐 · 星湖（示例）核心卖点</span></div>
+        <h2>为什么端侧小分队这么猛？</h2>
+        <div class="sp-grid" id="sellGrid"></div>
+        <button class="cta-btn secondary" id="btnCloseSell2" type="button"><span>继续回到办公室</span></button>
+      </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="card wide">
+        <div class="ice-tag"><span>STAGE CLEAR · 下班结算 · 芯锐星湖（示例）</span></div>
+        <div class="res-grid">
+          <div>
+            <div class="res-hero">
+              <div>
+                <div style="font-size:11px;font-weight:900;opacity:0.8;">本局称号</div>
+                <div class="res-rank" id="resRank">S+ 端侧大管家</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:11px;font-weight:900;opacity:0.8;">总分</div>
+                <div class="res-score" id="resScore">0</div>
+              </div>
+            </div>
+            <div class="res-map" id="resMap"></div>
+            <div class="perk-box" id="perkBox">
+              <div class="perk-note">🎁 示例权益（演示用，正式活动需后端防刷 · 不收集个人信息）</div>
+              <div class="perk-row">
+                <div id="perkText" style="font-weight:800;">达到 600 分可试抽示例权益</div>
+                <button class="hud-btn" id="btnDemoDraw" type="button" style="background:#facc15;color:#090e1a;">🎲 演示抽奖</button>
+              </div>
+            </div>
+            <div class="res-actions">
+              <button class="cta-btn" id="btnReplay" type="button"><span>🔄 再来一局</span></button>
+              <button class="cta-btn secondary" id="btnResSell" type="button"><span>✨ 看星湖卖点</span></button>
+            </div>
+          </div>
+          <div class="badge-wrap">
+            <div style="font-size:12px;font-weight:900;color:#fde047;font-style:italic;">🪪 今日端侧大管家 · 像素工牌战报</div>
+            <canvas id="badgeCanvas" width="600" height="760"></canvas>
+            <button class="cta-btn secondary" id="btnSaveBadge" type="button"><span>💾 保存工牌战报 PNG</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="hud-bottom">
+    <div class="bot-roster" id="botRoster"></div>
+    <button class="ult-btn" id="btnUlt" type="button" disabled>
+      <div class="ult-fill" id="ultFill"></div>
+      <span class="ult-label" id="ultLabel">⚡ 星湖 NPU 能量 0%</span>
+    </button>
+  </footer>
 </div>
-<div class="hud-right">
-<button class="hud-btn sell" id="btnSell" type="button">✨ 芯锐·星湖卖点</button>
-<select class="hud-select" id="selPlatform" aria-label="平台模式">
-<option value="h5">标准 H5</option>
-<option value="bilibili-toy">B站 Toy 纯净</option>
-<option value="douyin">抖音小站</option>
-<option value="wechat">微信生态</option>
-</select>
-<button class="hud-btn" id="btnSound" type="button" aria-label="音效开关">🔊</button>
-</div>
-</header>
-<main class="stage-wrap" id="stageWrap">
-<canvas id="gameCanvas"></canvas>
-<!-- Start Overlay -->
-<div class="overlay" id="startOverlay">
-<div class="card">
-<div class="badge-top">芯锐 · 星湖（示例）Agentic AI 互动体验</div>
-<h1>胡闹办公室：端侧小分队</h1>
-<p class="sub">指挥 3 只可爱的本地 NPU 小机器人秒清办公急单！全楼断网时云端电脑只能转圈 404，只有你的端侧小分队照常 1.5× 狂飙！</p>
-<div class="tip-row">
-<div class="tip-box"><span>👆</span>点工位或拖机器人<br>3 秒轻松派单</div>
-<div class="tip-box"><span>🎯</span>同色专长 2×<br>连击音阶飙升</div>
-<div class="tip-box"><span>📡</span>断网照跑 1.5×<br>满能一键狂飙</div>
-</div>
-<button class="cta-btn" id="btnStart" type="button">▶ 立刻开工（75 秒）</button>
-</div>
-</div>
-<!-- Selling Points Modal -->
-<div class="overlay hidden" id="sellOverlay">
-<div class="card">
-<button class="close-x" id="btnCloseSell" type="button" aria-label="关闭">✕</button>
-<div class="badge-top">芯锐 · 星湖（示例）核心卖点</div>
-<h2>为什么端侧小分队这么猛？</h2>
-<div class="sp-grid" id="sellGrid"></div>
-<button class="cta-btn secondary" id="btnCloseSell2" type="button">继续回到办公室</button>
-</div>
-</div>
-<!-- Result Modal -->
-<div class="overlay hidden" id="resultOverlay">
-<div class="card wide">
-<div class="badge-top">下班结算 · 芯锐 · 星湖（示例）</div>
-<div class="res-grid">
-<div>
-<div class="res-hero">
-<div>
-<div style="font-size:12px;font-weight:800;color:#78350f;">本局称号</div>
-<div class="res-rank" id="resRank">S+ 端侧大管家</div>
-</div>
-<div style="text-align:right;">
-<div style="font-size:12px;font-weight:800;color:#78350f;">总分</div>
-<div class="res-score" id="resScore">0</div>
-</div>
-</div>
-<div class="res-map" id="resMap"></div>
-<div class="perk-box" id="perkBox">
-<div class="perk-note">🎁 示例权益（演示用，正式活动需后端防刷 · 不收集个人信息）</div>
-<div class="perk-row">
-<div id="perkText" style="font-weight:800;">达到 600 分可试抽示例权益</div>
-<button class="hud-btn" id="btnDemoDraw" type="button" style="background:#fde047;">🎲 演示抽奖</button>
-</div>
-</div>
-<div class="res-actions">
-<button class="cta-btn" id="btnReplay" type="button">🔄 再来一局</button>
-<button class="cta-btn secondary" id="btnResSell" type="button">✨ 看星湖卖点</button>
-</div>
-</div>
-<div class="badge-wrap">
-<div style="font-size:12px;font-weight:900;margin-bottom:6px;">🪪 今日端侧大管家工牌战报</div>
-<canvas id="badgeCanvas" width="600" height="760"></canvas>
-<button class="cta-btn secondary" id="btnSaveBadge" type="button">💾 保存工牌战报 PNG</button>
-</div>
-</div>
-</div>
-</div>
-</main>
-<footer class="hud-bottom">
-<div class="bot-roster" id="botRoster"></div>
-<button class="ult-btn" id="btnUlt" type="button" disabled>
-<div class="ult-fill" id="ultFill"></div>
-<span class="ult-label" id="ultLabel">⚡ 星湖 NPU 充能 0%</span>
-</button>
-</footer>
-</div>
+
 <script>
-(function () {
-'use strict';
-const CFG = window.GAME_CONFIG;
-const urlMode = new URLSearchParams(location.search).get('mode');
-if (urlMode === 'toy' || urlMode === 'bilibili-toy') CFG.platformMode = 'bilibili-toy';
-else if (urlMode === 'douyin' || urlMode === 'wechat' || urlMode === 'h5') CFG.platformMode = urlMode;
-const SFX = (() => {
-let ctx = null;
-const PENT = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
-function ensure() {
-if (!CFG.soundEnabled) return null;
-if (!ctx) {
-const AC = window.AudioContext || window.webkitAudioContext;
-if (!AC) return null;
-ctx = new AC();
-}
-if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-return ctx;
-}
-function tone(freq, dur, type, vol, delay, slideTo) {
-const c = ensure(); if (!c) return;
-const t0 = c.currentTime + (delay || 0);
-const o = c.createOscillator();
-const g = c.createGain();
-o.type = type || 'triangle';
-o.frequency.setValueAtTime(freq, t0);
-if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-g.gain.setValueAtTime(0.0001, t0);
-g.gain.linearRampToValueAtTime(vol || 0.12, t0 + 0.012);
-g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-o.connect(g); g.connect(c.destination);
-o.start(t0); o.stop(t0 + dur + 0.02);
-}
-return {
-pop() { tone(360, 0.09, 'sine', 0.11, 0, 560); },
-chirp() { tone(440, 0.11, 'triangle', 0.10, 0, 740); tone(660, 0.08, 'sine', 0.06, 0.05, 880); },
-tick() { tone(780 + Math.random() * 140, 0.035, 'triangle', 0.035, 0); },
-complete(combo, isMatch) {
-const idx = Math.min(PENT.length - 1, Math.max(0, combo - 1));
-const f = PENT[idx];
-tone(f, 0.16, 'triangle', 0.14, 0);
-tone(f * 1.5, 0.18, 'sine', 0.09, 0.05);
-if (isMatch) tone(f * 2, 0.22, 'sine', 0.10, 0.09);
-},
-outage() {
-tone(220, 0.12, 'sawtooth', 0.08, 0, 120);
-tone(170, 0.14, 'sawtooth', 0.07, 0.1, 95);
-tone(523.25, 0.15, 'triangle', 0.11, 0.24);
-tone(659.25, 0.18, 'triangle', 0.11, 0.34);
-tone(1046.5, 0.24, 'sine', 0.12, 0.44);
-},
-ultimate() {
-[523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
-tone(f, 0.2, 'triangle', 0.12, i * 0.055);
-});
-},
-miss() { tone(190, 0.14, 'triangle', 0.10, 0, 120); },
-finish() {
-[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.28, 'triangle', 0.13, i * 0.09));
-}
-};
-})();
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const stageWrap = document.getElementById('stageWrap');
-const uiScore = document.getElementById('uiScore');
-const uiCombo = document.getElementById('uiCombo');
-const uiTimer = document.getElementById('uiTimer');
-const uiTimerPill = document.getElementById('uiTimerPill');
-const ultFill = document.getElementById('ultFill');
-const ultLabel = document.getElementById('ultLabel');
-const btnUlt = document.getElementById('btnUlt');
-const botRoster = document.getElementById('botRoster');
-const selPlatform = document.getElementById('selPlatform');
-const btnSound = document.getElementById('btnSound');
-const startOverlay = document.getElementById('startOverlay');
-const sellOverlay = document.getElementById('sellOverlay');
-const resultOverlay = document.getElementById('resultOverlay');
-const perkBox = document.getElementById('perkBox');
-selPlatform.value = CFG.platformMode;
-function syncPlatformUI() {
-CFG.platformMode = selPlatform.value;
-perkBox.style.display = CFG.platformMode === 'bilibili-toy' ? 'none' : 'block';
-}
-syncPlatformUI();
-selPlatform.addEventListener('change', syncPlatformUI);
-btnSound.addEventListener('click', () => {
-CFG.soundEnabled = !CFG.soundEnabled;
-btnSound.textContent = CFG.soundEnabled ? '🔊' : '🔇';
-if (CFG.soundEnabled) SFX.pop();
-});
-/* Render Selling Points Modal */
-const sellGrid = document.getElementById('sellGrid');
-sellGrid.innerHTML = CFG.sellingPoints.map(sp => (
-'<div class="sp-card" style="background:' + sp.bg + ';">' +
-'<div class="sp-tag" style="color:' + sp.color + ';">' + sp.tag + '</div>' +
-'<div class="sp-title"><span>' + sp.icon + '</span><span>' + sp.title + '</span></div>' +
-'<div class="sp-desc">' + sp.desc + '</div>' +
-'</div>'
-)).join('');
-const state = {
-phase: 'title', // 'title' | 'playing' | 'result'
-paused: false,
-timeLeft: CFG.roundSeconds,
-elapsed: 0,
-score: 0,
-combo: 0,
-maxCombo: 0,
-completed: 0,
-outageCompleted: 0,
-matchCompleted: 0,
-missed: 0,
-battery: 96,
-energy: 0,
-ultLeft: 0,
-outageLeft: 0,
-nextOutageAt: CFG.outageIntervalSec,
-spawnCooldown: 0.6,
-firstTaskDone: false,
-shake: 0,
-bannerText: '',
-bannerSub: '',
-bannerColor: '#f59e0b',
-bannerTimer: 0,
-isPortrait: false,
-vw: 1060,
-vh: 620,
-scale: 1,
-ox: 0,
-oy: 0,
-selectedRobotId: null,
-dragging: null, // { robotId, x, y, hoverDeskId }
-hoverDeskId: null,
-cloudProgress: 0.25,
-desks: [],
-robots: [],
-particles: [],
-floaters: [],
-plants: [],
-hub: { x: 530, y: 315, r: 58 },
-cloudDesk: { x: 920, y: 515, w: 148, h: 92 },
-router: { x: 955, y: 66 }
-};
-function buildLayout(isPortrait) {
-state.isPortrait = isPortrait;
-if (isPortrait) {
-state.vw = 440;
-state.vh = 660;
-state.hub = { x: 220, y: 336, r: 35 };
-state.router = { x: 382, y: 46 };
-state.cloudDesk = { x: 344, y: 586, w: 132, h: 78 };
-const deskCoords = [
-{ id: 0, x: 112, y: 158, w: 142, h: 86, label: 'A1 工位' },
-{ id: 1, x: 328, y: 158, w: 142, h: 86, label: 'A2 工位' },
-{ id: 2, x: 84,  y: 336, w: 122, h: 82, label: 'B1 工位' },
-{ id: 3, x: 356, y: 336, w: 122, h: 82, label: 'B2 工位' },
-{ id: 4, x: 122, y: 540, w: 148, h: 86, label: 'C1 工位' }
-];
-applyDeskCoords(deskCoords);
-state.plants = [{ x: 36, y: 78, r: 22 }, { x: 404, y: 465, r: 20 }, { x: 32, y: 618, r: 20 }];
-} else {
-state.vw = 1060;
-state.vh = 620;
-state.hub = { x: 530, y: 325, r: 58 };
-state.router = { x: 980, y: 62 };
-state.cloudDesk = { x: 916, y: 518, w: 162, h: 92 };
-const deskCoords = [
-{ id: 0, x: 210, y: 168, w: 164, h: 92, label: 'A1 策划桌' },
-{ id: 1, x: 530, y: 152, w: 164, h: 92, label: 'A2 设计桌' },
-{ id: 2, x: 850, y: 168, w: 164, h: 92, label: 'A3 研发桌' },
-{ id: 3, x: 245, y: 486, w: 164, h: 92, label: 'B1 剪辑桌' },
-{ id: 4, x: 585, y: 500, w: 164, h: 92, label: 'B2 会议桌' }
-];
-applyDeskCoords(deskCoords);
-state.plants = [{ x: 58, y: 92, r: 28 }, { x: 64, y: 560, r: 26 }, { x: 1005, y: 342, r: 24 }];
-}
-// Reposition idle robots around hub
-const offsets = isPortrait
-? [{ dx: -36, dy: 28 }, { dx: 0, dy: -28 }, { dx: 36, dy: 28 }]
-: [{ dx: -52, dy: 20 }, { dx: 0, dy: -36 }, { dx: 52, dy: 20 }];
-state.robots.forEach((r, i) => {
-r.homeX = state.hub.x + offsets[i].dx;
-r.homeY = state.hub.y + offsets[i].dy;
-if (r.state === 'idle') { r.x = r.homeX; r.y = r.homeY; }
-else if (r.targetDeskId !== null) {
-const d = state.desks[r.targetDeskId];
-if (d) { r.tx = d.x; r.ty = d.y + d.h * 0.42; if (r.state === 'working') { r.x = r.tx; r.y = r.ty; } }
-}
-});
-}
-function applyDeskCoords(coords) {
-if (state.desks.length === 0) {
-state.desks = coords.map(c => ({ ...c, task: null, popAnim: 0, flash: 0, assignedRobotId: null }));
-} else {
-coords.forEach((c, i) => {
-Object.assign(state.desks[i], { x: c.x, y: c.y, w: c.w, h: c.h, label: c.label });
-});
-}
-}
-function initRobots() {
-state.robots = CFG.robots.map((rc, i) => ({
-id: rc.id,
-name: rc.name,
-role: rc.role,
-color: rc.color,
-light: rc.light,
-accent: rc.accent,
-x: 0, y: 0, homeX: 0, homeY: 0, tx: 0, ty: 0,
-state: 'idle', // 'idle' | 'moving' | 'working' | 'returning'
-targetDeskId: null,
-bobPhase: i * 2.1,
-blinkTimer: 1.5 + i * 0.8,
-happyTimer: 0,
-tickAcc: 0,
-dustAcc: 0,
-scaleX: 1,
-scaleY: 1
-}));
-}
-function resizeCanvas() {
-const rect = stageWrap.getBoundingClientRect();
-const w = Math.max(200, rect.width);
-const h = Math.max(200, rect.height);
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-canvas.width = Math.round(w * dpr);
-canvas.height = Math.round(h * dpr);
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-const portrait = h > w * 1.05;
-if (portrait !== state.isPortrait || state.desks.length === 0) {
-buildLayout(portrait);
-}
-const sx = w / state.vw;
-const sy = h / state.vh;
-state.scale = Math.min(sx, sy);
-state.ox = (w - state.vw * state.scale) * 0.5;
-state.oy = (h - state.vh * state.scale) * 0.5;
-}
-function renderRoster() {
-botRoster.innerHTML = state.robots.map(r => {
-const sel = state.selectedRobotId === r.id ? ' selected' : '';
-const busy = r.state !== 'idle' && r.state !== 'returning' ? ' busy' : '';
-const stText = r.state === 'working' ? '干活中…' : r.state === 'moving' ? '冲刺中' : '空闲待命';
-return '<div class="bot-chip' + sel + busy + '" data-bot="' + r.id + '">' +
-'<div class="bot-dot" style="background:' + r.color + ';"></div>' +
-'<div class="bot-meta"><div class="bot-name">' + r.name + ' · ' + r.role.slice(0, 2) + '</div>' +
-'<div class="bot-status">' + stText + '</div></div></div>';
-}).join('');
-botRoster.querySelectorAll('.bot-chip').forEach(el => {
-el.addEventListener('click', () => {
-if (state.phase !== 'playing') return;
-const id = el.getAttribute('data-bot');
-state.selectedRobotId = state.selectedRobotId === id ? null : id;
-SFX.pop();
-renderRoster();
-});
-});
-}
-function showBanner(text, sub, color, dur) {
-state.bannerText = text;
-state.bannerSub = sub || '';
-state.bannerColor = color || '#f59e0b';
-state.bannerTimer = dur || 3.2;
-}
-function addFloater(x, y, text, color, size) {
-state.floaters.push({ x, y, vy: -46, text, color: color || '#2b211b', size: size || 17, life: 1.05, maxLife: 1.05 });
-}
-function spawnParticles(x, y, color, count, speed, shape) {
-for (let i = 0; i < count; i++) {
-const a = Math.random() * Math.PI * 2;
-const sp = (0.35 + Math.random() * 0.85) * (speed || 120);
-state.particles.push({
-x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 28,
-r: 3 + Math.random() * 4.5,
-color: Array.isArray(color) ? color[i % color.length] : color,
-life: 0.45 + Math.random() * 0.4, maxLife: 0.85,
-shape: shape || 'circle',
-rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 10
-});
-}
-}
-function spawnTask(forcedRobotIdx) {
-const freeDesks = state.desks.filter(d => !d.task);
-if (freeDesks.length === 0) return false;
-const desk = freeDesks[Math.floor(Math.random() * freeDesks.length)];
-const rIdx = typeof forcedRobotIdx === 'number' ? forcedRobotIdx : Math.floor(Math.random() * CFG.robots.length);
-const rc = CFG.robots[rIdx];
-const title = rc.tasks[Math.floor(Math.random() * rc.tasks.length)];
-const isLate = state.elapsed > 40;
-const duration = isLate ? 13.5 : (state.elapsed < 15 ? 19 : 16);
-desk.task = {
-type: rc.id,
-color: rc.color,
-light: rc.light,
-title,
-workNeeded: 2.35, // seconds at 1x speed (1.17s at 2x match!)
-workDone: 0,
-timeLeft: duration,
-maxTime: duration
-};
-desk.popAnim = 1;
-desk.assignedRobotId = null;
-SFX.pop();
-spawnParticles(desk.x, desk.y - 18, [rc.color, '#fde047', '#ffffff'], 6, 75, 'circle');
-return true;
-}
-function dispatchRobotToDesk(robot, desk) {
-if (!robot || !desk || !desk.task) return false;
-if (desk.assignedRobotId && desk.assignedRobotId !== robot.id) return false;
-// Free previous desk if moving
-if (robot.targetDeskId !== null && state.desks[robot.targetDeskId]) {
-if (state.desks[robot.targetDeskId].assignedRobotId === robot.id) {
-state.desks[robot.targetDeskId].assignedRobotId = null;
-}
-}
-robot.targetDeskId = desk.id;
-robot.tx = desk.x;
-robot.ty = desk.y + desk.h * 0.44;
-robot.state = 'moving';
-robot.scaleX = 1.24;
-robot.scaleY = 0.78;
-desk.assignedRobotId = robot.id;
-state.selectedRobotId = null;
-SFX.chirp();
-renderRoster();
-return true;
-}
-function smartDispatchDesk(desk) {
-if (!desk || !desk.task || desk.assignedRobotId) return false;
-const avail = state.robots.filter(r => r.state === 'idle' || r.state === 'returning');
-if (avail.length === 0) {
-addFloater(desk.x, desk.y - 36, '小分队都在忙！', '#b45309', 14);
-SFX.miss();
-return false;
-}
-// 1. If user manually selected an available robot, use it
-if (state.selectedRobotId) {
-const sel = avail.find(r => r.id === state.selectedRobotId);
-if (sel) return dispatchRobotToDesk(sel, desk);
-}
-// 2. Otherwise prefer exact color specialty match
-const match = avail.find(r => r.id === desk.task.type);
-if (match) return dispatchRobotToDesk(match, desk);
-// 3. Otherwise nearest available robot
-avail.sort((a, b) => Math.hypot(a.x - desk.x, a.y - desk.y) - Math.hypot(b.x - desk.x, b.y - desk.y));
-return dispatchRobotToDesk(avail[0], desk);
-}
-function completeTask(desk, robot) {
-const task = desk.task;
-if (!task) return;
-const isMatch = robot.id === task.type;
-const inOutage = state.outageLeft > 0;
-const inRush = state.timeLeft <= CFG.rushLastSeconds;
-const inUlt = state.ultLeft > 0;
-state.completed += 1;
-state.firstTaskDone = true;
-if (inOutage) state.outageCompleted += 1;
-if (isMatch) state.matchCompleted += 1;
-state.combo += 1;
-if (state.combo > state.maxCombo) state.maxCombo = state.combo;
-let mult = 1;
-if (isMatch) mult *= 1.5;
-if (inOutage) mult *= CFG.outageScoreMult;
-if (inRush) mult *= 2;
-if (inUlt) mult *= 1.5;
-const comboBonus = Math.min(state.combo - 1, 10) * 15;
-const pts = Math.round(CFG.baseScore * mult + comboBonus);
-state.score += pts;
-if (!inUlt) {
-const charge = CFG.ultimateChargePerTask + (isMatch ? CFG.ultimateChargeMatchBonus : 0);
-state.energy = Math.min(100, state.energy + charge);
-}
-desk.task = null;
-desk.assignedRobotId = null;
-desk.flash = 1;
-robot.targetDeskId = null;
-robot.state = 'returning';
-robot.happyTimer = 0.65;
-robot.scaleX = 0.78;
-robot.scaleY = 1.28;
-state.shake = Math.min(7, state.shake + (isMatch ? 4 : 2.2));
-SFX.complete(state.combo, isMatch);
-spawnParticles(desk.x, desk.y - 10, [task.color, '#fde047', '#fb923c', '#34d399', '#ffffff'], isMatch ? 18 : 11, 165, 'confetti');
-addFloater(desk.x, desk.y - 34, '+' + pts, '#ea580c', 22);
-if (isMatch) addFloater(desk.x, desk.y - 60, '专长 2×!', '#2563eb', 16);
-else if (inOutage) addFloater(desk.x, desk.y - 60, '断网照跑!', '#b45309', 16);
-syncHUD();
-renderRoster();
-}
-function triggerUltimate() {
-if (state.phase !== 'playing' || state.energy < 100 || state.ultLeft > 0) return;
-state.energy = 0;
-state.ultLeft = CFG.ultimateDurationSec;
-state.shake = 8;
-SFX.ultimate();
-showBanner('⚡ 端侧全员狂飙！', 'Agentic 三代理协同光束 · 自动秒清全场', '#f59e0b', 3.5);
-spawnParticles(state.hub.x, state.hub.y, ['#fde047', '#fb923c', '#60a5fa', '#34d399'], 30, 220, 'confetti');
-syncHUD();
-}
-function syncHUD() {
-uiScore.textContent = String(state.score);
-uiCombo.textContent = state.combo + '×';
-const sec = Math.max(0, Math.ceil(state.timeLeft));
-uiTimer.textContent = String(sec);
-uiTimerPill.classList.toggle('urgent', sec <= CFG.rushLastSeconds && state.phase === 'playing');
-const pct = state.ultLeft > 0 ? Math.round((state.ultLeft / CFG.ultimateDurationSec) * 100) : Math.round(state.energy);
-ultFill.style.width = pct + '%';
-const ready = state.energy >= 100 && state.ultLeft <= 0 && state.phase === 'playing';
-btnUlt.disabled = !ready;
-btnUlt.classList.toggle('ready', ready);
-btnUlt.classList.toggle('active', state.ultLeft > 0);
-if (state.ultLeft > 0) {
-ultLabel.textContent = '⚡ 端侧狂飙中 ' + state.ultLeft.toFixed(1) + 's';
-} else if (ready) {
-ultLabel.textContent = '⚡ 端侧全员狂飙！(点我/空格)';
-} else {
-ultLabel.textContent = '⚡ 星湖 NPU 充能 ' + pct + '%';
-}
-}
-function startGame() {
-state.phase = 'playing';
-state.paused = false;
-state.timeLeft = CFG.roundSeconds;
-state.elapsed = 0;
-state.score = 0;
-state.combo = 0;
-state.maxCombo = 0;
-state.completed = 0;
-state.outageCompleted = 0;
-state.matchCompleted = 0;
-state.missed = 0;
-state.battery = 96;
-state.energy = 0;
-state.ultLeft = 0;
-state.outageLeft = 0;
-state.nextOutageAt = CFG.outageIntervalSec;
-state.spawnCooldown = 1.6;
-state.firstTaskDone = false;
-state.selectedRobotId = null;
-state.dragging = null;
-state.particles = [];
-state.floaters = [];
-state.desks.forEach(d => { d.task = null; d.assignedRobotId = null; d.flash = 0; d.popAnim = 0; });
-state.robots.forEach(r => {
-r.state = 'idle'; r.targetDeskId = null; r.x = r.homeX; r.y = r.homeY;
-r.scaleX = 1; r.scaleY = 1; r.happyTimer = 0;
-});
-startOverlay.classList.add('hidden');
-resultOverlay.classList.add('hidden');
-sellOverlay.classList.add('hidden');
-// Immediate 2 friendly tasks on frame 1 (Zero wait!)
-spawnTask(0);
-spawnTask(1);
-showBanner('🏢 开工啦！', '点击任务桌 或 拖小机器人过去干活', '#10b981', 2.8);
-syncHUD();
-renderRoster();
-}
-function finishGame() {
-state.phase = 'result';
-state.dragging = null;
-SFX.finish();
-const s = state.score;
-let rank = 'B 实习助理';
-if (s >= 2800) rank = 'S+ 端侧大管家';
-else if (s >= 1800) rank = 'S 极速调度官';
-else if (s >= 900) rank = 'A 效率达人';
-document.getElementById('resRank').textContent = rank;
-document.getElementById('resScore').textContent = String(s);
-const batLeft = Math.max(76, Math.round(state.battery));
-document.getElementById('resMap').innerHTML = [
-'<div class="res-map-item">📡 断网期间离线搞定 <b>' + state.outageCompleted + '</b> 单（全场共 <b>' + state.completed + '</b> 单）<br><span class="tag-sp">→ 本地 NPU 端侧算力（示例）</span></div>',
-'<div class="res-map-item">⚡ 多代理最高 <b>' + state.maxCombo + '×</b> 连击 · 专长精准匹配 <b>' + state.matchCompleted + '</b> 单<br><span class="tag-sp">→ Agentic AI 并行协同（示例）</span></div>',
-'<div class="res-map-item">🔋 全程 <b>22 dB</b> 图书馆级静音 · 电量剩余 <b>' + batLeft + '%</b><br><span class="tag-sp">→ 轻薄静音长续航（示例）</span></div>'
-].join('');
-const perkText = document.getElementById('perkText');
-const eligible = CFG.demoPerks.filter(p => s >= p.minScore);
-perkText.textContent = eligible.length
-? '已解锁至「' + eligible[eligible.length - 1].tier + '」，点击右侧试抽'
-: '本局得分 ' + s + '，可体验演示抽奖（示例）';
-drawBadgeCanvas(rank, s, batLeft);
-syncPlatformUI();
-resultOverlay.classList.remove('hidden');
-}
-function drawBadgeCanvas(rank, score, batLeft) {
-const bc = document.getElementById('badgeCanvas');
-const g = bc.getContext('2d');
-const W = bc.width, H = bc.height;
-// Warm cream background
-g.fillStyle = '#fff9ef';
-g.fillRect(0, 0, W, H);
-// Subtle polka pattern
-g.fillStyle = 'rgba(245, 158, 11, 0.10)';
-for (let y = 30; y < H; y += 36) {
-for (let x = 30; x < W; x += 36) {
-g.beginPath(); g.arc(x + ((y / 36) % 2) * 18, y, 4, 0, Math.PI * 2); g.fill();
-}
-}
-// Lanyard slot
-g.fillStyle = '#2b211b';
-roundRect(g, W / 2 - 48, 22, 96, 16, 8); g.fill();
-// Header ribbon
-g.fillStyle = '#fde68a';
-g.strokeStyle = '#2b211b'; g.lineWidth = 4;
-roundRect(g, 28, 56, W - 56, 98, 22); g.fill(); g.stroke();
-g.fillStyle = '#2b211b';
-g.font = '900 22px "PingFang SC", sans-serif';
-g.textAlign = 'center';
-g.fillText('🏢 胡闹办公室 · 今日端侧大管家', W / 2, 96);
-g.font = '700 18px "PingFang SC", sans-serif';
-g.fillStyle = '#92400e';
-g.fillText(CFG.brandName + ' Agentic AI 战报工牌', W / 2, 132);
-// Cute 3 robots portrait box
-g.fillStyle = '#f6ead4';
-roundRect(g, 36, 174, W - 72, 176, 22); g.fill(); g.stroke();
-// Sunlight beam inside portrait
-g.fillStyle = 'rgba(255, 245, 190, 0.55)';
-g.beginPath(); g.moveTo(90, 176); g.lineTo(250, 176); g.lineTo(180, 348); g.lineTo(40, 348); g.closePath(); g.fill();
-drawMiniRobot(g, W / 2 - 135, 272, '#2563eb', 'blue', 1.45);
-drawMiniRobot(g, W / 2, 260, '#f97316', 'orange', 1.55);
-drawMiniRobot(g, W / 2 + 135, 272, '#10b981', 'green', 1.45);
-// Rank & Score
-g.fillStyle = '#ea580c';
-g.font = '900 44px "PingFang SC", sans-serif';
-g.fillText(rank, W / 2, 412);
-g.fillStyle = '#2b211b';
-g.font = '900 30px "PingFang SC", sans-serif';
-g.fillText('总得分 ' + score + ' 分', W / 2, 456);
-// 3 Stat chips
-const rows = [
-['📡 断网离线搞定', state.outageCompleted + ' 单（本地 NPU 照跑）', '#eff6ff', '#2563eb'],
-['⚡ 多代理最高连击', state.maxCombo + '×（Agentic AI 协同）', '#fff7ed', '#f97316'],
-['🔋 静音续航表现', '22 dB · 剩电 ' + batLeft + '%', '#ecfdf5', '#10b981']
-];
-rows.forEach((row, idx) => {
-const y = 484 + idx * 72;
-g.fillStyle = row[2];
-g.strokeStyle = '#2b211b'; g.lineWidth = 3.5;
-roundRect(g, 36, y, W - 72, 58, 16); g.fill(); g.stroke();
-g.textAlign = 'left';
-g.fillStyle = '#2b211b';
-g.font = '800 20px "PingFang SC", sans-serif';
-g.fillText(row[0], 56, y + 36);
-g.textAlign = 'right';
-g.fillStyle = row[3];
-g.font = '900 21px "PingFang SC", sans-serif';
-g.fillText(row[1], W - 56, y + 36);
-});
-// Footer
-g.textAlign = 'center';
-g.fillStyle = '#6b5b4f';
-g.font = '700 15px "PingFang SC", sans-serif';
-g.fillText('零个人信息 · 示例演示工牌 · ' + CFG.brandName, W / 2, H - 26);
-}
-let rushAnnounced = false;
-function update(dt) {
-if (state.paused) return;
-// Gentle ambient animations on title screen
-state.robots.forEach(r => {
-r.bobPhase += dt * (r.state === 'moving' ? 14 : r.state === 'working' ? 11 : 3.2);
-r.blinkTimer -= dt;
-if (r.blinkTimer < -0.14) r.blinkTimer = 2.2 + Math.random() * 2.4;
-r.scaleX += (1 - r.scaleX) * Math.min(1, dt * 11);
-r.scaleY += (1 - r.scaleY) * Math.min(1, dt * 11);
-if (r.happyTimer > 0) r.happyTimer = Math.max(0, r.happyTimer - dt);
-});
-if (state.phase !== 'playing') return;
-state.elapsed += dt;
-state.timeLeft -= dt;
-state.battery = Math.max(76, 96 - (state.elapsed / CFG.roundSeconds) * 14);
-if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 22);
-if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - dt);
-// Final 15s rush banner
-if (state.timeLeft <= CFG.rushLastSeconds && !rushAnnounced) {
-rushAnnounced = true;
-showBanner('🔥 下班冲刺时刻！', '最后 15 秒全单双倍得分！', '#ef4444', 3.0);
-SFX.outage();
-}
-if (state.timeLeft <= 0) {
-state.timeLeft = 0;
-rushAnnounced = false;
-syncHUD();
-finishGame();
-return;
-}
-// Wi-Fi Outage Wave every 20s for 10s
-if (state.outageLeft > 0) {
-state.outageLeft = Math.max(0, state.outageLeft - dt);
-if (state.outageLeft === 0) {
-addFloater(state.router.x - 40, state.router.y + 34, 'Wi-Fi 恢复', '#10b981', 15);
-}
-} else if (state.elapsed >= state.nextOutageAt && state.timeLeft > 6) {
-state.outageLeft = CFG.outageDurationSec;
-state.nextOutageAt += CFG.outageIntervalSec;
-state.shake = 6;
-SFX.outage();
-showBanner('💥 全楼断网潮！', '云端电脑 404 瘫痪 · 本地 NPU 断网照跑 1.5×！', '#ef4444', 3.6);
-spawnParticles(state.router.x, state.router.y, ['#ef4444', '#fde047', '#f97316'], 14, 130, 'circle');
-}
-// Cloud NPC PC progress (slow when online, completely frozen during outage!)
-if (state.outageLeft <= 0) {
-state.cloudProgress += dt * 0.09;
-if (state.cloudProgress >= 1) state.cloudProgress = 0.05;
-}
-// Ultimate Agentic Synergy Auto-Rush
-if (state.ultLeft > 0) {
-state.ultLeft = Math.max(0, state.ultLeft - dt);
-// Auto-dispatch any idle robot to any unassigned desk
-state.robots.forEach(r => {
-if (r.state === 'idle' || r.state === 'returning') {
-const open = state.desks.filter(d => d.task && !d.assignedRobotId);
-if (open.length) {
-const pref = open.find(d => d.task.type === r.id) || open[0];
-dispatchRobotToDesk(r, pref);
-}
-}
-});
-}
-// Task Spawning Pacing Curve
-const activeCount = state.desks.filter(d => d.task).length;
-const targetMin = state.elapsed < 15 ? 2 : (state.elapsed < 45 ? 3 : 4);
-state.spawnCooldown -= dt;
-if (activeCount < targetMin && state.spawnCooldown <= 0.4) {
-spawnTask();
-state.spawnCooldown = state.elapsed < 15 ? 2.6 : (state.elapsed < 45 ? 1.8 : 1.25);
-} else if (state.spawnCooldown <= 0 && activeCount < CFG.maxActiveTasks) {
-spawnTask();
-state.spawnCooldown = state.elapsed < 15 ? 3.2 : (state.elapsed < 45 ? 2.2 : 1.45);
-}
-// Update Desks
-state.desks.forEach(d => {
-if (d.popAnim > 0) d.popAnim = Math.max(0, d.popAnim - dt * 4.5);
-if (d.flash > 0) d.flash = Math.max(0, d.flash - dt * 2.8);
-if (d.task) {
-// Slower timer drain while a robot is actively working on it
-const workingHere = d.assignedRobotId && state.robots.some(r => r.id === d.assignedRobotId && r.state === 'working');
-d.task.timeLeft -= dt * (workingHere ? 0.35 : 1.0);
-if (d.task.timeLeft <= 0) {
-// Task expired
-d.task = null;
-if (d.assignedRobotId) {
-const rb = state.robots.find(r => r.id === d.assignedRobotId);
-if (rb) { rb.state = 'returning'; rb.targetDeskId = null; }
-d.assignedRobotId = null;
-}
-state.combo = 0;
-state.missed += 1;
-SFX.miss();
-addFloater(d.x, d.y - 26, '超时啦！', '#dc2626', 16);
-syncHUD();
-renderRoster();
-}
-}
-});
-// Update Robots
-const inOutage = state.outageLeft > 0;
-const inUlt = state.ultLeft > 0;
-state.robots.forEach(r => {
-const moveSpeed = (inUlt ? 540 : inOutage ? 390 : 320) * (state.isPortrait ? 0.85 : 1);
-if (r.state === 'moving') {
-const dx = r.tx - r.x, dy = r.ty - r.y;
-const dist = Math.hypot(dx, dy);
-r.dustAcc += dt;
-if (r.dustAcc > 0.09) {
-r.dustAcc = 0;
-state.particles.push({
-x: r.x, y: r.y + 18, vx: (Math.random() - 0.5) * 20, vy: -8,
-r: 4 + Math.random() * 3, color: 'rgba(180,150,110,0.45)',
-life: 0.28, maxLife: 0.28, shape: 'circle', rot: 0, vrot: 0
-});
-}
-if (dist <= moveSpeed * dt + 4) {
-r.x = r.tx; r.y = r.ty;
-r.scaleX = 1.2; r.scaleY = 0.82;
-const d = state.desks[r.targetDeskId];
-if (d && d.task) {
-r.state = 'working';
-renderRoster();
-} else {
-r.state = 'returning'; r.targetDeskId = null;
-}
-} else {
-r.x += (dx / dist) * moveSpeed * dt;
-r.y += (dy / dist) * moveSpeed * dt;
-}
-} else if (r.state === 'working') {
-const d = state.desks[r.targetDeskId];
-if (!d || !d.task) {
-r.state = 'returning'; r.targetDeskId = null; renderRoster();
-} else {
-const isMatch = r.id === d.task.type;
-let spd = isMatch ? CFG.matchSpeedMult : 1.0;
-if (inOutage) spd *= CFG.outageSpeedBoost;
-if (inUlt) spd *= 2.8;
-d.task.workDone += dt * spd;
-r.tickAcc += dt * spd;
-if (r.tickAcc > 0.42) {
-r.tickAcc = 0;
-SFX.tick();
-spawnParticles(d.x + (Math.random() - 0.5) * 32, d.y - 6, [r.color, '#fde047'], 2, 55, 'circle');
-}
-if (d.task.workDone >= d.task.workNeeded) {
-completeTask(d, r);
-}
-}
-} else if (r.state === 'returning') {
-const dx = r.homeX - r.x, dy = r.homeY - r.y;
-const dist = Math.hypot(dx, dy);
-if (dist <= moveSpeed * 0.85 * dt + 3) {
-r.x = r.homeX; r.y = r.homeY;
-r.state = 'idle';
-renderRoster();
-} else {
-r.x += (dx / dist) * moveSpeed * 0.85 * dt;
-r.y += (dy / dist) * moveSpeed * 0.85 * dt;
-}
-}
-});
-// Particles & Floaters
-for (let i = state.particles.length - 1; i >= 0; i--) {
-const p = state.particles[i];
-p.life -= dt;
-if (p.life <= 0) { state.particles.splice(i, 1); continue; }
-p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; p.rot += p.vrot * dt;
-}
-for (let i = state.floaters.length - 1; i >= 0; i--) {
-const f = state.floaters[i];
-f.life -= dt;
-if (f.life <= 0) { state.floaters.splice(i, 1); continue; }
-f.y += f.vy * dt; f.vy *= 0.96;
-}
-syncHUD();
-}
-function roundRect(g, x, y, w, h, r) {
-const rr = Math.min(r, w / 2, h / 2);
-g.beginPath();
-g.moveTo(x + rr, y);
-g.arcTo(x + w, y, x + w, y + h, rr);
-g.arcTo(x + w, y + h, x, y + h, rr);
-g.arcTo(x, y + h, x, y, rr);
-g.arcTo(x, y, x + w, y, rr);
-g.closePath();
-}
-function drawMiniRobot(g, x, y, color, kind, sc, happy, blinking, glowGold) {
-g.save();
-g.translate(x, y);
-g.scale(sc || 1, sc || 1);
-// Outage/Ult Golden Aura
-if (glowGold) {
-g.save();
-g.fillStyle = 'rgba(250, 204, 21, 0.32)';
-g.beginPath(); g.arc(0, 0, 32, 0, Math.PI * 2); g.fill();
-g.strokeStyle = '#f59e0b'; g.lineWidth = 2.5;
-g.setLineDash([5, 4]);
-g.beginPath(); g.arc(0, 0, 30, 0, Math.PI * 2); g.stroke();
-g.restore();
-}
-// Shadow
-g.fillStyle = 'rgba(43, 33, 27, 0.18)';
-g.beginPath(); g.ellipse(0, 20, 18, 7, 0, 0, Math.PI * 2); g.fill();
-// Antenna / Ears by kind
-g.strokeStyle = '#2b211b'; g.lineWidth = 2.4;
-if (kind === 'blue') {
-// Quill pen antenna
-g.beginPath(); g.moveTo(0, -18); g.lineTo(0, -28); g.stroke();
-g.fillStyle = '#fde047';
-g.beginPath(); g.ellipse(5, -31, 9, 4.5, -0.45, 0, Math.PI * 2); g.fill(); g.stroke();
-} else if (kind === 'green') {
-// Cute cat ears
-g.fillStyle = color;
-g.beginPath(); g.moveTo(-15, -12); g.lineTo(-19, -26); g.lineTo(-6, -18); g.closePath(); g.fill(); g.stroke();
-g.beginPath(); g.moveTo(15, -12); g.lineTo(19, -26); g.lineTo(6, -18); g.closePath(); g.fill(); g.stroke();
-}
-// Main body
-g.fillStyle = color;
-if (kind === 'orange') {
-roundRect(g, -20, -20, 40, 38, 12); g.fill(); g.stroke();
-} else {
-roundRect(g, -19, -19, 38, 37, 17); g.fill(); g.stroke();
-}
-// Orange goggles on forehead
-if (kind === 'orange') {
-g.fillStyle = '#fff';
-g.beginPath(); g.arc(-8, -17, 6.5, 0, Math.PI * 2); g.fill(); g.stroke();
-g.beginPath(); g.arc(8, -17, 6.5, 0, Math.PI * 2); g.fill(); g.stroke();
-g.fillStyle = '#38bdf8';
-g.beginPath(); g.arc(-8, -17, 3.5, 0, Math.PI * 2); g.fill();
-g.beginPath(); g.arc(8, -17, 3.5, 0, Math.PI * 2); g.fill();
-}
-// Visor face
-g.fillStyle = '#1f2937';
-roundRect(g, -14, -10, 28, 16, 7); g.fill();
-// Eyes
-g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff'; g.lineWidth = 2.2; g.lineCap = 'round';
-if (happy) {
-g.beginPath(); g.arc(-6, -1, 3.5, Math.PI, 0); g.stroke();
-g.beginPath(); g.arc(6, -1, 3.5, Math.PI, 0); g.stroke();
-} else if (blinking) {
-g.beginPath(); g.moveTo(-9, -2); g.lineTo(-3, -2); g.moveTo(3, -2); g.lineTo(9, -2); g.stroke();
-} else {
-g.beginPath(); g.arc(-6, -2, 2.7, 0, Math.PI * 2); g.arc(6, -2, 2.7, 0, Math.PI * 2); g.fill();
-}
-// Cute cheek blush
-g.fillStyle = 'rgba(255, 180, 180, 0.55)';
-g.beginPath(); g.arc(-12, 4, 2.5, 0, Math.PI * 2); g.arc(12, 4, 2.5, 0, Math.PI * 2); g.fill();
-// Belly badge
-g.fillStyle = kind === 'green' ? '#fde047' : 'rgba(255,255,255,0.75)';
-g.beginPath(); g.arc(0, 11, 4, 0, Math.PI * 2); g.fill();
-g.restore();
-}
-function render() {
-const rect = stageWrap.getBoundingClientRect();
-ctx.clearRect(0, 0, rect.width, rect.height);
-// Outer warm wood fill
-ctx.fillStyle = '#eddab7';
-ctx.fillRect(0, 0, rect.width, rect.height);
-ctx.save();
-const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
-const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
-ctx.translate(state.ox + sx, state.oy + sy);
-ctx.scale(state.scale, state.scale);
-const W = state.vw, H = state.vh;
-// 1. Sunlit Wooden Plank Floor
-ctx.fillStyle = '#f6ead4';
-ctx.fillRect(0, 0, W, H);
-const plankH = 38, plankW = 128;
-for (let y = 70; y < H; y += plankH) {
-const row = Math.floor(y / plankH);
-for (let x = -64; x < W + 64; x += plankW) {
-const px = x + (row % 2) * (plankW / 2);
-ctx.fillStyle = ((row + Math.floor(x / plankW)) % 2 === 0) ? '#f6ead4' : '#efe0c2';
-ctx.fillRect(px, y, plankW - 2, plankH - 2);
-}
-}
-// 2. Top Cream Wall + Sunlit Windows
-ctx.fillStyle = '#fff6e5';
-ctx.fillRect(0, 0, W, 72);
-ctx.fillStyle = '#d6b78b';
-ctx.fillRect(0, 68, W, 6);
-ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.5;
-ctx.beginPath(); ctx.moveTo(0, 74); ctx.lineTo(W, 74); ctx.stroke();
-// Windows casting diagonal warm sunlight
-const winXs = state.isPortrait ? [75, 225] : [170, 470, 740];
-winXs.forEach(wx => {
-ctx.fillStyle = '#bae6fd';
-roundRect(ctx, wx, 12, 92, 46, 8); ctx.fill(); ctx.stroke();
-ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-ctx.beginPath(); ctx.moveTo(wx + 46, 14); ctx.lineTo(wx + 46, 56); ctx.stroke();
-ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.2;
-// Diagonal sunbeam
-ctx.fillStyle = 'rgba(255, 245, 195, 0.28)';
-ctx.beginPath();
-ctx.moveTo(wx, 74); ctx.lineTo(wx + 92, 74);
-ctx.lineTo(wx + 148, 220); ctx.lineTo(wx + 46, 220);
-ctx.closePath(); ctx.fill();
-});
-// 3. Top-Right Wall Wi-Fi Router
-const rt = state.router;
-const isOut = state.outageLeft > 0;
-ctx.save();
-ctx.translate(rt.x, rt.y);
-ctx.fillStyle = isOut ? '#fee2e2' : '#ecfdf5';
-ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.2;
-roundRect(ctx, -38, -22, 76, 36, 10); ctx.fill(); ctx.stroke();
-ctx.font = '800 12px "PingFang SC", sans-serif';
-ctx.textAlign = 'center';
-ctx.fillStyle = isOut ? '#dc2626' : '#059669';
-ctx.fillText(isOut ? '⚡ 断网!' : '📶 Wi-Fi', 0, 1);
-if (isOut) {
-// Spark lines
-ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
-const t = performance.now() * 0.015;
-ctx.beginPath();
-ctx.moveTo(-24, -22); ctx.lineTo(-30 + Math.sin(t) * 4, -34);
-ctx.moveTo(22, -22); ctx.lineTo(29 + Math.cos(t) * 4, -34);
-ctx.stroke();
-}
-ctx.restore();
-// 4. Potted Plants
-state.plants.forEach(p => {
-ctx.save();
-ctx.translate(p.x, p.y);
-ctx.fillStyle = 'rgba(43,33,27,0.14)';
-ctx.beginPath(); ctx.ellipse(2, 10, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.2;
-ctx.beginPath(); ctx.arc(0, 4, p.r * 0.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-const sway = Math.sin(performance.now() * 0.002 + p.x) * 2;
-ctx.fillStyle = '#22c55e';
-for (let i = 0; i < 5; i++) {
-const a = (i / 5) * Math.PI * 2;
-ctx.beginPath();
-ctx.ellipse(Math.cos(a) * p.r * 0.55 + sway * 0.4, Math.sin(a) * p.r * 0.45 - 2, p.r * 0.48, p.r * 0.25, a, 0, Math.PI * 2);
-ctx.fill(); ctx.stroke();
-}
-ctx.restore();
-});
-// 5. Central 星湖 NPU 能量底座
-const hub = state.hub;
-ctx.save();
-ctx.translate(hub.x, hub.y);
-ctx.fillStyle = state.ultLeft > 0 ? '#fef08a' : (isOut ? '#fef3c7' : '#fffaf0');
-ctx.strokeStyle = (state.ultLeft > 0 || isOut) ? '#f59e0b' : '#2b211b';
-ctx.lineWidth = 3;
-ctx.beginPath(); ctx.arc(0, 0, hub.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.setLineDash([8, 6]);
-ctx.strokeStyle = isOut ? '#ea580c' : '#94a3b8'; ctx.lineWidth = 2;
-ctx.beginPath(); ctx.arc(0, 0, hub.r - 9, performance.now() * 0.001, performance.now() * 0.001 + Math.PI * 2); ctx.stroke();
-ctx.setLineDash([]);
-ctx.fillStyle = '#78350f';
-ctx.font = '900 11px "PingFang SC", sans-serif';
-ctx.textAlign = 'center';
-ctx.fillText(isOut ? '星湖 NPU 离线供电' : '星湖 NPU 底座', 0, hub.r + 15);
-ctx.restore();
-// 6. Corner "普通云端电脑" NPC Desk (Comedy Contrast!)
-drawCloudDesk(state.cloudDesk, isOut);
-// 7. 5 Player Work Desks
-state.desks.forEach(d => drawWorkDesk(d));
-// 8. Ultimate Golden Synergy Beams connecting all 3 robots
-if (state.ultLeft > 0 && state.robots.length === 3) {
-ctx.save();
-ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 5;
-ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12;
-ctx.beginPath();
-ctx.moveTo(state.robots[0].x, state.robots[0].y);
-ctx.lineTo(state.robots[1].x, state.robots[1].y);
-ctx.lineTo(state.robots[2].x, state.robots[2].y);
-ctx.closePath(); ctx.stroke();
-ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-ctx.stroke();
-ctx.restore();
-}
-// 9. Drag Elastic Dashed Arrow Preview
-if (state.dragging) {
-const rb = state.robots.find(r => r.id === state.dragging.robotId);
-if (rb) {
-ctx.save();
-ctx.strokeStyle = rb.color; ctx.lineWidth = 4; ctx.setLineDash([8, 6]);
-ctx.beginPath();
-ctx.moveTo(rb.x, rb.y);
-const mx = (rb.x + state.dragging.x) * 0.5;
-const my = Math.min(rb.y, state.dragging.y) - 36;
-ctx.quadraticCurveTo(mx, my, state.dragging.x, state.dragging.y);
-ctx.stroke();
-ctx.setLineDash([]);
-ctx.fillStyle = rb.color;
-ctx.beginPath(); ctx.arc(state.dragging.x, state.dragging.y, 7, 0, Math.PI * 2); ctx.fill();
-ctx.restore();
-}
-}
-// 10. Draw Robots sorted by Y
-const sortedBots = state.robots.slice().sort((a, b) => a.y - b.y);
-sortedBots.forEach(r => {
-const bounce = r.state === 'moving' ? Math.abs(Math.sin(r.bobPhase)) * 7
-: r.state === 'working' ? Math.abs(Math.sin(r.bobPhase)) * 4
-: Math.sin(r.bobPhase) * 2;
-const sxBot = r.scaleX * (r.state === 'moving' ? 1 + Math.sin(r.bobPhase * 2) * 0.06 : 1);
-const syBot = r.scaleY * (r.state === 'moving' ? 1 - Math.sin(r.bobPhase * 2) * 0.06 : 1);
-ctx.save();
-ctx.translate(r.x, r.y - bounce);
-ctx.scale(sxBot, syBot);
-const glow = state.outageLeft > 0 || state.ultLeft > 0;
-drawMiniRobot(ctx, 0, 0, r.color, r.id, state.isPortrait ? 0.92 : 1.05, r.happyTimer > 0 || r.state === 'working', r.blinkTimer < 0, glow);
-ctx.restore();
-// Outage NPU halo tag
-if (state.outageLeft > 0 && state.phase === 'playing') {
-ctx.save();
-ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 1.8;
-roundRect(ctx, r.x - 42, r.y - 48, 84, 18, 9); ctx.fill(); ctx.stroke();
-ctx.fillStyle = '#92400e'; ctx.font = '900 10px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
-ctx.fillText('本地 NPU 1.5×', r.x, r.y - 35);
-ctx.restore();
-}
-// Selection ring
-if (state.selectedRobotId === r.id) {
-ctx.save();
-ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
-ctx.beginPath(); ctx.arc(r.x, r.y, 28, 0, Math.PI * 2); ctx.stroke();
-ctx.restore();
-}
-});
-// 11. First-Task Onboarding Pointer (auto disappears after 1st task done)
-if (state.phase === 'playing' && !state.firstTaskDone) {
-const firstDesk = state.desks.find(d => d.task && !d.assignedRobotId);
-if (firstDesk) {
-const bob = Math.sin(performance.now() * 0.008) * 7;
-ctx.save();
-ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
-ctx.fillText('👆', firstDesk.x + 38, firstDesk.y + 42 + bob);
-ctx.fillStyle = '#2b211b';
-roundRect(ctx, firstDesk.x - 62, firstDesk.y + 48, 124, 22, 11); ctx.fill();
-ctx.fillStyle = '#fde047'; ctx.font = '900 11px "PingFang SC", sans-serif';
-ctx.fillText('点我直接派单！', firstDesk.x, firstDesk.y + 63);
-ctx.restore();
-}
-}
-// 12. Particles
-state.particles.forEach(p => {
-ctx.save();
-ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-ctx.translate(p.x, p.y);
-ctx.rotate(p.rot);
-ctx.fillStyle = p.color;
-if (p.shape === 'confetti') {
-ctx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
-} else {
-ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
-}
-ctx.restore();
-});
-// 13. Floating Pop Texts
-state.floaters.forEach(f => {
-ctx.save();
-ctx.globalAlpha = Math.min(1, (f.life / f.maxLife) * 1.4);
-ctx.font = '900 ' + f.size + 'px "PingFang SC", sans-serif';
-ctx.textAlign = 'center';
-ctx.lineWidth = 4; ctx.strokeStyle = '#fff9ef';
-ctx.strokeText(f.text, f.x, f.y);
-ctx.fillStyle = f.color;
-ctx.fillText(f.text, f.x, f.y);
-ctx.restore();
-});
-// 14. Comic Event Banner (Top-Center inside Canvas)
-if (state.bannerTimer > 0 && state.phase === 'playing') {
-ctx.save();
-const bw = Math.min(W - 32, 430);
-const bx = (W - bw) * 0.5, by = 14;
-ctx.fillStyle = state.bannerColor;
-ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 3;
-roundRect(ctx, bx, by, bw, 52, 16); ctx.fill(); ctx.stroke();
-ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-ctx.font = '900 16px "PingFang SC", sans-serif';
-ctx.fillText(state.bannerText, W * 0.5, by + 23);
-ctx.font = '700 12px "PingFang SC", sans-serif';
-ctx.fillStyle = '#fef9c3';
-ctx.fillText(state.bannerSub, W * 0.5, by + 42);
-ctx.restore();
-}
-ctx.restore();
-}
-function drawWorkDesk(d) {
-const isHover = (state.dragging && state.dragging.hoverDeskId === d.id) || state.hoverDeskId === d.id;
-const sc = 1 + d.popAnim * 0.08 + (isHover && d.task ? 0.045 : 0);
-ctx.save();
-ctx.translate(d.x, d.y);
-ctx.scale(sc, sc);
-// Shadow
-ctx.fillStyle = 'rgba(43,33,27,0.14)';
-roundRect(ctx, -d.w / 2 + 4, -d.h / 2 + 8, d.w, d.h, 16); ctx.fill();
-// Desk front edge + top surface
-ctx.fillStyle = '#d9b584'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.5;
-roundRect(ctx, -d.w / 2, -d.h / 2 + 6, d.w, d.h, 15); ctx.fill(); ctx.stroke();
-ctx.fillStyle = d.flash > 0 ? '#fef08a' : '#fffaf0';
-roundRect(ctx, -d.w / 2, -d.h / 2, d.w, d.h - 6, 15); ctx.fill(); ctx.stroke();
-// Cute Laptop + Coffee Cup props
-ctx.fillStyle = '#cbd5e1';
-roundRect(ctx, -26, -18, 52, 26, 5); ctx.fill(); ctx.stroke();
-ctx.fillStyle = d.task ? d.task.color : '#e2e8f0';
-roundRect(ctx, -22, -14, 44, 18, 3); ctx.fill();
-// Coffee cup
-ctx.fillStyle = '#fb923c';
-ctx.beginPath(); ctx.arc(d.w / 2 - 22, 6, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-// Desk label
-ctx.fillStyle = '#8b735b'; ctx.font = '800 11px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
-ctx.fillText(d.label, 0, d.h / 2 - 14);
-// Task Bubble & Bars
-if (d.task) {
-const t = d.task;
-const urgent = t.timeLeft / t.maxTime < 0.32;
-const pulse = urgent ? Math.sin(performance.now() * 0.018) * 3 : 0;
-// Hover highlight ring
-if (isHover) {
-ctx.strokeStyle = t.color; ctx.lineWidth = 4;
-roundRect(ctx, -d.w / 2 - 5, -d.h / 2 - 5, d.w + 10, d.h + 10, 18); ctx.stroke();
-}
-// Task Speech Bubble above desk
-const bw = Math.max(114, d.w - 16), bh = 38;
-const bx = -bw / 2, by = -d.h / 2 - 36 + pulse;
-ctx.fillStyle = t.light; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.4;
-roundRect(ctx, bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
-// Color dot
-ctx.fillStyle = t.color;
-ctx.beginPath(); ctx.arc(bx + 15, by + 15, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-// Task title
-ctx.fillStyle = '#2b211b'; ctx.font = '900 13px "PingFang SC", sans-serif'; ctx.textAlign = 'left';
-ctx.fillText(t.title, bx + 27, by + 19);
-// Urgency timer bar inside bubble bottom
-const pctTime = Math.max(0, t.timeLeft / t.maxTime);
-ctx.fillStyle = '#e5e7eb';
-roundRect(ctx, bx + 8, by + 27, bw - 16, 6, 3); ctx.fill();
-ctx.fillStyle = pctTime > 0.5 ? '#22c55e' : (pctTime > 0.3 ? '#f59e0b' : '#ef4444');
-roundRect(ctx, bx + 8, by + 27, Math.max(4, (bw - 16) * pctTime), 6, 3); ctx.fill();
-// Work Progress Bar (when robot is working)
-if (t.workDone > 0) {
-const wp = Math.min(1, t.workDone / t.workNeeded);
-ctx.fillStyle = '#2b211b';
-roundRect(ctx, -d.w / 2 + 10, 12, d.w - 20, 12, 6); ctx.fill();
-ctx.fillStyle = t.color;
-roundRect(ctx, -d.w / 2 + 12, 14, Math.max(6, (d.w - 24) * wp), 8, 4); ctx.fill();
-}
-// Drag match preview pill
-if (state.dragging && state.dragging.hoverDeskId === d.id) {
-const isMatch = state.dragging.robotId === t.type;
-ctx.fillStyle = isMatch ? '#fde047' : '#fff';
-roundRect(ctx, -40, by - 22, 80, 19, 9); ctx.fill(); ctx.stroke();
-ctx.fillStyle = isMatch ? '#b45309' : '#4b5563';
-ctx.font = '900 11px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
-ctx.fillText(isMatch ? '专长 2×!' : '可支援 1×', 0, by - 9);
-}
-}
-ctx.restore();
-}
-function drawCloudDesk(cd, isOut) {
-ctx.save();
-ctx.translate(cd.x, cd.y);
-// Shadow
-ctx.fillStyle = 'rgba(43,33,27,0.12)';
-roundRect(ctx, -cd.w / 2 + 3, -cd.h / 2 + 6, cd.w, cd.h, 14); ctx.fill();
-// Grayish office desk
-ctx.fillStyle = '#d1d5db'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2.3;
-roundRect(ctx, -cd.w / 2, -cd.h / 2, cd.w, cd.h, 14); ctx.fill(); ctx.stroke();
-// Monitor
-ctx.fillStyle = isOut ? '#111827' : '#e0f2fe';
-roundRect(ctx, -34, -26, 68, 36, 6); ctx.fill(); ctx.stroke();
-if (isOut) {
-// Spinning white loader + 404 + sweat drop!
-const ang = performance.now() * 0.008;
-ctx.strokeStyle = '#f87171'; ctx.lineWidth = 3;
-ctx.beginPath(); ctx.arc(-14, -8, 7, ang, ang + Math.PI * 1.3); ctx.stroke();
-ctx.fillStyle = '#fca5a5'; ctx.font = '900 12px monospace'; ctx.textAlign = 'center';
-ctx.fillText('404', 12, -4);
-// Sweat drop
-ctx.fillStyle = '#38bdf8';
-const sw = (performance.now() * 0.03) % 10;
-ctx.beginPath(); ctx.arc(40, -18 + sw, 4, 0, Math.PI * 2); ctx.fill();
-// Comic speech bubble
-ctx.fillStyle = '#fee2e2'; ctx.strokeStyle = '#2b211b'; ctx.lineWidth = 2;
-roundRect(ctx, -58, -cd.h / 2 - 28, 116, 24, 10); ctx.fill(); ctx.stroke();
-ctx.fillStyle = '#b91c1c'; ctx.font = '900 11px "PingFang SC", sans-serif';
-ctx.fillText('⏳ 断网了… 404', 0, -cd.h / 2 - 12);
-} else {
-// Slow progress bar
-ctx.fillStyle = '#94a3b8';
-roundRect(ctx, -24, -12, 48, 8, 4); ctx.fill();
-ctx.fillStyle = '#60a5fa';
-roundRect(ctx, -24, -12, Math.max(4, 48 * state.cloudProgress), 8, 4); ctx.fill();
-}
-ctx.fillStyle = '#4b5563'; ctx.font = '800 11px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
-ctx.fillText('普通云端电脑(NPC)', 0, cd.h / 2 - 11);
-ctx.restore();
-}
-function toVirtual(clientX, clientY) {
-const rect = canvas.getBoundingClientRect();
-return {
-x: (clientX - rect.left - state.ox) / state.scale,
-y: (clientY - rect.top - state.oy) / state.scale
-};
-}
-function findDeskAt(vx, vy) {
-for (const d of state.desks) {
-if (vx >= d.x - d.w / 2 - 10 && vx <= d.x + d.w / 2 + 10 &&
-vy >= d.y - d.h / 2 - 42 && vy <= d.y + d.h / 2 + 10) {
-return d;
-}
-}
-return null;
-}
-function findRobotAt(vx, vy) {
-for (const r of state.robots) {
-if (Math.hypot(vx - r.x, vy - r.y) <= 34) return r;
-}
-return null;
-}
-canvas.addEventListener('pointerdown', (e) => {
-if (state.phase !== 'playing' || state.paused) return;
-canvas.setPointerCapture(e.pointerId);
-const p = toVirtual(e.clientX, e.clientY);
-// 1. Check robot drag start
-const rb = findRobotAt(p.x, p.y);
-if (rb && (rb.state === 'idle' || rb.state === 'returning')) {
-state.dragging = { robotId: rb.id, x: p.x, y: p.y, hoverDeskId: null };
-state.selectedRobotId = rb.id;
-SFX.pop();
-renderRoster();
-return;
-}
-// 2. One-tap desk auto-dispatch!
-const dk = findDeskAt(p.x, p.y);
-if (dk && dk.task) {
-smartDispatchDesk(dk);
-}
-});
-canvas.addEventListener('pointermove', (e) => {
-const p = toVirtual(e.clientX, e.clientY);
-const dk = findDeskAt(p.x, p.y);
-state.hoverDeskId = dk ? dk.id : null;
-if (state.dragging) {
-state.dragging.x = p.x;
-state.dragging.y = p.y;
-state.dragging.hoverDeskId = dk && dk.task ? dk.id : null;
-}
-});
-function endDrag(e) {
-if (!state.dragging) return;
-const p = toVirtual(e.clientX, e.clientY);
-const dk = findDeskAt(p.x, p.y);
-const rb = state.robots.find(r => r.id === state.dragging.robotId);
-state.dragging = null;
-if (rb && dk && dk.task) {
-dispatchRobotToDesk(rb, dk);
-}
-}
-canvas.addEventListener('pointerup', endDrag);
-canvas.addEventListener('pointercancel', () => { state.dragging = null; });
-document.getElementById('btnStart').addEventListener('click', startGame);
-document.getElementById('btnReplay').addEventListener('click', startGame);
-btnUlt.addEventListener('click', triggerUltimate);
-function openSell() {
-state.paused = true;
-sellOverlay.classList.remove('hidden');
-}
-function closeSell() {
-sellOverlay.classList.add('hidden');
-state.paused = false;
-}
-document.getElementById('btnSell').addEventListener('click', openSell);
-document.getElementById('btnResSell').addEventListener('click', openSell);
-document.getElementById('btnCloseSell').addEventListener('click', closeSell);
-document.getElementById('btnCloseSell2').addEventListener('click', closeSell);
-document.getElementById('btnSaveBadge').addEventListener('click', () => {
-const bc = document.getElementById('badgeCanvas');
-const a = document.createElement('a');
-a.download = 'xingrui-office-badge.png';
-a.href = bc.toDataURL('image/png');
-a.click();
-});
-document.getElementById('btnDemoDraw').addEventListener('click', () => {
-const r = Math.random();
-const pick = r < 0.10 ? CFG.demoPerks[2] : (r < 0.45 ? CFG.demoPerks[1] : CFG.demoPerks[0]);
-document.getElementById('perkText').textContent = '🎉 演示抽中：' + pick.reward + '（演示用，非真实发奖）';
-SFX.ultimate();
-});
-window.addEventListener('keydown', (e) => {
-if (e.code === 'Space' && state.phase === 'playing' && !state.paused) {
-e.preventDefault();
-triggerUltimate();
-}
-});
-/* Expose lightweight debug/test hooks for automated QA */
-window.__OFFICE_TEST__ = {
-getState: () => ({
-phase: state.phase, score: state.score, combo: state.combo,
-completed: state.completed, outageLeft: state.outageLeft,
-energy: state.energy, ultLeft: state.ultLeft,
-activeTasks: state.desks.filter(d => d.task).map(d => ({ id: d.id, x: d.x, y: d.y, type: d.task.type, assigned: d.assignedRobotId })),
-robots: state.robots.map(r => ({ id: r.id, state: r.state, x: r.x, y: r.y })),
-scale: state.scale, ox: state.ox, oy: state.oy
-}),
-forceOutage: () => { state.outageLeft = CFG.outageDurationSec; showBanner('💥 全楼断网潮！', '云端电脑 404 瘫痪 · 本地 NPU 断网照跑 1.5×！', '#ef4444', 3.6); },
-fillEnergy: () => { state.energy = 100; syncHUD(); },
-finishNow: () => { finishGame(); }
-};
-initRobots();
-resizeCanvas();
-renderRoster();
-window.addEventListener('resize', resizeCanvas);
-let lastTs = performance.now();
-function frame(ts) {
-const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-lastTs = ts;
-update(dt);
-render();
-requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
+(() => {
+  'use strict';
+  const CFG = window.GAME_CONFIG;
+
+  /* Parse URL ?mode=toy / douyin / wechat */
+  const qs = new URLSearchParams(location.search);
+  const qMode = qs.get('mode');
+  if (qMode === 'toy' || qMode === 'bilibili-toy') CFG.platformMode = 'bilibili-toy';
+  else if (qMode === 'douyin' || qMode === 'wechat' || qMode === 'h5') CFG.platformMode = qMode;
+
+  /* ========================================================================
+     1. Zero-Dependency Arcade Chiptune / Web Audio SFX
+     ======================================================================== */
+  const SFX = (() => {
+    let ac = null;
+    function ctx() {
+      if (!CFG.soundEnabled) return null;
+      if (!ac) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        ac = new C();
+      }
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      return ac;
+    }
+    function tone(freq, dur, type, vol, slideTo) {
+      const a = ctx(); if (!a) return;
+      const o = a.createOscillator();
+      const g = a.createGain();
+      o.type = type || 'square';
+      const t = a.currentTime;
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(vol || 0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(t); o.stop(t + dur);
+    }
+    const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+    return {
+      pop() { tone(440, 0.07, 'square', 0.06, 660); },
+      dash() { tone(320, 0.11, 'triangle', 0.09, 740); },
+      tick() { tone(760 + Math.random() * 140, 0.03, 'square', 0.03); },
+      complete(combo, isMatch) {
+        const f = PENTA[Math.min(combo, PENTA.length - 1)];
+        tone(f, 0.12, 'square', 0.08);
+        if (isMatch) setTimeout(() => tone(f * 1.5, 0.16, 'triangle', 0.1), 55);
+      },
+      miss() { tone(240, 0.22, 'sawtooth', 0.08, 120); },
+      outage() {
+        tone(220, 0.18, 'sawtooth', 0.09, 110);
+        setTimeout(() => tone(180, 0.25, 'sawtooth', 0.09, 90), 140);
+      },
+      ultimate() {
+        [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'square', 0.08), i * 55));
+      },
+      finish() {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.09), i * 85));
+      }
+    };
+  })();
+
+  /* ========================================================================
+     2. DOM Refs & Platform Compliance UI
+     ======================================================================== */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const uiScore = document.getElementById('uiScore');
+  const uiCombo = document.getElementById('uiCombo');
+  const uiTimer = document.getElementById('uiTimer');
+  const uiTimerPill = document.getElementById('uiTimerPill');
+  const ultFill = document.getElementById('ultFill');
+  const ultLabel = document.getElementById('ultLabel');
+  const btnUlt = document.getElementById('btnUlt');
+  const botRoster = document.getElementById('botRoster');
+  const selPlatform = document.getElementById('selPlatform');
+  const btnSound = document.getElementById('btnSound');
+  const startOverlay = document.getElementById('startOverlay');
+  const sellOverlay = document.getElementById('sellOverlay');
+  const resultOverlay = document.getElementById('resultOverlay');
+  const perkBox = document.getElementById('perkBox');
+
+  selPlatform.value = CFG.platformMode;
+  function syncPlatformUI() {
+    CFG.platformMode = selPlatform.value;
+    perkBox.style.display = CFG.platformMode === 'bilibili-toy' ? 'none' : 'block';
+  }
+  syncPlatformUI();
+  selPlatform.addEventListener('change', syncPlatformUI);
+  btnSound.addEventListener('click', () => {
+    CFG.soundEnabled = !CFG.soundEnabled;
+    btnSound.textContent = CFG.soundEnabled ? '🔊' : '🔇';
+    if (CFG.soundEnabled) SFX.pop();
+  });
+
+  const sellGrid = document.getElementById('sellGrid');
+  sellGrid.innerHTML = CFG.sellingPoints.map(sp => (
+    '<div class="sp-card" style="background:' + sp.bg + ';">' +
+    '<div class="sp-tag" style="color:' + sp.color + ';">' + sp.tag + '</div>' +
+    '<div class="sp-title"><span>' + sp.icon + '</span><span>' + sp.title + '</span></div>' +
+    '<div class="sp-desc">' + sp.desc + '</div>' +
+    '</div>'
+  )).join('');
+
+  /* ========================================================================
+     3. PLY2D Sprite-Stacking 2.5D Pixel Engine (Chunky Offscreen Buffer)
+     ======================================================================== */
+  const pxCanvas = document.createElement('canvas');
+  const px = pxCanvas.getContext('2d');
+  px.imageSmoothingEnabled = false;
+
+  const INK = '#0e1320';
+
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    return { c, g };
+  }
+
+  /* Add 1px crisp dark pixel outline around any non-transparent sprite slice */
+  function outlineCanvas(src) {
+    const w = src.width + 2, h = src.height + 2;
+    const { c, g } = makeCanvas(w, h);
+    const sctx = src.getContext('2d');
+    const sdata = sctx.getImageData(0, 0, src.width, src.height).data;
+    const out = g.createImageData(w, h);
+    const od = out.data;
+    const isSolid = (x, y) => {
+      if (x < 0 || y < 0 || x >= src.width || y >= src.height) return false;
+      return sdata[(y * src.width + x) * 4 + 3] > 20;
+    };
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const sx = x - 1, sy = y - 1;
+        const idx = (y * w + x) * 4;
+        if (isSolid(sx, sy)) {
+          const si = (sy * src.width + sx) * 4;
+          od[idx] = sdata[si]; od[idx + 1] = sdata[si + 1];
+          od[idx + 2] = sdata[si + 2]; od[idx + 3] = 255;
+        } else if (isSolid(sx - 1, sy) || isSolid(sx + 1, sy) || isSolid(sx, sy - 1) || isSolid(sx, sy + 1)) {
+          od[idx] = 14; od[idx + 1] = 19; od[idx + 2] = 32; od[idx + 3] = 255;
+        }
+      }
+    }
+    g.putImageData(out, 0, 0);
+    return c;
+  }
+
+  /* Bake a multi-layer sprite stack from an array of slice draw functions */
+  function bakeStack(w, h, sliceFns) {
+    return sliceFns.map(fn => {
+      const { c, g } = makeCanvas(w, h);
+      fn(g, w, h);
+      return outlineCanvas(c);
+    });
+  }
+
+  /* Draw a baked stack at pixel coordinates (x, y) with optional rotation & bob */
+  function drawStack(slices, x, y, opts) {
+    const o = opts || {};
+    const zStep = o.zStep || 1;
+    const angle = o.angle || 0;
+    const bob = o.bob || 0;
+    const sx = o.scaleX || 1;
+    const sy = o.scaleY || 1;
+    const rx = Math.round(x);
+    const ry = Math.round(y - bob);
+    for (let z = 0; z < slices.length; z++) {
+      const sl = slices[z];
+      const dy = Math.round(ry - z * zStep);
+      if (angle !== 0 || sx !== 1 || sy !== 1) {
+        px.save();
+        px.translate(rx, dy);
+        px.scale(sx, sy * 0.72);
+        px.rotate(angle);
+        px.drawImage(sl, -Math.floor(sl.width / 2), -Math.floor(sl.height / 2));
+        px.restore();
+      } else {
+        px.drawImage(sl, rx - Math.floor(sl.width / 2), dy - Math.floor(sl.height / 2));
+      }
+    }
+  }
+
+  /* Helper to draw crisp pixel ellipse */
+  function pxEllipse(g, cx, cy, rx, ry, fill, stroke) {
+    cx = Math.round(cx); cy = Math.round(cy);
+    rx = Math.round(rx); ry = Math.round(ry);
+    if (fill) {
+      g.fillStyle = fill;
+      for (let y = -ry; y <= ry; y++) {
+        const span = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (y * y) / Math.max(1, ry * ry))));
+        g.fillRect(cx - span, cy + y, span * 2 + 1, 1);
+      }
+    }
+    if (stroke) {
+      g.fillStyle = stroke;
+      const steps = Math.max(24, (rx + ry) * 4);
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        g.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1);
+      }
+    }
+  }
+
+  /* Pre-bake all 2.5D ply2d stacked sprites! */
+  const SPRITES = {};
+
+  function buildAllSprites() {
+    /* 1. Three Stacked Robots (Spinning/Hovering 2.5D Top-Like Mecha Bots!) */
+    SPRITES.robots = {};
+    CFG.robots.forEach(rc => {
+      SPRITES.robots[rc.id] = bakeStack(18, 18, [
+        // z0: base hover ring
+        g => { g.fillStyle = '#334155'; g.fillRect(5, 5, 8, 8); g.fillStyle = '#94a3b8'; g.fillRect(6, 6, 6, 6); },
+        // z1: lower rim
+        g => { g.fillStyle = rc.dark; g.fillRect(4, 4, 10, 10); g.fillStyle = rc.color; g.fillRect(5, 5, 8, 8); },
+        // z2: wide body flare (chunky spinning-top silhouette!)
+        g => { g.fillStyle = rc.color; g.fillRect(3, 4, 12, 10); g.fillRect(4, 3, 10, 12); g.fillStyle = '#facc15'; g.fillRect(3, 8, 12, 2); },
+        // z3: body mid
+        g => { g.fillStyle = rc.color; g.fillRect(3, 3, 12, 12); g.fillStyle = '#ffffff'; g.fillRect(4, 4, 3, 3); g.fillStyle = rc.light; g.fillRect(5, 5, 8, 8); },
+        // z4: shoulder armor + arms
+        g => { g.fillStyle = rc.color; g.fillRect(2, 5, 14, 8); g.fillRect(4, 3, 10, 12); g.fillStyle = '#facc15'; g.fillRect(2, 7, 2, 4); g.fillRect(14, 7, 2, 4); },
+        // z5: neck / collar
+        g => { g.fillStyle = '#1e293b'; g.fillRect(4, 4, 10, 10); g.fillStyle = rc.light; g.fillRect(5, 5, 8, 8); },
+        // z6: head + dark visor
+        g => { g.fillStyle = rc.color; g.fillRect(3, 4, 12, 10); g.fillStyle = '#0f172a'; g.fillRect(4, 10, 10, 4); g.fillStyle = '#fef08a'; g.fillRect(5, 11, 2, 2); g.fillRect(11, 11, 2, 2); },
+        // z7: head upper
+        g => { g.fillStyle = rc.color; g.fillRect(3, 4, 12, 10); g.fillStyle = rc.light; g.fillRect(4, 5, 10, 6); g.fillStyle = '#0f172a'; g.fillRect(5, 11, 8, 2); },
+        // z8: helmet cap
+        g => { g.fillStyle = rc.light; g.fillRect(4, 5, 10, 8); g.fillStyle = '#ffffff'; g.fillRect(5, 6, 4, 3); },
+        // z9: antenna / crest
+        g => { g.fillStyle = '#facc15'; g.fillRect(8, 7, 2, 3); g.fillStyle = '#ffffff'; g.fillRect(8, 7, 1, 1); },
+        // z10: antenna tip glow
+        g => { g.fillStyle = '#fef08a'; g.fillRect(7, 7, 4, 3); }
+      ]);
+    });
+
+    /* 2. Stacked Pine / Potted Plant (like ICE WHIPPER pine trees!) */
+    SPRITES.pine = bakeStack(16, 16, [
+      g => { g.fillStyle = '#78350f'; g.fillRect(6, 6, 4, 4); },
+      g => { g.fillStyle = '#92400e'; g.fillRect(5, 5, 6, 6); },
+      g => { g.fillStyle = '#14532d'; g.fillRect(3, 3, 10, 10); g.fillStyle = '#166534'; g.fillRect(4, 4, 8, 8); },
+      g => { g.fillStyle = '#166534'; g.fillRect(2, 4, 12, 8); g.fillRect(4, 2, 8, 12); g.fillStyle = '#22c55e'; g.fillRect(4, 4, 4, 4); },
+      g => { g.fillStyle = '#15803d'; g.fillRect(3, 3, 10, 10); g.fillStyle = '#4ade80'; g.fillRect(4, 4, 4, 3); },
+      g => { g.fillStyle = '#166534'; g.fillRect(4, 4, 8, 8); g.fillStyle = '#22c55e'; g.fillRect(5, 5, 4, 4); },
+      g => { g.fillStyle = '#15803d'; g.fillRect(5, 5, 6, 6); g.fillStyle = '#86efac'; g.fillRect(5, 5, 3, 2); },
+      g => { g.fillStyle = '#22c55e'; g.fillRect(6, 6, 4, 4); },
+      g => { g.fillStyle = '#f8fafc'; g.fillRect(6, 6, 4, 3); },
+      g => { g.fillStyle = '#facc15'; g.fillRect(7, 7, 2, 2); }
+    ]);
+
+    /* 3. Red-White Striped Coffee Stall (like ICE WHIPPER striped booths!) */
+    SPRITES.stall = bakeStack(24, 18, [
+      g => { g.fillStyle = '#78350f'; g.fillRect(2, 4, 20, 10); },
+      g => { g.fillStyle = '#92400e'; g.fillRect(2, 4, 20, 10); g.fillStyle = '#b45309'; g.fillRect(3, 5, 18, 8); },
+      g => { g.fillStyle = '#b45309'; g.fillRect(2, 4, 20, 10); g.fillStyle = '#fde68a'; g.fillRect(5, 8, 14, 5); },
+      g => { g.fillStyle = '#d97706'; g.fillRect(2, 4, 20, 10); g.fillStyle = '#fef08a'; g.fillRect(5, 7, 14, 6); },
+      g => { g.fillStyle = '#f59e0b'; g.fillRect(3, 5, 18, 8); g.fillStyle = '#ffffff'; g.fillRect(6, 8, 4, 3); },
+      g => { g.fillStyle = '#78350f'; g.fillRect(3, 4, 2, 10); g.fillRect(19, 4, 2, 10); },
+      g => { g.fillStyle = '#78350f'; g.fillRect(3, 4, 2, 10); g.fillRect(19, 4, 2, 10); },
+      // Striped red-white awning!
+      g => {
+        for (let x = 1; x < 23; x += 4) {
+          g.fillStyle = ((x - 1) / 4) % 2 === 0 ? '#ef4444' : '#ffffff';
+          g.fillRect(x, 2, 4, 14);
+        }
+      },
+      g => {
+        for (let x = 2; x < 22; x += 4) {
+          g.fillStyle = ((x - 2) / 4) % 2 === 0 ? '#dc2626' : '#f1f5f9';
+          g.fillRect(x, 3, 4, 12);
+        }
+      },
+      g => {
+        for (let x = 4; x < 20; x += 4) {
+          g.fillStyle = ((x - 4) / 4) % 2 === 0 ? '#ef4444' : '#ffffff';
+          g.fillRect(x, 4, 4, 10);
+        }
+      }
+    ]);
+
+    /* 4. Rim Wooden Parapet Fence Block (like ICE WHIPPER arena perimeter blocks!) */
+    SPRITES.fence = bakeStack(20, 10, [
+      g => { g.fillStyle = '#5c3317'; g.fillRect(2, 2, 16, 6); },
+      g => { g.fillStyle = '#7c431e'; g.fillRect(2, 2, 16, 6); g.fillStyle = '#451a03'; g.fillRect(5, 3, 2, 4); g.fillRect(9, 3, 2, 4); g.fillRect(13, 3, 2, 4); },
+      g => { g.fillStyle = '#92400e'; g.fillRect(2, 2, 16, 6); g.fillStyle = '#b45309'; g.fillRect(3, 3, 14, 4); },
+      g => { g.fillStyle = '#b45309'; g.fillRect(2, 2, 16, 6); g.fillStyle = '#facc15'; g.fillRect(2, 2, 2, 2); g.fillRect(16, 2, 2, 2); },
+      g => { g.fillStyle = '#e2e8f0'; g.fillRect(2, 2, 16, 5); g.fillStyle = '#ffffff'; g.fillRect(3, 2, 14, 3); }
+    ]);
+
+    /* 5. Warm Studio Lamp Post */
+    SPRITES.lamp = bakeStack(10, 10, [
+      g => { g.fillStyle = '#334155'; g.fillRect(3, 3, 4, 4); },
+      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
+      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
+      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
+      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
+      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
+      g => { g.fillStyle = '#64748b'; g.fillRect(3, 3, 4, 4); },
+      g => { g.fillStyle = '#facc15'; g.fillRect(2, 2, 6, 6); g.fillStyle = '#fef9c3'; g.fillRect(3, 3, 4, 4); },
+      g => { g.fillStyle = '#f59e0b'; g.fillRect(3, 3, 4, 4); }
+    ]);
+
+    /* 6. Central NPU Core Pedestal (Rotating Crystal Stack!) */
+    SPRITES.npuCore = bakeStack(24, 24, [
+      g => { g.fillStyle = '#1e293b'; g.fillRect(3, 3, 18, 18); g.fillStyle = '#334155'; g.fillRect(4, 4, 16, 16); },
+      g => { g.fillStyle = '#334155'; g.fillRect(4, 4, 16, 16); g.fillStyle = '#0ea5e9'; g.fillRect(5, 5, 14, 14); },
+      g => { g.fillStyle = '#0f172a'; g.fillRect(5, 5, 14, 14); g.fillStyle = '#38bdf8'; g.fillRect(6, 6, 12, 12); },
+      g => { g.fillStyle = '#0284c7'; g.fillRect(6, 6, 12, 12); g.fillStyle = '#facc15'; g.fillRect(7, 7, 10, 10); },
+      g => { g.fillStyle = '#38bdf8'; g.fillRect(7, 7, 10, 10); g.fillStyle = '#fef08a'; g.fillRect(8, 8, 8, 8); },
+      g => { g.fillStyle = '#facc15'; g.fillRect(8, 8, 8, 8); g.fillStyle = '#ffffff'; g.fillRect(9, 9, 6, 6); },
+      g => { g.fillStyle = '#fef08a'; g.fillRect(9, 9, 6, 6); },
+      g => { g.fillStyle = '#ffffff'; g.fillRect(10, 10, 4, 4); }
+    ]);
+
+    /* 7. Workstation Desk Base + Screen Variants */
+    function bakeDesk(screenColor, screenHi, isCloud) {
+      return bakeStack(32, 22, [
+        // z0-z1: legs
+        g => { g.fillStyle = isCloud ? '#334155' : '#5c3317'; g.fillRect(3, 5, 3, 12); g.fillRect(26, 5, 3, 12); },
+        g => { g.fillStyle = isCloud ? '#475569' : '#78350f'; g.fillRect(3, 5, 3, 12); g.fillRect(26, 5, 3, 12); },
+        // z2: tabletop bottom
+        g => { g.fillStyle = isCloud ? '#64748b' : '#92400e'; g.fillRect(2, 4, 28, 14); },
+        // z3: tabletop surface + keyboard + mug
+        g => {
+          g.fillStyle = isCloud ? '#94a3b8' : '#d97706'; g.fillRect(2, 4, 28, 14);
+          g.fillStyle = isCloud ? '#cbd5e1' : '#f59e0b'; g.fillRect(3, 5, 26, 12);
+          g.fillStyle = '#1e293b'; g.fillRect(9, 12, 12, 4); // keyboard
+          g.fillStyle = '#f8fafc'; g.fillRect(23, 11, 4, 4); // coffee mug
+        },
+        // z4: monitor stand
+        g => { g.fillStyle = '#334155'; g.fillRect(13, 6, 6, 5); },
+        // z5-z9: chunky 2.5D pixel monitor!
+        g => { g.fillStyle = '#1e293b'; g.fillRect(7, 4, 18, 7); g.fillStyle = screenColor; g.fillRect(8, 6, 16, 4); },
+        g => { g.fillStyle = '#1e293b'; g.fillRect(7, 4, 18, 7); g.fillStyle = screenColor; g.fillRect(8, 6, 16, 4); g.fillStyle = screenHi; g.fillRect(9, 7, 8, 2); },
+        g => { g.fillStyle = '#334155'; g.fillRect(7, 4, 18, 7); g.fillStyle = screenColor; g.fillRect(8, 6, 16, 4); g.fillStyle = screenHi; g.fillRect(9, 7, 12, 2); },
+        g => { g.fillStyle = '#475569'; g.fillRect(8, 4, 16, 6); g.fillStyle = screenHi; g.fillRect(9, 6, 14, 3); },
+        g => { g.fillStyle = '#64748b'; g.fillRect(9, 4, 14, 4); }
+      ]);
+    }
+    SPRITES.deskIdle = bakeDesk('#38bdf8', '#bae6fd', false);
+    SPRITES.deskBlue = bakeDesk('#2563eb', '#93c5fd', false);
+    SPRITES.deskOrange = bakeDesk('#f97316', '#fde047', false);
+    SPRITES.deskGreen = bakeDesk('#10b981', '#a7f3d0', false);
+    SPRITES.cloudOk = bakeDesk('#60a5fa', '#e0f2fe', true);
+    SPRITES.cloudDead = bakeDesk('#dc2626', '#fca5a5', true);
+
+    /* 8. Wi-Fi Router Tower */
+    SPRITES.routerOk = bakeStack(14, 12, [
+      g => { g.fillStyle = '#1e293b'; g.fillRect(2, 3, 10, 6); },
+      g => { g.fillStyle = '#334155'; g.fillRect(2, 3, 10, 6); g.fillStyle = '#22c55e'; g.fillRect(4, 7, 2, 2); g.fillRect(8, 7, 2, 2); },
+      g => { g.fillStyle = '#475569'; g.fillRect(3, 4, 8, 4); },
+      g => { g.fillStyle = '#94a3b8'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); },
+      g => { g.fillStyle = '#cbd5e1'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); },
+      g => { g.fillStyle = '#4ade80'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); }
+    ]);
+    SPRITES.routerDead = bakeStack(14, 12, [
+      g => { g.fillStyle = '#1e293b'; g.fillRect(2, 3, 10, 6); },
+      g => { g.fillStyle = '#450a0a'; g.fillRect(2, 3, 10, 6); g.fillStyle = '#ef4444'; g.fillRect(4, 7, 2, 2); g.fillRect(8, 7, 2, 2); },
+      g => { g.fillStyle = '#7f1d1d'; g.fillRect(3, 4, 8, 4); },
+      g => { g.fillStyle = '#ef4444'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); },
+      g => { g.fillStyle = '#facc15'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); }
+    ]);
+
+    /* 9. Black-Gold Dragon Segment (for ICE WHIPPER style Ultimate!) */
+    SPRITES.dragonSeg = bakeStack(14, 14, [
+      g => { g.fillStyle = '#18181b'; g.fillRect(3, 3, 8, 8); },
+      g => { g.fillStyle = '#27272a'; g.fillRect(2, 2, 10, 10); g.fillStyle = '#facc15'; g.fillRect(5, 2, 4, 10); },
+      g => { g.fillStyle = '#18181b'; g.fillRect(3, 3, 8, 8); g.fillStyle = '#fde047'; g.fillRect(6, 3, 2, 8); },
+      g => { g.fillStyle = '#facc15'; g.fillRect(5, 5, 4, 4); }
+    ]);
+    SPRITES.dragonHead = bakeStack(18, 18, [
+      g => { g.fillStyle = '#18181b'; g.fillRect(3, 3, 12, 12); },
+      g => { g.fillStyle = '#27272a'; g.fillRect(2, 3, 14, 12); g.fillStyle = '#facc15'; g.fillRect(4, 2, 10, 14); },
+      g => { g.fillStyle = '#18181b'; g.fillRect(3, 4, 12, 10); g.fillStyle = '#ef4444'; g.fillRect(4, 11, 3, 3); g.fillRect(11, 11, 3, 3); },
+      g => { g.fillStyle = '#facc15'; g.fillRect(2, 2, 4, 5); g.fillRect(12, 2, 4, 5); g.fillStyle = '#fef08a'; g.fillRect(6, 5, 6, 7); },
+      g => { g.fillStyle = '#fef08a'; g.fillRect(1, 1, 3, 4); g.fillRect(14, 1, 3, 4); g.fillRect(7, 6, 4, 4); }
+    ]);
+  }
+
+  buildAllSprites();
+
+  /* ========================================================================
+     4. Game State & Floating Diorama Layout (Desktop 384x216 / Mobile 216x324)
+     ======================================================================== */
+  const state = {
+    phase: 'title', // 'title' | 'playing' | 'result'
+    paused: false,
+    timeLeft: CFG.roundSeconds,
+    elapsed: 0,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    completed: 0,
+    outageCompleted: 0,
+    matchCompleted: 0,
+    missed: 0,
+    battery: 96,
+    energy: 0,
+    ultLeft: 0,
+    outageLeft: 0,
+    nextOutageAt: CFG.outageIntervalSec,
+    spawnCooldown: 0.55,
+    firstTaskDone: false,
+    shake: 0,
+    bannerText: '',
+    bannerSub: '',
+    bannerColor: '#facc15',
+    bannerTimer: 0,
+    isPortrait: false,
+    pw: 384,
+    ph: 216,
+    scale: 1,
+    ox: 0,
+    oy: 0,
+    arena: { cx: 192, cy: 112, rx: 162, ry: 88, thick: 14 },
+    selectedRobotId: null,
+    dragging: null,
+    hoverDeskId: null,
+    cloudProgress: 0.25,
+    desks: [],
+    robots: [],
+    particles: [],
+    floaters: [],
+    trails: [],
+    cracks: [],
+    stars: [],
+    props: [],
+    hub: { x: 192, y: 114 },
+    cloudDesk: { x: 298, y: 150 },
+    router: { x: 314, y: 66 },
+    smokeAcc: 0
+  };
+
+  /* Generate twinkling night sky pixel stars */
+  for (let i = 0; i < 65; i++) {
+    state.stars.push({
+      u: Math.random(), v: Math.random(),
+      phase: Math.random() * Math.PI * 2,
+      speed: 1.2 + Math.random() * 2.4,
+      bright: Math.random() > 0.55
+    });
+  }
+
+  function applyDeskCoords(coords) {
+    if (state.desks.length === 0) {
+      state.desks = coords.map(c => ({ ...c, task: null, popAnim: 0, flash: 0, assignedRobotId: null }));
+    } else {
+      coords.forEach((c, i) => Object.assign(state.desks[i], c));
+    }
+  }
+
+  function buildLayout(isPortrait) {
+    state.isPortrait = isPortrait;
+    if (isPortrait) {
+      state.pw = 216;
+      state.ph = 324;
+      state.arena = { cx: 108, cy: 164, rx: 100, ry: 106, thick: 14 };
+      state.hub = { x: 108, y: 168 };
+      state.router = { x: 168, y: 74 };
+      state.cloudDesk = { x: 146, y: 232 };
+      applyDeskCoords([
+        { id: 0, x: 64,  y: 108, label: 'A1 策划' },
+        { id: 1, x: 152, y: 108, label: 'A2 设计' },
+        { id: 2, x: 52,  y: 174, label: 'B1 研发' },
+        { id: 3, x: 164, y: 174, label: 'B2 剪辑' },
+        { id: 4, x: 68,  y: 230, label: 'C1 会议' }
+      ]);
+      state.props = [
+        { type: 'stall', x: 76, y: 66 },
+        { type: 'pine', x: 32, y: 92 },
+        { type: 'pine', x: 186, y: 118 },
+        { type: 'pine', x: 24, y: 204 },
+        { type: 'lamp', x: 136, y: 64 },
+        { type: 'lamp', x: 182, y: 212 }
+      ];
+    } else {
+      state.pw = 384;
+      state.ph = 216;
+      state.arena = { cx: 192, cy: 112, rx: 166, ry: 88, thick: 14 };
+      state.hub = { x: 192, y: 114 };
+      state.router = { x: 312, y: 66 };
+      state.cloudDesk = { x: 292, y: 148 };
+      applyDeskCoords([
+        { id: 0, x: 106, y: 76,  label: 'A1 策划桌' },
+        { id: 1, x: 192, y: 66,  label: 'A2 设计桌' },
+        { id: 2, x: 278, y: 76,  label: 'A3 研发桌' },
+        { id: 3, x: 108, y: 148, label: 'B1 剪辑桌' },
+        { id: 4, x: 198, y: 162, label: 'B2 会议桌' }
+      ]);
+      state.props = [
+        { type: 'stall', x: 136, y: 34 },
+        { type: 'pine', x: 68, y: 56 },
+        { type: 'pine', x: 46, y: 126 },
+        { type: 'pine', x: 338, y: 114 },
+        { type: 'lamp', x: 248, y: 34 },
+        { type: 'lamp', x: 64, y: 158 }
+      ];
+    }
+
+    // Perimeter fence blocks around the elliptical rim (like ICE WHIPPER!)
+    const a = state.arena;
+    const fCount = isPortrait ? 10 : 12;
+    for (let i = 0; i < fCount; i++) {
+      const ang = (i / fCount) * Math.PI * 2 + 0.14;
+      const fx = a.cx + Math.cos(ang) * (a.rx - 7);
+      const fy = a.cy + Math.sin(ang) * (a.ry - 6);
+      // Avoid overlapping stall or router
+      if (Math.hypot(fx - state.props[0].x, fy - state.props[0].y) < 22) continue;
+      if (Math.hypot(fx - state.router.x, fy - state.router.y) < 18) continue;
+      state.props.push({ type: 'fence', x: fx, y: fy, angle: ang + Math.PI * 0.5 });
+    }
+
+    pxCanvas.width = state.pw;
+    pxCanvas.height = state.ph;
+    px.imageSmoothingEnabled = false;
+
+    const offsets = isPortrait
+      ? [{ dx: -22, dy: 14 }, { dx: 0, dy: -16 }, { dx: 22, dy: 14 }]
+      : [{ dx: -30, dy: 10 }, { dx: 0, dy: -18 }, { dx: 30, dy: 10 }];
+    state.robots.forEach((r, i) => {
+      r.homeX = state.hub.x + offsets[i].dx;
+      r.homeY = state.hub.y + offsets[i].dy;
+      if (r.state === 'idle') { r.x = r.homeX; r.y = r.homeY; }
+      else if (r.targetDeskId !== null && state.desks[r.targetDeskId]) {
+        const d = state.desks[r.targetDeskId];
+        r.tx = d.x; r.ty = d.y + 13;
+        if (r.state === 'working') { r.x = r.tx; r.y = r.ty; }
+      }
+    });
+  }
+
+  function initRobots() {
+    state.robots = CFG.robots.map((rc, i) => ({
+      id: rc.id, name: rc.name, role: rc.role,
+      color: rc.color, light: rc.light, accent: rc.accent,
+      x: 0, y: 0, homeX: 0, homeY: 0, tx: 0, ty: 0,
+      state: 'idle', targetDeskId: null,
+      bobPhase: i * 2.1, spinAngle: 0,
+      happyTimer: 0, tickAcc: 0, dustAcc: 0,
+      scaleX: 1, scaleY: 1
+    }));
+  }
+
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const w = Math.max(200, rect.width);
+    const h = Math.max(200, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const portrait = h > w * 1.02;
+    if (portrait !== state.isPortrait || state.desks.length === 0) {
+      buildLayout(portrait);
+    }
+    const sx = w / state.pw;
+    const sy = h / state.ph;
+    state.scale = Math.min(sx, sy);
+    state.ox = (w - state.pw * state.scale) * 0.5;
+    state.oy = (h - state.ph * state.scale) * 0.5;
+  }
+
+  function pxToScreen(x, y) {
+    return { x: state.ox + x * state.scale, y: state.oy + y * state.scale };
+  }
+  function clientToPx(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left - state.ox) / state.scale,
+      y: (clientY - rect.top - state.oy) / state.scale
+    };
+  }
+
+  /* ========================================================================
+     5. Gameplay Logic (One-Tap Auto-Dispatch, Drag, Outage, Dragon Ultimate)
+     ======================================================================== */
+  function renderRoster() {
+    botRoster.innerHTML = state.robots.map(r => {
+      const sel = state.selectedRobotId === r.id ? ' selected' : '';
+      const busy = r.state !== 'idle' && r.state !== 'returning' ? ' busy' : '';
+      const stText = r.state === 'working' ? '干活中…' : r.state === 'moving' ? '冲刺中' : '空闲待命';
+      return '<div class="bot-chip' + sel + busy + '" data-bot="' + r.id + '">' +
+        '<div class="bot-dot" style="background:' + r.color + ';"></div>' +
+        '<div class="bot-meta"><div class="bot-name">' + r.name + '·' + r.role.slice(0, 2) + '</div>' +
+        '<div class="bot-status">' + stText + '</div></div></div>';
+    }).join('');
+    botRoster.querySelectorAll('.bot-chip').forEach(el => {
+      el.addEventListener('click', () => {
+        if (state.phase !== 'playing') return;
+        const id = el.getAttribute('data-bot');
+        state.selectedRobotId = state.selectedRobotId === id ? null : id;
+        SFX.pop();
+        renderRoster();
+      });
+    });
+  }
+
+  function showBanner(text, sub, color, dur) {
+    state.bannerText = text;
+    state.bannerSub = sub || '';
+    state.bannerColor = color || '#facc15';
+    state.bannerTimer = dur || 3.2;
+  }
+
+  function addFloater(x, y, text, color, size) {
+    state.floaters.push({ x, y, vy: -22, text, color: color || '#fde047', size: size || 16, life: 1.05, maxLife: 1.05 });
+  }
+
+  function spawnParticles(x, y, color, count, speed, isSmoke) {
+    for (let i = 0; i < count; i++) {
+      const a = isSmoke ? (-Math.PI * 0.5 + (Math.random() - 0.5) * 0.9) : Math.random() * Math.PI * 2;
+      const sp = (0.35 + Math.random() * 0.85) * (speed || 42);
+      state.particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - (isSmoke ? 12 : 14),
+        size: isSmoke ? (3 + Math.random() * 3) : (2 + Math.random() * 2),
+        color: Array.isArray(color) ? color[i % color.length] : color,
+        life: (isSmoke ? 0.65 : 0.4) + Math.random() * 0.35,
+        maxLife: isSmoke ? 1.0 : 0.75,
+        isSmoke: !!isSmoke
+      });
+    }
+  }
+
+  function spawnCrack(x, y) {
+    const segs = [];
+    let cx = x, cy = y;
+    const baseA = Math.random() * Math.PI * 2;
+    for (let i = 0; i < 4; i++) {
+      const a = baseA + (Math.random() - 0.5) * 1.1;
+      const nx = cx + Math.cos(a) * (6 + Math.random() * 6);
+      const ny = cy + Math.sin(a) * (4 + Math.random() * 4);
+      segs.push([cx, cy, nx, ny]);
+      cx = nx; cy = ny;
+    }
+    state.cracks.push({ segs, life: 2.2, maxLife: 2.2 });
+    if (state.cracks.length > 8) state.cracks.shift();
+  }
+
+  function spawnTask(forcedRobotIdx) {
+    const freeDesks = state.desks.filter(d => !d.task);
+    if (freeDesks.length === 0) return false;
+    const desk = freeDesks[Math.floor(Math.random() * freeDesks.length)];
+    const rIdx = typeof forcedRobotIdx === 'number' ? forcedRobotIdx : Math.floor(Math.random() * CFG.robots.length);
+    const rc = CFG.robots[rIdx];
+    const title = rc.tasks[Math.floor(Math.random() * rc.tasks.length)];
+    const isLate = state.elapsed > 40;
+    const duration = isLate ? 13.5 : (state.elapsed < 15 ? 19 : 16);
+    desk.task = {
+      type: rc.id, color: rc.color, light: rc.light, title,
+      workNeeded: 2.25, workDone: 0, timeLeft: duration, maxTime: duration
+    };
+    desk.popAnim = 1;
+    desk.assignedRobotId = null;
+    SFX.pop();
+    spawnParticles(desk.x, desk.y - 8, [rc.color, '#fde047', '#ffffff'], 7, 36);
+    return true;
+  }
+
+  function dispatchRobotToDesk(robot, desk) {
+    if (!robot || !desk || !desk.task) return false;
+    if (desk.assignedRobotId && desk.assignedRobotId !== robot.id) return false;
+    if (robot.targetDeskId !== null && state.desks[robot.targetDeskId]) {
+      if (state.desks[robot.targetDeskId].assignedRobotId === robot.id) {
+        state.desks[robot.targetDeskId].assignedRobotId = null;
+      }
+    }
+    robot.targetDeskId = desk.id;
+    robot.tx = desk.x;
+    robot.ty = desk.y + 13;
+    robot.state = 'moving';
+    robot.scaleX = 1.25;
+    robot.scaleY = 0.8;
+    desk.assignedRobotId = robot.id;
+    state.selectedRobotId = null;
+    SFX.dash();
+    renderRoster();
+    return true;
+  }
+
+  function smartDispatchDesk(desk) {
+    if (!desk || !desk.task || desk.assignedRobotId) return false;
+    const avail = state.robots.filter(r => r.state === 'idle' || r.state === 'returning');
+    if (avail.length === 0) {
+      addFloater(desk.x, desk.y - 16, '全员忙碌中!', '#f87171', 14);
+      return false;
+    }
+    if (state.selectedRobotId) {
+      const sel = avail.find(r => r.id === state.selectedRobotId);
+      if (sel) return dispatchRobotToDesk(sel, desk);
+    }
+    const match = avail.find(r => r.id === desk.task.type);
+    if (match) return dispatchRobotToDesk(match, desk);
+    avail.sort((a, b) => Math.hypot(a.x - desk.x, a.y - desk.y) - Math.hypot(b.x - desk.x, b.y - desk.y));
+    return dispatchRobotToDesk(avail[0], desk);
+  }
+
+  function completeDeskTask(desk, robot, viaUlt) {
+    const t = desk.task;
+    if (!t) return;
+    const isMatch = viaUlt || (robot && robot.id === t.type);
+    const isOutage = state.outageLeft > 0;
+    state.combo += 1;
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+    state.completed += 1;
+    state.firstTaskDone = true;
+    if (isMatch) state.matchCompleted += 1;
+    if (isOutage) state.outageCompleted += 1;
+
+    let pts = CFG.baseScore + Math.min(state.combo, 12) * 20;
+    if (isMatch) pts = Math.round(pts * 1.5);
+    if (isOutage) pts = Math.round(pts * CFG.outageScoreMult);
+    state.score += pts;
+
+    if (!viaUlt) {
+      const gain = CFG.ultimateChargePerTask + (isMatch ? CFG.ultimateChargeMatchBonus : 0);
+      state.energy = Math.min(100, state.energy + gain);
+    }
+
+    desk.task = null;
+    desk.assignedRobotId = null;
+    desk.flash = 1;
+    state.shake = Math.max(state.shake, isMatch ? 3.2 : 1.8);
+    spawnCrack(desk.x, desk.y + 4);
+    SFX.complete(state.combo, isMatch);
+    spawnParticles(desk.x, desk.y - 6, [t.color, '#facc15', '#ffffff', '#38bdf8'], 14, 52);
+
+    const tag = viaUlt ? '🐉 协同秒清 +' + pts
+      : (isOutage ? '📡 断网照跑 +' + pts : (isMatch ? '2× MATCH! +' + pts : 'DONE +' + pts));
+    addFloater(desk.x, desk.y - 16, tag, isMatch || isOutage ? '#fde047' : '#ffffff', isMatch ? 17 : 15);
+
+    if (robot) {
+      robot.happyTimer = 0.45;
+      robot.targetDeskId = null;
+      robot.state = 'returning';
+      robot.scaleX = 0.82;
+      robot.scaleY = 1.24;
+    }
+    syncHUD();
+    renderRoster();
+  }
+
+  function triggerUltimate() {
+    if (state.phase !== 'playing' || state.energy < 100 || state.ultLeft > 0) return;
+    state.energy = 0;
+    state.ultLeft = CFG.ultimateDurationSec;
+    state.shake = 5;
+    SFX.ultimate();
+    showBanner('星湖 NPU 全员狂飙！', 'ULT · 黑金端侧协同龙降临 · 全屏自动秒清', '#facc15', 3.4);
+    spawnParticles(state.hub.x, state.hub.y, ['#facc15', '#38bdf8', '#f97316', '#ffffff'], 28, 70);
+    syncHUD();
+  }
+
+  function syncHUD() {
+    uiScore.textContent = String(state.score);
+    uiCombo.textContent = state.combo + '×';
+    const sec = Math.max(0, Math.ceil(state.timeLeft));
+    uiTimer.textContent = String(sec);
+    uiTimerPill.classList.toggle('urgent', sec <= CFG.rushLastSeconds && state.phase === 'playing');
+    const pct = Math.round(state.energy);
+    ultFill.style.width = (state.ultLeft > 0 ? (state.ultLeft / CFG.ultimateDurationSec) * 100 : pct) + '%';
+    if (state.ultLeft > 0) {
+      btnUlt.disabled = true;
+      btnUlt.classList.add('ready');
+      ultLabel.textContent = '🐉 黑金协同狂飙 ' + state.ultLeft.toFixed(1) + 's';
+    } else if (pct >= 100) {
+      btnUlt.disabled = false;
+      btnUlt.classList.add('ready');
+      ultLabel.textContent = '⚡ 点击释放 · 端侧全员狂飙!';
+    } else {
+      btnUlt.disabled = true;
+      btnUlt.classList.remove('ready');
+      ultLabel.textContent = '⚡ 星湖 NPU 能量 ' + pct + '%';
+    }
+  }
+
+  function startGame() {
+    state.phase = 'playing';
+    state.paused = false;
+    state.timeLeft = CFG.roundSeconds;
+    state.elapsed = 0;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.completed = 0;
+    state.outageCompleted = 0;
+    state.matchCompleted = 0;
+    state.missed = 0;
+    state.battery = 96;
+    state.energy = 0;
+    state.ultLeft = 0;
+    state.outageLeft = 0;
+    state.nextOutageAt = CFG.outageIntervalSec;
+    state.spawnCooldown = 0.25;
+    state.firstTaskDone = false;
+    state.selectedRobotId = null;
+    state.dragging = null;
+    state.particles = [];
+    state.floaters = [];
+    state.trails = [];
+    state.cracks = [];
+    state.desks.forEach(d => { d.task = null; d.assignedRobotId = null; d.popAnim = 0; d.flash = 0; });
+    state.robots.forEach(r => {
+      r.state = 'idle'; r.targetDeskId = null;
+      r.x = r.homeX; r.y = r.homeY; r.scaleX = 1; r.scaleY = 1;
+    });
+    startOverlay.classList.add('hidden');
+    resultOverlay.classList.add('hidden');
+    sellOverlay.classList.add('hidden');
+    spawnTask(0);
+    setTimeout(() => { if (state.phase === 'playing') spawnTask(1); }, 950);
+    showBanner('ROUND START · 端侧小分队出击！', '点击任务桌自动派最优机器人 · 或直接拖拽派单', '#facc15', 2.8);
+    syncHUD();
+    renderRoster();
+  }
+
+  function finishGame() {
+    if (state.phase === 'result') return;
+    state.phase = 'result';
+    state.dragging = null;
+    SFX.finish();
+    const s = state.score;
+    const rank = s >= 3000 ? 'S+ 端侧超神大管家'
+      : s >= 2000 ? 'S 断网照跑指挥官'
+      : s >= 1200 ? 'A+ 离线效率达人'
+      : s >= 600  ? 'A 端侧新锐主管'
+      : 'B 端侧见习搭档';
+    document.getElementById('resRank').textContent = rank;
+    document.getElementById('resScore').textContent = String(s);
+    const batLeft = Math.max(82, Math.round(state.battery));
+    document.getElementById('resMap').innerHTML = [
+      '<div class="res-map-item">📡 断网潮期间本地抢单 <b>' + state.outageCompleted + '</b> 份（云端电脑 404 瘫痪）<br><span class="tag-sp">→ 星湖本地 NPU 断网照跑（示例）</span></div>',
+      '<div class="res-map-item">⚡ 多代理最高 <b>' + state.maxCombo + '×</b> 连击 · 专长精准匹配 <b>' + state.matchCompleted + '</b> 单<br><span class="tag-sp">→ Agentic AI 并行协同（示例）</span></div>',
+      '<div class="res-map-item">🔋 全程 <b>22 dB</b> 图书馆级静音 · 电量剩余 <b>' + batLeft + '%</b><br><span class="tag-sp">→ 轻薄静音长续航（示例）</span></div>'
+    ].join('');
+    const perkText = document.getElementById('perkText');
+    const eligible = CFG.demoPerks.filter(p => s >= p.minScore);
+    perkText.textContent = eligible.length
+      ? '已解锁至「' + eligible[eligible.length - 1].tier + '」，点击右侧试抽'
+      : '本局得分 ' + s + '，可体验演示抽奖（示例）';
+    drawBadgeCanvas(rank, s, batLeft);
+    syncPlatformUI();
+    resultOverlay.classList.remove('hidden');
+  }
+
+  /* ========================================================================
+     6. 2.5D Pixel Badge Poster Generator (badgeCanvas 600x760)
+     ======================================================================== */
+  function drawBadgeCanvas(rank, score, batLeft) {
+    const bc = document.getElementById('badgeCanvas');
+    const g = bc.getContext('2d');
+    const W = bc.width, H = bc.height;
+    g.imageSmoothingEnabled = false;
+
+    // Deep night navy arcade card background
+    g.fillStyle = '#0f1b33';
+    g.fillRect(0, 0, W, H);
+    // Subtle pixel stars
+    g.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < 40; i++) {
+      g.fillRect((i * 97) % W, (i * 131) % H, 4, 4);
+    }
+    // Yellow outer pixel frame
+    g.strokeStyle = '#facc15'; g.lineWidth = 8;
+    g.strokeRect(14, 14, W - 28, H - 28);
+
+    // Top skewed yellow banner
+    g.save();
+    g.fillStyle = '#facc15';
+    g.beginPath();
+    g.moveTo(56, 48); g.lineTo(W - 36, 48); g.lineTo(W - 56, 114); g.lineTo(36, 114); g.closePath();
+    g.fill();
+    g.strokeStyle = '#090e1a'; g.lineWidth = 5; g.stroke();
+    g.fillStyle = '#090e1a';
+    g.font = 'italic 900 28px "PingFang SC", sans-serif';
+    g.textAlign = 'center';
+    g.fillText('胡闹办公室 · 今日端侧大管家', W / 2, 92);
+    g.restore();
+
+    g.fillStyle = '#93c5fd';
+    g.font = '800 18px "PingFang SC", sans-serif';
+    g.textAlign = 'center';
+    g.fillText(CFG.brandName + ' · 2.5D 像素沙盘战报', W / 2, 146);
+
+    // Draw miniature floating platform + the 3 sprite-stacked robots blown up crisp!
+    g.fillStyle = '#1e3a5f';
+    g.beginPath(); g.ellipse(W / 2, 290, 210, 62, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#d8ecfa';
+    g.beginPath(); g.ellipse(W / 2, 276, 206, 56, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#dc2626'; g.lineWidth = 6;
+    g.beginPath(); g.ellipse(W / 2, 276, 184, 46, 0, 0, Math.PI * 2); g.stroke();
+
+    const bx = [W / 2 - 110, W / 2, W / 2 + 110];
+    CFG.robots.forEach((rc, i) => {
+      const slices = SPRITES.robots[rc.id];
+      const sc = 4;
+      for (let z = 0; z < slices.length; z++) {
+        const sl = slices[z];
+        g.drawImage(sl, Math.round(bx[i] - sl.width * sc / 2), Math.round(256 - z * 4 - sl.height * sc / 2), sl.width * sc, sl.height * sc);
+      }
+      g.fillStyle = '#090e1a';
+      g.fillRect(bx[i] - 34, 292, 68, 22);
+      g.fillStyle = '#fde047';
+      g.font = '900 14px "PingFang SC", sans-serif';
+      g.fillText(rc.name, bx[i], 308);
+    });
+
+    // Rank & Score box
+    g.fillStyle = '#1a2d52';
+    g.fillRect(42, 366, W - 84, 114);
+    g.strokeStyle = '#facc15'; g.lineWidth = 4;
+    g.strokeRect(42, 366, W - 84, 114);
+    g.fillStyle = '#fde047';
+    g.font = 'italic 900 32px "PingFang SC", sans-serif';
+    g.fillText(rank, W / 2, 412);
+    g.fillStyle = '#ffffff';
+    g.font = 'italic 900 42px "PingFang SC", sans-serif';
+    g.fillText('SCORE ' + score, W / 2, 464);
+
+    // Three selling point metrics
+    const stats = [
+      '📡 断网抢单 ' + state.outageCompleted + ' 份 · 本地 NPU 1.5× 照跑',
+      '⚡ 最高 ' + state.maxCombo + '× 连击 · Agentic AI 多代理协同',
+      '🔋 剩余电量 ' + batLeft + '% · 22 dB 轻薄静音长续航'
+    ];
+    g.textAlign = 'left';
+    stats.forEach((line, i) => {
+      const y = 506 + i * 54;
+      g.fillStyle = '#132442';
+      g.fillRect(42, y, W - 84, 42);
+      g.strokeStyle = '#334155'; g.lineWidth = 2;
+      g.strokeRect(42, y, W - 84, 42);
+      g.fillStyle = '#f8fafc';
+      g.font = '800 18px "PingFang SC", sans-serif';
+      g.fillText(line, 60, y + 28);
+    });
+
+    // Footer compliance note
+    g.textAlign = 'center';
+    g.fillStyle = '#94a3b8';
+    g.font = '700 14px "PingFang SC", sans-serif';
+    g.fillText('示例品牌互动战报 · 不收集个人信息 · 零外部依赖', W / 2, H - 36);
+  }
+
+  /* ========================================================================
+     7. Update Loop
+     ======================================================================== */
+  function update(dt) {
+    // Animate title screen robots gently orbiting hub
+    if (state.phase === 'title') {
+      state.elapsed += dt;
+      state.robots.forEach((r, i) => {
+        r.bobPhase += dt * 4.5;
+        r.spinAngle = Math.sin(state.elapsed * 2 + i * 2) * 0.35;
+        const a = state.elapsed * 0.65 + (i / 3) * Math.PI * 2;
+        r.x = state.hub.x + Math.cos(a) * (state.isPortrait ? 34 : 46);
+        r.y = state.hub.y + Math.sin(a) * (state.isPortrait ? 22 : 24);
+      });
+      return;
+    }
+    if (state.phase !== 'playing' || state.paused) return;
+
+    state.elapsed += dt;
+    state.timeLeft -= dt;
+    state.battery = Math.max(84, 96 - (state.elapsed / CFG.roundSeconds) * 11);
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 14);
+    if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - dt);
+
+    if (state.timeLeft <= 0) {
+      state.timeLeft = 0;
+      syncHUD();
+      finishGame();
+      return;
+    }
+
+    // Trigger Outage every outageIntervalSec
+    if (state.elapsed >= state.nextOutageAt && state.outageLeft <= 0) {
+      state.outageLeft = CFG.outageDurationSec;
+      state.nextOutageAt += CFG.outageIntervalSec;
+      state.shake = 3.5;
+      SFX.outage();
+      showBanner('💥 全楼断网潮！', '云端电脑 404 冒黑烟 · 星湖本地 NPU 1.5× 照跑！', '#ef4444', 3.4);
+    }
+    if (state.outageLeft > 0) {
+      state.outageLeft = Math.max(0, state.outageLeft - dt);
+      // Billowing pixel black smoke & sparks from Cloud PC!
+      state.smokeAcc += dt;
+      if (state.smokeAcc >= 0.14) {
+        state.smokeAcc = 0;
+        spawnParticles(state.cloudDesk.x + 2, state.cloudDesk.y - 12, ['#1e293b', '#475569', '#0f172a', '#f97316'], 2, 16, true);
+      }
+    } else {
+      state.cloudProgress = (state.cloudProgress + dt * 0.12) % 1;
+    }
+
+    // Ultimate Mode: Black-Gold Dragon auto-clears tasks!
+    if (state.ultLeft > 0) {
+      state.ultLeft = Math.max(0, state.ultLeft - dt);
+      state.desks.forEach(d => {
+        if (d.task) {
+          d.task.workDone += dt * 4.2;
+          if (d.task.workDone >= d.task.workNeeded) {
+            const rb = state.robots.find(r => r.id === d.assignedRobotId) || null;
+            completeDeskTask(d, rb, true);
+          }
+        }
+      });
+    }
+
+    // Spawn tasks dynamically
+    state.spawnCooldown -= dt;
+    const activeCount = state.desks.filter(d => d.task).length;
+    const targetMax = state.timeLeft <= CFG.rushLastSeconds ? 5 : (state.elapsed < 15 ? 3 : 4);
+    if (state.spawnCooldown <= 0 && activeCount < Math.min(targetMax, CFG.maxActiveTasks)) {
+      spawnTask();
+      state.spawnCooldown = state.timeLeft <= CFG.rushLastSeconds ? 1.5 : (state.elapsed < 20 ? 2.5 : 2.0);
+    }
+
+    // Update Desks
+    state.desks.forEach(d => {
+      if (d.popAnim > 0) d.popAnim = Math.max(0, d.popAnim - dt * 5);
+      if (d.flash > 0) d.flash = Math.max(0, d.flash - dt * 3.5);
+      if (d.task) {
+        d.task.timeLeft -= dt;
+        if (d.task.timeLeft <= 0) {
+          d.task = null;
+          if (d.assignedRobotId) {
+            const rb = state.robots.find(r => r.id === d.assignedRobotId);
+            if (rb) { rb.state = 'returning'; rb.targetDeskId = null; }
+            d.assignedRobotId = null;
+          }
+          state.combo = 0;
+          state.missed += 1;
+          state.shake = 2.5;
+          SFX.miss();
+          addFloater(d.x, d.y - 14, '超时漏单!', '#f87171', 15);
+          renderRoster();
+        }
+      }
+    });
+
+    // Update Robots
+    const isOut = state.outageLeft > 0;
+    state.robots.forEach(r => {
+      r.bobPhase += dt * (r.state === 'moving' ? 14 : r.state === 'working' ? 18 : 5);
+      r.scaleX += (1 - r.scaleX) * Math.min(1, dt * 12);
+      r.scaleY += (1 - r.scaleY) * Math.min(1, dt * 12);
+      if (r.happyTimer > 0) r.happyTimer = Math.max(0, r.happyTimer - dt);
+
+      if (r.state === 'moving') {
+        r.spinAngle += dt * 12;
+        const dx = r.tx - r.x, dy = r.ty - r.y;
+        const dist = Math.hypot(dx, dy);
+        const speed = isOut ? 175 : 145;
+        r.dustAcc += dt;
+        if (r.dustAcc >= 0.05) {
+          r.dustAcc = 0;
+          state.trails.push({ x: r.x, y: r.y + 3, color: isOut ? '#facc15' : r.light, life: 0.28, maxLife: 0.28 });
+        }
+        if (dist <= speed * dt + 2) {
+          r.x = r.tx; r.y = r.ty;
+          r.state = 'working';
+          r.scaleX = 1.2; r.scaleY = 0.82;
+          renderRoster();
+        } else {
+          r.x += (dx / dist) * speed * dt;
+          r.y += (dy / dist) * speed * dt;
+        }
+      } else if (r.state === 'working') {
+        r.spinAngle = Math.sin(r.bobPhase) * 0.45;
+        const d = state.desks[r.targetDeskId];
+        if (!d || !d.task) {
+          r.state = 'returning'; r.targetDeskId = null;
+          renderRoster();
+        } else {
+          const isMatch = r.id === d.task.type;
+          const mult = (isMatch ? CFG.matchSpeedMult : 1.0) * (isOut ? CFG.outageSpeedBoost : 1.0);
+          d.task.workDone += dt * mult;
+          r.tickAcc += dt;
+          if (r.tickAcc >= 0.16) {
+            r.tickAcc = 0;
+            SFX.tick();
+            spawnParticles(d.x, d.y - 8, [r.color, '#fde047'], 2, 22);
+          }
+          if (d.task.workDone >= d.task.workNeeded) {
+            completeDeskTask(d, r, false);
+          }
+        }
+      } else if (r.state === 'returning') {
+        r.spinAngle *= 0.88;
+        const dx = r.homeX - r.x, dy = r.homeY - r.y;
+        const dist = Math.hypot(dx, dy);
+        const speed = 115;
+        if (dist <= speed * dt + 2) {
+          r.x = r.homeX; r.y = r.homeY;
+          r.state = 'idle';
+          renderRoster();
+        } else {
+          r.x += (dx / dist) * speed * dt;
+          r.y += (dy / dist) * speed * dt;
+        }
+      } else {
+        r.spinAngle = Math.sin(state.elapsed * 2.2 + r.bobPhase * 0.2) * 0.2;
+      }
+    });
+
+    // Particles, trails, cracks, floaters
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (!p.isSmoke) p.vy += 65 * dt;
+    }
+    for (let i = state.trails.length - 1; i >= 0; i--) {
+      state.trails[i].life -= dt;
+      if (state.trails[i].life <= 0) state.trails.splice(i, 1);
+    }
+    for (let i = state.cracks.length - 1; i >= 0; i--) {
+      state.cracks[i].life -= dt;
+      if (state.cracks[i].life <= 0) state.cracks.splice(i, 1);
+    }
+    for (let i = state.floaters.length - 1; i >= 0; i--) {
+      const f = state.floaters[i];
+      f.life -= dt;
+      f.y += f.vy * dt;
+      if (f.life <= 0) state.floaters.splice(i, 1);
+    }
+
+    syncHUD();
+  }
+
+  /* ========================================================================
+     8. Render Pipeline: Chunky 2.5D Pixel World + Crisp High-DPI Chinese Overlay
+     ======================================================================== */
+  function renderPixelWorld() {
+    const W = state.pw, H = state.ph;
+    const a = state.arena;
+    const now = performance.now() * 0.001;
+    const isOut = state.outageLeft > 0;
+    const isUlt = state.ultLeft > 0;
+
+    // 1. Deep night-blue sky background (ICE WHIPPER signature!)
+    px.fillStyle = isOut ? '#141326' : '#0f1c36';
+    px.fillRect(0, 0, W, H);
+
+    // Subtle radial speed lines during Ultimate (like s_16.jpg!)
+    if (isUlt) {
+      px.strokeStyle = 'rgba(250, 204, 21, 0.25)';
+      px.lineWidth = 1;
+      for (let i = 0; i < 20; i++) {
+        const ang = (i / 20) * Math.PI * 2 + now * 0.4;
+        px.beginPath();
+        px.moveTo(Math.round(a.cx + Math.cos(ang) * (a.rx * 0.7)), Math.round(a.cy + Math.sin(ang) * (a.ry * 0.7)));
+        px.lineTo(Math.round(a.cx + Math.cos(ang) * W), Math.round(a.cy + Math.sin(ang) * H));
+        px.stroke();
+      }
+    }
+
+    // Twinkling pixel stars
+    for (const s of state.stars) {
+      const tw = 0.4 + 0.6 * Math.sin(now * s.speed + s.phase);
+      if (tw > 0.35) {
+        px.fillStyle = s.bright ? '#e2e8f0' : '#64748b';
+        px.fillRect(Math.round(s.u * W), Math.round(s.v * H), 1, 1);
+      }
+    }
+
+    // 2. Floating 2.5D Elliptical Diorama Platform with Thick Layered Sidewall!
+    // Drop shadow in void
+    pxEllipse(px, a.cx, a.cy + a.thick + 5, a.rx + 2, a.ry + 2, '#070d1a');
+    // Thick stepped 3D platform rim (bottom to top)
+    for (let z = a.thick; z >= 1; z--) {
+      const col = z > a.thick * 0.65 ? '#1b2b47' : (z > a.thick * 0.3 ? '#2c446b' : '#4a6a99');
+      pxEllipse(px, a.cx, a.cy + z, a.rx, a.ry, col);
+    }
+    // Outer white/cream rim deck + crisp dark outline
+    pxEllipse(px, a.cx, a.cy, a.rx, a.ry, '#e2edf8', INK);
+    // Bold coral-red track ring (directly echoing ICE WHIPPER s_08.jpg!)
+    pxEllipse(px, a.cx, a.cy, a.rx - 9, a.ry - 6, '#dc2626');
+    // Bright crisp arena studio floor
+    pxEllipse(px, a.cx, a.cy, a.rx - 12, a.ry - 8, isOut ? '#c2d8ee' : '#d6ebfc');
+    // Inner dashed orange safety ring (like s_08.jpg!)
+    const dashSteps = 36;
+    for (let i = 0; i < dashSteps; i++) {
+      if (i % 2 === 0) continue;
+      const a0 = (i / dashSteps) * Math.PI * 2;
+      const a1 = ((i + 0.7) / dashSteps) * Math.PI * 2;
+      px.strokeStyle = isOut ? '#f87171' : '#f97316';
+      px.lineWidth = 2;
+      px.beginPath();
+      px.moveTo(Math.round(a.cx + Math.cos(a0) * (a.rx - 18)), Math.round(a.cy + Math.sin(a0) * (a.ry - 12)));
+      px.lineTo(Math.round(a.cx + Math.cos(a1) * (a.rx - 18)), Math.round(a.cy + Math.sin(a1) * (a.ry - 12)));
+      px.stroke();
+    }
+    // Subtle concentric studio floor circles (like skate marks on ice!)
+    pxEllipse(px, a.cx, a.cy, Math.round(a.rx * 0.56), Math.round(a.ry * 0.56), null, 'rgba(255,255,255,0.65)');
+    pxEllipse(px, a.cx, a.cy, Math.round(a.rx * 0.25), Math.round(a.ry * 0.25), null, 'rgba(255,255,255,0.75)');
+
+    // Floor energy cracks (like CRACK! in s_08.jpg)
+    for (const cr of state.cracks) {
+      px.strokeStyle = 'rgba(30, 58, 138, ' + (0.55 * cr.life / cr.maxLife).toFixed(2) + ')';
+      px.lineWidth = 1;
+      for (const [x1, y1, x2, y2] of cr.segs) {
+        px.beginPath(); px.moveTo(Math.round(x1), Math.round(y1)); px.lineTo(Math.round(x2), Math.round(y2)); px.stroke();
+      }
+    }
+
+    // Dash trails on floor
+    for (const tr of state.trails) {
+      px.fillStyle = tr.color;
+      px.fillRect(Math.round(tr.x) - 1, Math.round(tr.y) - 1, 3, 2);
+    }
+
+    // Drag preview dashed line on floor
+    if (state.dragging) {
+      const rb = state.robots.find(r => r.id === state.dragging.robotId);
+      if (rb) {
+        px.strokeStyle = '#facc15';
+        px.lineWidth = 1;
+        px.setLineDash([3, 3]);
+        px.beginPath();
+        px.moveTo(Math.round(rb.x), Math.round(rb.y));
+        px.lineTo(Math.round(state.dragging.x), Math.round(state.dragging.y));
+        px.stroke();
+        px.setLineDash([]);
+      }
+    }
+
+    // 3. Collect all 2.5D entities for strict Y-Sort (Painter's Algorithm!)
+    const drawList = [];
+
+    // Perimeter props (stalls, pines, lamps, fences)
+    for (const pr of state.props) {
+      drawList.push({
+        y: pr.y,
+        draw: () => {
+          pxEllipse(px, pr.x, pr.y + 2, pr.type === 'stall' ? 11 : 7, 3, 'rgba(15,23,42,0.28)');
+          if (pr.type === 'lamp') {
+            pxEllipse(px, pr.x, pr.y + 2, 12, 6, 'rgba(250,204,21,0.18)');
+          }
+          drawStack(SPRITES[pr.type], pr.x, pr.y, { zStep: 1, angle: pr.angle || 0 });
+        }
+      });
+    }
+
+    // Wi-Fi Router Tower
+    drawList.push({
+      y: state.router.y,
+      draw: () => {
+        pxEllipse(px, state.router.x, state.router.y + 2, 7, 3, 'rgba(15,23,42,0.3)');
+        const blink = isOut && Math.floor(now * 8) % 2 === 0;
+        drawStack(isOut ? SPRITES.routerDead : SPRITES.routerOk, state.router.x, state.router.y, { zStep: 1 });
+        if (blink) {
+          pxEllipse(px, state.router.x, state.router.y - 6, 8, 5, null, '#ef4444');
+        }
+      }
+    });
+
+    // Central Star Lake NPU Core Pedestal
+    drawList.push({
+      y: state.hub.y,
+      draw: () => {
+        const pulse = 1 + Math.sin(now * 4) * 0.08;
+        const ringCol = state.energy >= 100 || isUlt ? '#facc15' : (isOut ? '#38bdf8' : '#60a5fa');
+        pxEllipse(px, state.hub.x, state.hub.y + 3, Math.round(16 * pulse), Math.round(9 * pulse), null, ringCol);
+        pxEllipse(px, state.hub.x, state.hub.y + 3, 12, 6, 'rgba(14,165,233,0.22)');
+        drawStack(SPRITES.npuCore, state.hub.x, state.hub.y, {
+          zStep: 1,
+          angle: now * (isUlt ? 3.5 : 0.9),
+          bob: Math.sin(now * 3.5) * 1.2
+        });
+      }
+    });
+
+    // 5 Workstations (Desks)
+    for (const d of state.desks) {
+      drawList.push({
+        y: d.y,
+        draw: () => {
+          const isHover = state.hoverDeskId === d.id || (state.dragging && state.dragging.hoverDeskId === d.id);
+          // Floor shadow
+          pxEllipse(px, d.x, d.y + 4, 16, 7, 'rgba(15,23,42,0.24)');
+          // Active target / hover yellow pixel ring (like ICE WHIPPER s_01.jpg!)
+          if (d.task) {
+            const ringColor = isHover ? '#facc15' : d.task.color;
+            pxEllipse(px, d.x, d.y + 4, isHover ? 20 : 18, isHover ? 9 : 8, null, ringColor);
+          }
+          const sp = !d.task ? SPRITES.deskIdle
+            : d.task.type === 'blue' ? SPRITES.deskBlue
+            : d.task.type === 'orange' ? SPRITES.deskOrange
+            : SPRITES.deskGreen;
+          drawStack(sp, d.x, d.y, {
+            zStep: 1,
+            bob: d.popAnim * 4
+          });
+          // Ultimate golden pillar beam on active desk (like s_17.jpg!)
+          if (isUlt && d.task) {
+            px.fillStyle = 'rgba(250, 204, 21, 0.35)';
+            px.fillRect(Math.round(d.x) - 6, 0, 12, Math.round(d.y));
+            px.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            px.fillRect(Math.round(d.x) - 2, 0, 4, Math.round(d.y));
+          }
+        }
+      });
+    }
+
+    // Corner Cloud PC (NPC) — 404 & Smoking during Outage!
+    drawList.push({
+      y: state.cloudDesk.y,
+      draw: () => {
+        const cd = state.cloudDesk;
+        pxEllipse(px, cd.x, cd.y + 4, 16, 7, 'rgba(15,23,42,0.28)');
+        if (isOut) {
+          pxEllipse(px, cd.x, cd.y + 4, 19, 9, null, '#ef4444');
+        }
+        drawStack(isOut ? SPRITES.cloudDead : SPRITES.cloudOk, cd.x, cd.y, {
+          zStep: 1,
+          bob: isOut ? Math.sin(now * 28) * 0.8 : 0
+        });
+      }
+    });
+
+    // 3 Sprite-Stacked Robots
+    for (const r of state.robots) {
+      drawList.push({
+        y: r.y,
+        draw: () => {
+          const isSel = state.selectedRobotId === r.id || (state.dragging && state.dragging.robotId === r.id);
+          // Ground ring (green/yellow like s_01.jpg & s_08.jpg!)
+          pxEllipse(px, r.x, r.y + 3, 9, 4, 'rgba(15,23,42,0.32)');
+          pxEllipse(px, r.x, r.y + 3, isSel ? 12 : 10, isSel ? 6 : 5, null, isOut ? '#facc15' : (isSel ? '#4ade80' : r.light));
+          const bob = Math.abs(Math.sin(r.bobPhase)) * (r.state === 'moving' ? 3 : 1.5);
+          drawStack(SPRITES.robots[r.id], r.x, r.y, {
+            zStep: 1,
+            angle: r.spinAngle,
+            bob,
+            scaleX: r.scaleX,
+            scaleY: r.scaleY
+          });
+        }
+      });
+    }
+
+    // Black-Gold Energy Dragon coiling around the platform during Ultimate (s_16.jpg & s_17.jpg!)
+    if (isUlt) {
+      const segs = 24;
+      const baseAng = now * 3.2;
+      for (let i = segs; i >= 0; i--) {
+        const ang = baseAng - i * 0.115;
+        const radScale = 0.72 + Math.sin(now * 5 + i * 0.4) * 0.08;
+        const dx = a.cx + Math.cos(ang) * a.rx * radScale;
+        const dy = a.cy + Math.sin(ang) * a.ry * radScale;
+        const dz = 12 + Math.sin(now * 8 - i * 0.5) * 6;
+        drawList.push({
+          y: dy,
+          draw: () => {
+            pxEllipse(px, dx, dy + 6, i === 0 ? 9 : 6, 3, 'rgba(0,0,0,0.28)');
+            drawStack(i === 0 ? SPRITES.dragonHead : SPRITES.dragonSeg, dx, dy, {
+              zStep: 1,
+              bob: dz,
+              angle: ang
+            });
+          }
+        });
+      }
+    }
+
+    // Strict Y-Sort!
+    drawList.sort((a, b) => a.y - b.y);
+    for (const item of drawList) item.draw();
+
+    // 4. Pixel Particles (sparks, confetti, cloud PC black smoke)
+    for (const p of state.particles) {
+      const s = Math.max(1, Math.round(p.size * (p.life / p.maxLife)));
+      px.fillStyle = p.color;
+      px.fillRect(Math.round(p.x - s / 2), Math.round(p.y - s / 2), s, s);
+    }
+  }
+
+  /* Helper for crisp outlined arcade text on high-DPI overlay */
+  function drawOutlinedText(text, x, y, font, fill, stroke, lineW) {
+    ctx.font = font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = lineW || 4;
+    ctx.strokeStyle = stroke || '#090e1a';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = fill || '#ffffff';
+    ctx.fillText(text, x, y);
+  }
+
+  function drawSkewPill(x, y, text, bg, fg, fontSize) {
+    ctx.save();
+    ctx.font = 'italic 900 ' + (fontSize || 12) + 'px "PingFang SC", sans-serif';
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 18, ph = (fontSize || 12) + 8;
+    ctx.translate(x, y);
+    ctx.transform(1, 0, -0.22, 1, 0, 0);
+    ctx.fillStyle = '#090e1a';
+    ctx.fillRect(-pw / 2 + 2, -ph / 2 + 2, pw, ph);
+    ctx.fillStyle = bg;
+    ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+    ctx.strokeStyle = '#090e1a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
+    ctx.transform(1, 0, 0.22, 1, 0, 0);
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 0.5);
+    ctx.restore();
+  }
+
+  function render() {
+    renderPixelWorld();
+
+    const rect = stageWrap.getBoundingClientRect();
+    const cw = rect.width, ch = rect.height;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = '#0a1224';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Camera shake
+    const shX = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2.5 : 0;
+    const shY = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2.5 : 0;
+
+    // Blit chunky pixel world with imageSmoothingEnabled = false!
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(
+      pxCanvas,
+      Math.round(state.ox + shX),
+      Math.round(state.oy + shY),
+      Math.round(state.pw * state.scale),
+      Math.round(state.ph * state.scale)
+    );
+    ctx.restore();
+
+    if (state.phase === 'title') return;
+
+    const isOut = state.outageLeft > 0;
+    const isUlt = state.ultLeft > 0;
+
+    // Top Arena Stage Pill (like "ROUND 2 / 3" in s_08.jpg!)
+    const topLabel = isUlt ? '🐉 NPU OVERDRIVE · 全员狂飙'
+      : isOut ? ('💥 全楼断网潮 · ' + Math.ceil(state.outageLeft) + 's · 本地 1.5×')
+      : ('ROUND · 本地 NPU 22dB 静音运转 · 电量 ' + Math.round(state.battery) + '%');
+    drawSkewPill(cw / 2, Math.max(18, state.oy + 10), topLabel, isOut ? '#ef4444' : '#facc15', isOut ? '#ffffff' : '#090e1a', state.isPortrait ? 11 : 12.5);
+
+    // Crisp Chinese labels & task bubbles over desks!
+    for (const d of state.desks) {
+      const sp = pxToScreen(d.x, d.y);
+      if (!d.task) {
+        drawOutlinedText(d.label, sp.x, sp.y + 18 * (state.scale / 3), '800 11px "PingFang SC", sans-serif', '#cbd5e1', '#090e1a', 3);
+        continue;
+      }
+      const t = d.task;
+      const bw = state.isPortrait ? 88 : 104;
+      const bh = 36;
+      const bx = sp.x - bw / 2;
+      const by = sp.y - (state.isPortrait ? 50 : 66) - (d.popAnim * 8);
+
+      // Crisp pixel-bordered bubble
+      ctx.fillStyle = '#090e1a';
+      ctx.fillRect(bx + 3, by + 3, bw, bh);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = t.color;
+      ctx.fillRect(bx, by, 7, bh);
+      ctx.strokeStyle = '#090e1a';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      // Task title
+      ctx.fillStyle = '#090e1a';
+      ctx.font = '900 ' + (state.isPortrait ? 11 : 12) + 'px "PingFang SC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(t.title, bx + 12, by + 13);
+
+      // Time bar (top-right) & Work progress bar (bottom)
+      const pctTime = Math.max(0, t.timeLeft / t.maxTime);
+      const pctWork = Math.min(1, t.workDone / t.workNeeded);
+      const barX = bx + 12, barW = bw - 18;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(barX, by + 24, barW, 6);
+      if (pctWork > 0) {
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(barX, by + 24, Math.round(barW * pctWork), 6);
+      } else {
+        ctx.fillStyle = pctTime < 0.32 ? '#ef4444' : '#f59e0b';
+        ctx.fillRect(barX, by + 24, Math.round(barW * pctTime), 6);
+      }
+
+      // First-time onboarding pointer on first task
+      if (!state.firstTaskDone && !d.assignedRobotId && d.id === state.desks.find(x => x.task)?.id) {
+        const bounce = Math.sin(performance.now() * 0.008) * 4;
+        drawSkewPill(sp.x, by - 14 + bounce, '👆 点我派单!', '#facc15', '#090e1a', 11);
+      }
+
+      // Drag match preview pill
+      if (state.dragging && state.dragging.hoverDeskId === d.id) {
+        const isMatch = state.dragging.robotId === t.type;
+        drawSkewPill(sp.x, by - 14, isMatch ? '🎯 专长 2×!' : '可支援 1×', isMatch ? '#fde047' : '#e2e8f0', '#090e1a', 11);
+      }
+    }
+
+    // Cloud PC (NPC) crisp status callout
+    const cdp = pxToScreen(state.cloudDesk.x, state.cloudDesk.y);
+    if (isOut) {
+      drawSkewPill(cdp.x, cdp.y - 36, '⏳ 断网 404 冒烟中!', '#ef4444', '#ffffff', 11);
+    }
+    drawOutlinedText('普通云端电脑(NPC)', cdp.x, cdp.y + 20, '800 11px "PingFang SC", sans-serif', isOut ? '#fca5a5' : '#94a3b8', '#090e1a', 3);
+
+    // Robot crisp nameplates (like "Dazhuang" / "Doubao" / "▼ YOU" in s_08.jpg!)
+    for (const r of state.robots) {
+      const rp = pxToScreen(r.x, r.y);
+      const isSel = state.selectedRobotId === r.id;
+      const lbl = isSel ? ('▼ ' + r.name) : r.name;
+      drawOutlinedText(lbl, rp.x, rp.y - 28, '900 11.5px "PingFang SC", sans-serif', isSel ? '#4ade80' : '#ffffff', '#090e1a', 3.5);
+    }
+
+    // Floating arcade callouts ("2× MATCH!", "断网照跑 +300")
+    for (const f of state.floaters) {
+      const fp = pxToScreen(f.x, f.y);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, f.life / (f.maxLife * 0.45));
+      drawOutlinedText(f.text, fp.x, fp.y, 'italic 900 ' + f.size + 'px "PingFang SC", sans-serif', f.color, '#090e1a', 4.5);
+      ctx.restore();
+    }
+
+    // Full-width ICE WHIPPER Cinematic Banner (like "BLACK-GOLD DRAGON DESCENDS!" in s_16.jpg!)
+    if (state.bannerTimer > 0) {
+      const alpha = Math.min(1, state.bannerTimer * 1.8);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const by = ch * 0.87;
+      const bh = 54;
+      ctx.fillStyle = 'rgba(9, 14, 26, 0.9)';
+      ctx.fillRect(0, by - bh / 2, cw, bh);
+      ctx.fillStyle = state.bannerColor;
+      ctx.fillRect(0, by - bh / 2, cw, 3);
+      ctx.fillRect(0, by + bh / 2 - 3, cw, 3);
+      drawOutlinedText(state.bannerText, cw / 2, by - 8, 'italic 900 18px "PingFang SC", sans-serif', '#fde047', '#090e1a', 4);
+      if (state.bannerSub) {
+        drawOutlinedText(state.bannerSub, cw / 2, by + 13, '800 12px "PingFang SC", sans-serif', '#e2e8f0', '#090e1a', 3);
+      }
+      ctx.restore();
+    }
+  }
+
+  /* ========================================================================
+     9. Accurate Pointer Hit-Testing (Tap Desk / Drag Robot)
+     ======================================================================== */
+  function findDeskAt(pxX, pxY) {
+    for (const d of state.desks) {
+      if (Math.abs(pxX - d.x) <= 24 && pxY >= d.y - 26 && pxY <= d.y + 18) return d;
+    }
+    return null;
+  }
+  function findRobotAt(pxX, pxY) {
+    for (const r of state.robots) {
+      if (Math.hypot(pxX - r.x, pxY - r.y) <= 18) return r;
+    }
+    return null;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.phase !== 'playing' || state.paused) return;
+    canvas.setPointerCapture(e.pointerId);
+    const p = clientToPx(e.clientX, e.clientY);
+    const rb = findRobotAt(p.x, p.y);
+    if (rb && (rb.state === 'idle' || rb.state === 'returning')) {
+      state.dragging = { robotId: rb.id, x: p.x, y: p.y, hoverDeskId: null };
+      state.selectedRobotId = rb.id;
+      SFX.pop();
+      renderRoster();
+      return;
+    }
+    const dk = findDeskAt(p.x, p.y);
+    if (dk && dk.task) smartDispatchDesk(dk);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const p = clientToPx(e.clientX, e.clientY);
+    const dk = findDeskAt(p.x, p.y);
+    state.hoverDeskId = dk ? dk.id : null;
+    if (state.dragging) {
+      state.dragging.x = p.x;
+      state.dragging.y = p.y;
+      state.dragging.hoverDeskId = dk && dk.task ? dk.id : null;
+    }
+  });
+
+  function endDrag(e) {
+    if (!state.dragging) return;
+    const p = clientToPx(e.clientX, e.clientY);
+    const dk = findDeskAt(p.x, p.y);
+    const rb = state.robots.find(r => r.id === state.dragging.robotId);
+    state.dragging = null;
+    if (rb && dk && dk.task) dispatchRobotToDesk(rb, dk);
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', () => { state.dragging = null; });
+
+  document.getElementById('btnStart').addEventListener('click', startGame);
+  document.getElementById('btnReplay').addEventListener('click', startGame);
+  btnUlt.addEventListener('click', triggerUltimate);
+
+  function openSell() { state.paused = true; sellOverlay.classList.remove('hidden'); }
+  function closeSell() { sellOverlay.classList.add('hidden'); state.paused = false; }
+  document.getElementById('btnSell').addEventListener('click', openSell);
+  document.getElementById('btnResSell').addEventListener('click', openSell);
+  document.getElementById('btnCloseSell').addEventListener('click', closeSell);
+  document.getElementById('btnCloseSell2').addEventListener('click', closeSell);
+
+  document.getElementById('btnSaveBadge').addEventListener('click', () => {
+    const bc = document.getElementById('badgeCanvas');
+    const a = document.createElement('a');
+    a.download = 'xingrui-office-badge.png';
+    a.href = bc.toDataURL('image/png');
+    a.click();
+  });
+  document.getElementById('btnDemoDraw').addEventListener('click', () => {
+    const r = Math.random();
+    const pick = r < 0.10 ? CFG.demoPerks[2] : (r < 0.45 ? CFG.demoPerks[1] : CFG.demoPerks[0]);
+    document.getElementById('perkText').textContent = '🎉 演示抽中：' + pick.reward + '（演示用，非真实发奖）';
+    SFX.ultimate();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && state.phase === 'playing' && !state.paused) {
+      e.preventDefault();
+      triggerUltimate();
+    }
+  });
+
+  /* Automated QA Test Hooks */
+  window.__OFFICE_TEST__ = {
+    getState: () => ({
+      phase: state.phase, score: state.score, combo: state.combo,
+      completed: state.completed, outageLeft: state.outageLeft,
+      energy: state.energy, ultLeft: state.ultLeft,
+      activeTasks: state.desks.filter(d => d.task).map(d => ({ id: d.id, x: d.x, y: d.y, type: d.task.type, assigned: d.assignedRobotId })),
+      robots: state.robots.map(r => ({ id: r.id, state: r.state, x: r.x, y: r.y })),
+      scale: state.scale, ox: state.ox, oy: state.oy, pw: state.pw, ph: state.ph
+    }),
+    forceOutage: () => {
+      state.outageLeft = CFG.outageDurationSec;
+      showBanner('💥 全楼断网潮！', '云端电脑 404 冒黑烟 · 星湖本地 NPU 1.5× 照跑！', '#ef4444', 3.6);
+    },
+    fillEnergy: () => { state.energy = 100; syncHUD(); },
+    finishNow: () => { finishGame(); }
+  };
+
+  initRobots();
+  resizeCanvas();
+  renderRoster();
+  window.addEventListener('resize', resizeCanvas);
+
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
