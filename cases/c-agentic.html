@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>胡闹办公室：端侧小分队 · 2.5D 像素沙盘 · 芯锐星湖（示例）</title>
+<title>胡闹办公室：准点下班大作战 · 2.5D 等距像素办公室 · 芯锐星湖轻薄本（示例）</title>
 <script>
 /* ==========================================================================
-   运营游戏配置中心（所有规则、数值、卖点文案与多平台开关均在此集中修改）
+   运营游戏配置中心（规则、数值、卖点文案与多平台开关都在这里改）
    ========================================================================== */
 window.GAME_CONFIG = {
-  brandName: '芯锐 · 星湖（示例）',
-  gameTitle: '胡闹办公室：端侧小分队',
+  brandName: '芯锐 · 星湖轻薄本（示例）',
+  gameTitle: '胡闹办公室：准点下班大作战',
   platformMode: 'h5', // 'h5' | 'bilibili-toy' | 'douyin' | 'wechat'（也支持 URL ?mode=toy / douyin / wechat）
   roundSeconds: 75,
   rushLastSeconds: 15,
-  outageIntervalSec: 20,
-  outageDurationSec: 10,
-  outageSpeedBoost: 1.5,
-  outageScoreMult: 2.0,
-  matchSpeedMult: 2.0,
+  eventIntervalSec: 20,     // 每隔多少秒来一次办公突发事件
+  eventDurationSec: 10,     // 每次突发事件持续秒数
+  eventSpeedBoost: 1.5,     // 突发事件期间我方轻薄本速度倍率
+  eventScoreMult: 2.0,      // 突发事件期间完成得分倍率
+  matchSpeedMult: 2.0,      // 专长对口（同色）速度倍率
   ultimateDurationSec: 6.0,
   ultimateChargePerTask: 20,
   ultimateChargeMatchBonus: 8,
@@ -26,293 +26,237 @@ window.GAME_CONFIG = {
   maxActiveTasks: 5,
   soundEnabled: true,
   robots: [
-    { id: 'blue', name: '蓝宝', role: '写作代理', color: '#2563eb', light: '#93c5fd', dark: '#1e3a8a', accent: '#60a5fa',
-      tasks: ['会议纪要', '急件PPT', '双语邮件'] },
-    { id: 'orange', name: '橙宝', role: '创作代理', color: '#f97316', light: '#fdba74', dark: '#9a3412', accent: '#fb923c',
-      tasks: ['4K急剪', '离线生图', '发布会海报'] },
-    { id: 'green', name: '绿宝', role: '代码代理', color: '#10b981', light: '#6ee7b7', dark: '#065f46', accent: '#34d399',
-      tasks: ['线上修Bug', '脚本自动化', '表格整理'] }
+    { id: 'blue', name: '蓝蓝', role: '文案纪要搭子', color: '#2f6fe0', light: '#8fb6ff', dark: '#1d3f8f', hair: '#3b2a24',
+      tasks: ['会议纪要', '周报撰写', '双语邮件'] },
+    { id: 'orange', name: '橙橙', role: 'PPT设计搭子', color: '#f28a2e', light: '#ffc48a', dark: '#a34d0c', hair: '#6b3a1e',
+      tasks: ['急件PPT', '发布会海报', '配图设计'] },
+    { id: 'green', name: '绿绿', role: '表格开发搭子', color: '#2fae72', light: '#8fe0b8', dark: '#176b45', hair: '#1f1b22',
+      tasks: ['表格整理', '脚本自动化', '线上修Bug'] }
   ],
+  desks: [
+    { label: '文档桌', color: '#3b82f6' },
+    { label: '设计桌', color: '#f97316' },
+    { label: '研发桌', color: '#22a06b' },
+    { label: '剪辑桌', color: '#8b5cf6' },
+    { label: '会议桌', color: '#14b8c4' }
+  ],
+  events: {
+    power: { name: '插线板跳闸·电量告急', icon: '🔌', banner: '🔌 插线板跳闸 · 电量告急！', sub: '厚重本同事黑屏喊「谁有充电器！」· 星湖轻薄本不插电照跑 1.5×', npc: '谁有充电器！', point: '全天超长续航' },
+    wifi:  { name: '公司 Wi-Fi 炸了', icon: '📶', banner: '📶 公司 Wi-Fi 炸了！', sub: '路由器闪红叉 · 普通本 404 转圈 · 本地 AI 照常秒出周报 1.5×', npc: '404…连不上', point: '离线 AI 办公' },
+    fan:   { name: '安静办公·风扇警报', icon: '🌀', banner: '🌀 安静办公 · 风扇警报！', sub: '厚重本风扇狂转「呼呼呼太吵了」· 星湖轻薄本安静多开不降频 1.5×', npc: '呼呼呼太吵了', point: '图书馆级静音' }
+  },
   sellingPoints: [
-    {
-      tag: 'CORE 01 · 示例文案',
-      title: '本地 NPU 端侧算力 · 断网照跑',
-      desc: '全楼 Wi-Fi 瘫痪时云端电脑只能黑屏转圈 404 冒黑烟，星湖端侧 NPU 本地跑满写作、生图与代码推理，断网照样 1.5× 极速完工，文件不出本机。',
-      color: '#38bdf8', bg: '#132442', icon: '📡'
-    },
-    {
-      tag: 'CORE 02 · 示例文案',
-      title: 'Agentic AI 多代理并行协同',
-      desc: '蓝宝（写作）、橙宝（创作）、绿宝（代码）三个本地智能体并行接单，攒满 NPU 能量一键召唤黑金协同龙全屏自动秒清。',
-      color: '#facc15', bg: '#261e12', icon: '⚡'
-    },
-    {
-      tag: 'CORE 03 · 示例文案',
-      title: '轻薄静音 22 dB · 全天长续航',
-      desc: '高负载多任务依然保持图书馆级 22 dB 轻音控噪与低功耗能效调度，离电狂飙一整局电量依旧充沛。',
-      color: '#4ade80', bg: '#102922', icon: '🔋'
-    }
+    { tag: '卖点 01 · 示例文案', title: '全天超长续航 · 不插电照跑', desc: '插线板一跳闸，厚重本同事到处找充电器；星湖轻薄本电量依旧充足，一整天开会、写稿、改表都不用惦记插座。', color: '#f59e0b', bg: '#fff7e0', icon: '🔋' },
+    { tag: '卖点 02 · 示例文案', title: '图书馆级静音散热', desc: '高负载多开时依然安静，不像厚重本风扇呼呼狂转。安静办公不吵同事，也不降频。', color: '#0ea5b7', bg: '#e3f8fa', icon: '🤫' },
+    { tag: '卖点 03 · 示例文案', title: '轻薄便携 · 拎起就走', desc: '银白色超轻薄机身，单手就能拎着在工位、会议室和茶水间之间穿梭，下班也能轻松带走。', color: '#6366f1', bg: '#eeeefe', icon: '💼' },
+    { tag: '卖点 04 · 示例文案', title: '离线 AI 办公 · 断网照样出活', desc: '公司 Wi-Fi 炸了，普通本只能 404 转圈；星湖轻薄本的本地 AI 助手照常秒出周报和会议纪要，文件不出本机。', color: '#2f6fe0', bg: '#e8f0ff', icon: '📡' }
   ],
   demoPerks: [
-    { tier: '铜牌示例权益', minScore: 600, reward: '「端侧效率徽章」数字纪念贴纸（示例）', prob: '55%' },
-    { tier: '银牌示例权益', minScore: 1600, reward: '芯锐星湖联名桌面鼠标垫优惠券（示例）', prob: '35%' },
-    { tier: '金牌示例权益', minScore: 2800, reward: '芯锐星湖体验官盲盒抽奖资格（示例）', prob: '10%' }
+    { tier: '铜牌示例权益', minScore: 600, reward: '「准点下班徽章」数字纪念贴纸（示例）', prob: '55%' },
+    { tier: '银牌示例权益', minScore: 1600, reward: '芯锐星湖轻薄本电脑包优惠券（示例）', prob: '35%' },
+    { tier: '金牌示例权益', minScore: 2800, reward: '芯锐星湖轻薄本体检官盲盒抽奖资格（示例）', prob: '10%' }
   ]
 };
 </script>
 <style>
 :root {
-  --sky-dark: #0c162b;
-  --sky-mid: #142340;
-  --panel: #101d36;
-  --panel-light: #1a2d52;
-  --ink: #090e1a;
-  --yellow: #facc15;
-  --yellow-hi: #fde047;
-  --orange: #f97316;
-  --red: #ef4444;
-  --blue: #3b82f6;
-  --green: #10b981;
-  --text: #f8fafc;
+  --ink: #1e1b2e;
+  --paper: #fffaf1;
+  --cream: #f6ead6;
+  --wood: #d9a86c;
+  --blue: #2f6fe0;
+  --sky: #bfe3f7;
+  --gold: #f6c445;
+  --coral: #ef6a5b;
+  --text: #1e1b2e;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
-  background: var(--sky-dark); color: var(--text);
+  background: #f3e3c8; color: var(--text);
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   user-select: none; -webkit-user-select: none; touch-action: none;
 }
 body { display: flex; flex-direction: column; }
-.app-shell {
-  flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; overflow: hidden;
-}
+.app-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; overflow: hidden; }
 
-/* ===== Top HUD: ICE WHIPPER Skewed Yellow Tags + Deep Navy Arcade Bar ===== */
+/* ===== 明亮科技像素 UI：2px 硬阴影 + 像素角标 ===== */
 .hud-top {
-  flex: none; background: var(--panel); border-bottom: 3px solid var(--ink);
+  flex: none; background: var(--paper); border-bottom: 3px solid var(--ink);
   padding: 6px 12px; display: flex; align-items: center; justify-content: space-between;
   gap: 8px; flex-wrap: wrap; z-index: 12;
-  box-shadow: 0 4px 0 rgba(0,0,0,0.35);
 }
 .hud-left, .hud-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.skew-tag {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 11px; background: var(--yellow); color: var(--ink);
-  border: 2px solid var(--ink); transform: skewX(-12deg);
-  box-shadow: 3px 3px 0 var(--ink); font-weight: 900; font-size: 13px;
-  font-style: italic; letter-spacing: 0.3px;
+.px-tag {
+  position: relative; display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; background: #fff; color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  font-weight: 900; font-size: 13px;
 }
-.skew-tag > span, .skew-tag > b { transform: skewX(12deg); display: inline-flex; align-items: center; gap: 4px; }
-.skew-tag.dark { background: var(--panel-light); color: #fff; }
-.skew-tag.combo { background: #fb923c; color: var(--ink); }
-.skew-tag.timer { background: #e2e8f0; color: var(--ink); }
-.skew-tag.timer.urgent { background: var(--red); color: #fff; animation: pulseTag 0.55s infinite alternate; }
-@keyframes pulseTag { from { transform: skewX(-12deg) scale(1); } to { transform: skewX(-12deg) scale(1.07); } }
+.px-tag::before, .px-tag::after {
+  content: ""; position: absolute; width: 4px; height: 4px; background: var(--gold); border: 1px solid var(--ink);
+}
+.px-tag::before { left: -3px; top: -3px; }
+.px-tag::after { right: -3px; bottom: -3px; }
+.px-tag.score { background: var(--gold); }
+.px-tag.combo { background: #ffd9b8; }
+.px-tag.timer { background: #e3f1fb; }
+.px-tag.timer.urgent { background: var(--coral); color: #fff; animation: pulseTag 0.55s infinite alternate; }
+@keyframes pulseTag { from { transform: scale(1); } to { transform: scale(1.06); } }
 
 .back-link {
-  text-decoration: none; color: #cbd5e1; font-weight: 800; font-size: 12px;
-  background: var(--panel-light); border: 2px solid var(--ink); padding: 4px 9px;
-  box-shadow: 2px 2px 0 var(--ink);
+  text-decoration: none; color: var(--ink); font-weight: 800; font-size: 12px;
+  background: #e8f0ff; border: 2px solid var(--ink); padding: 4px 9px; box-shadow: 2px 2px 0 var(--ink);
 }
-.back-link:hover { background: #263f6e; color: #fff; }
 .hud-btn, .hud-select {
-  background: var(--panel-light); color: #fff; border: 2px solid var(--ink);
+  background: #fff; color: var(--ink); border: 2px solid var(--ink);
   padding: 4px 10px; font-weight: 900; font-size: 12px; cursor: pointer;
   box-shadow: 2px 2px 0 var(--ink); font-family: inherit;
 }
 .hud-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
-.hud-btn.sell {
-  background: var(--yellow); color: var(--ink); transform: skewX(-10deg);
-  font-style: italic;
-}
-.hud-btn.sell span { display: inline-block; transform: skewX(10deg); }
-.hud-select option { background: var(--panel); color: #fff; }
+.hud-btn.sell { background: var(--blue); color: #fff; }
+.hud-select option { background: #fff; color: var(--ink); }
 
-/* ===== Stage ===== */
 .stage-wrap {
   flex: 1; min-height: 0; position: relative; width: 100%; overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, #192d52 0%, #0d182e 70%, #080f1f 100%);
+  background: #f7ecd9;
 }
-#gameCanvas {
-  display: block; width: 100%; height: 100%;
-  image-rendering: pixelated; image-rendering: crisp-edges;
-}
+#gameCanvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 
-/* ===== Bottom Arcade Dock ===== */
 .hud-bottom {
-  flex: none; background: var(--panel); border-top: 3px solid var(--ink);
-  padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; z-index: 12;
+  flex: none; background: var(--paper); border-top: 3px solid var(--ink);
+  padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 12;
 }
 .bot-roster { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; overflow-x: auto; }
 .bot-chip {
   display: flex; align-items: center; gap: 7px; padding: 5px 10px;
-  background: var(--panel-light); border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink); cursor: pointer; flex: none;
-  transition: transform 0.1s, background 0.1s;
+  background: #fff; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); cursor: pointer; flex: none;
 }
-.bot-chip.selected {
-  background: var(--yellow); color: var(--ink); transform: translateY(-2px);
-}
-.bot-chip.selected .bot-status { color: #334155; }
-.bot-chip.busy { opacity: 0.78; }
-.bot-dot {
-  width: 14px; height: 14px; border: 2px solid var(--ink);
-  box-shadow: inset -2px -2px 0 rgba(0,0,0,0.28);
-}
+.bot-chip.selected { background: var(--gold); transform: translateY(-2px); }
+.bot-chip.busy { opacity: 0.8; }
+.bot-dot { width: 14px; height: 14px; border: 2px solid var(--ink); box-shadow: inset -2px -2px 0 rgba(0,0,0,0.18); }
 .bot-meta { line-height: 1.15; }
 .bot-name { font-size: 12px; font-weight: 900; }
-.bot-status { font-size: 10px; font-weight: 700; color: #94a3b8; }
+.bot-status { font-size: 10px; font-weight: 700; color: #6b6478; }
 
 .ult-btn {
-  position: relative; overflow: hidden; flex: none; min-width: 185px;
-  height: 40px; border: 2.5px solid var(--ink); background: #1e293b;
-  color: #cbd5e1; font-weight: 900; font-size: 13px; font-style: italic;
-  cursor: pointer; transform: skewX(-10deg); box-shadow: 3px 3px 0 var(--ink);
-  font-family: inherit;
+  position: relative; overflow: hidden; flex: none; min-width: 210px;
+  height: 40px; border: 2px solid var(--ink); background: #e8f0ff;
+  color: #3b4a6b; font-weight: 900; font-size: 13px;
+  cursor: pointer; box-shadow: 2px 2px 0 var(--ink); font-family: inherit;
 }
 .ult-btn:disabled { cursor: default; }
-.ult-btn.ready {
-  background: #422006; color: var(--ink);
-  animation: ultPulse 0.7s infinite alternate;
-}
+.ult-btn.ready { background: #fff; color: var(--ink); animation: ultPulse 0.7s infinite alternate; }
 @keyframes ultPulse {
-  from { box-shadow: 3px 3px 0 var(--ink), 0 0 0 rgba(250,204,21,0); }
-  to { box-shadow: 3px 3px 0 var(--ink), 0 0 18px rgba(250,204,21,0.85); }
+  from { box-shadow: 2px 2px 0 var(--ink), 0 0 0 rgba(47,111,224,0); }
+  to { box-shadow: 2px 2px 0 var(--ink), 0 0 0 4px rgba(47,111,224,0.35); }
 }
-.ult-fill {
-  position: absolute; inset: 0 auto 0 0; width: 0%;
-  background: linear-gradient(90deg, #f59e0b, #facc15, #fef08a);
-  transition: width 0.18s ease-out;
-}
-.ult-label {
-  position: relative; z-index: 2; display: inline-block; transform: skewX(10deg);
-  text-shadow: 0 1px 0 rgba(0,0,0,0.4);
-}
-.ult-btn.ready .ult-label { color: var(--ink); text-shadow: none; }
+.ult-fill { position: absolute; inset: 0 auto 0 0; width: 0%; background: linear-gradient(90deg, #8fb6ff, #bfe3f7 60%, #f6c445); transition: width 0.18s ease-out; }
+.ult-label { position: relative; z-index: 2; }
 
-/* ===== Overlays (ICE WHIPPER Arcade Title + Modals) ===== */
 .overlay {
   position: absolute; inset: 0; z-index: 20;
   display: flex; align-items: center; justify-content: center;
-  padding: 14px; background: rgba(8, 15, 31, 0.58);
-  backdrop-filter: blur(2px);
+  padding: 14px; background: rgba(255, 246, 230, 0.42);
 }
 .overlay.hidden { display: none; }
-.overlay.title-mode {
-  background: radial-gradient(circle at 50% 45%, rgba(12,22,43,0.18) 0%, rgba(8,15,31,0.72) 100%);
-  backdrop-filter: none;
-}
+.overlay.title-mode { background: rgba(255, 246, 230, 0.28); }
 
 .title-hero {
-  text-align: center; max-width: 560px; width: 100%;
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  text-align: center; max-width: 600px; width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  background: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+  padding: 16px 18px 18px; position: relative;
 }
-.ice-tag {
-  display: inline-block; background: var(--yellow); color: var(--ink);
-  font-weight: 900; font-style: italic; font-size: 13px; letter-spacing: 0.8px;
-  padding: 5px 16px; border: 2.5px solid var(--ink); transform: skewX(-14deg);
-  box-shadow: 4px 4px 0 var(--ink);
+.title-hero::before, .title-hero::after, .card::before, .card::after {
+  content: ""; position: absolute; width: 8px; height: 8px; background: var(--gold); border: 2px solid var(--ink);
 }
-.ice-tag span { display: inline-block; transform: skewX(14deg); }
+.title-hero::before, .card::before { left: -5px; top: -5px; }
+.title-hero::after, .card::after { right: -5px; bottom: -5px; }
+.kicker {
+  display: inline-block; background: var(--blue); color: #fff;
+  font-weight: 900; font-size: 12px; letter-spacing: 0.6px;
+  padding: 4px 12px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+}
 .arcade-title {
-  margin: 0; font-size: clamp(34px, 6.5vw, 54px); font-weight: 900; font-style: italic;
-  letter-spacing: 2px; line-height: 1.08;
-  background: linear-gradient(180deg, #fef08a 0%, #facc15 35%, #f97316 78%, #dc2626 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 4px 0 #090e1a) drop-shadow(3px 0 0 #090e1a) drop-shadow(-2px 0 0 #090e1a) drop-shadow(0 -2px 0 #090e1a);
+  margin: 0; font-size: clamp(30px, 5.6vw, 48px); font-weight: 900;
+  letter-spacing: 2px; line-height: 1.1; color: #23407f;
+  text-shadow: 3px 3px 0 #f6c445, 4px 4px 0 var(--ink);
 }
-.arcade-sub {
-  margin: 0; font-size: clamp(14px, 2.3vw, 18px); font-weight: 900; font-style: italic;
-  color: #ffffff; text-shadow: 0 3px 0 #090e1a, 2px 2px 0 #090e1a;
-  max-width: 480px; line-height: 1.45;
-}
-.tip-row {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 500px;
-}
+.arcade-sub { margin: 0; font-size: clamp(13px, 2.1vw, 16px); font-weight: 800; color: #3d3650; line-height: 1.5; max-width: 500px; }
+.tip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 540px; }
 .tip-box {
-  background: rgba(16, 29, 54, 0.92); border: 2.5px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink); padding: 8px 6px;
-  font-size: 12px; font-weight: 800; color: #e2e8f0; line-height: 1.35;
+  background: #fff; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  padding: 8px 6px; font-size: 12px; font-weight: 800; color: #3d3650; line-height: 1.35;
 }
-.tip-box b { color: var(--yellow); display: block; font-size: 13px; margin-bottom: 2px; }
+.tip-box b { color: var(--blue); display: block; font-size: 13px; margin-bottom: 2px; }
 
 .card {
-  position: relative; width: 100%; max-width: 540px; max-height: 92%;
-  overflow-y: auto; background: var(--panel); border: 3px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--ink); padding: 18px 20px; color: #f8fafc;
+  position: relative; width: 100%; max-width: 560px; max-height: 94%;
+  overflow-y: auto; background: var(--paper); border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink); padding: 18px 20px; color: var(--ink);
 }
-.card.wide { max-width: 820px; }
-.card h2 {
-  margin: 10px 0 12px; font-size: 22px; font-weight: 900; font-style: italic;
-  color: #fff; text-shadow: 2px 2px 0 var(--ink);
-}
+.card.wide { max-width: 860px; }
+.card h2 { margin: 10px 0 12px; font-size: 21px; font-weight: 900; color: #23407f; }
 .close-x {
   position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
-  background: var(--red); color: #fff; border: 2px solid var(--ink);
-  box-shadow: 2px 2px 0 var(--ink); font-weight: 900; cursor: pointer;
+  background: var(--coral); color: #fff; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-weight: 900; cursor: pointer;
 }
 .cta-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 11px 26px; background: var(--yellow); color: var(--ink);
-  border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
-  font-size: 16px; font-weight: 900; font-style: italic; cursor: pointer;
-  transform: skewX(-10deg); font-family: inherit;
+  padding: 11px 26px; background: var(--gold); color: var(--ink);
+  border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  font-size: 16px; font-weight: 900; cursor: pointer; font-family: inherit;
 }
-.cta-btn span { display: inline-block; transform: skewX(10deg); }
-.cta-btn:active { transform: skewX(-10deg) translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
-.cta-btn.secondary { background: var(--panel-light); color: #fff; font-size: 14px; padding: 9px 18px; }
+.cta-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.cta-btn.secondary { background: #e8f0ff; color: var(--ink); font-size: 14px; padding: 9px 18px; }
 
-.sp-grid { display: grid; gap: 10px; margin-bottom: 14px; }
-.sp-card {
-  border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
-  padding: 11px 13px; text-align: left;
-}
-.sp-tag { font-size: 11px; font-weight: 900; letter-spacing: 0.6px; margin-bottom: 4px; font-style: italic; }
-.sp-title { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: #fff; }
-.sp-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+.sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.sp-card { border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 10px 12px; text-align: left; }
+.sp-tag { font-size: 11px; font-weight: 900; letter-spacing: 0.6px; margin-bottom: 4px; }
+.sp-title { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.sp-desc { font-size: 12.5px; color: #4a4458; line-height: 1.5; }
 
-/* Result Grid */
 .res-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
 .res-hero {
   display: flex; align-items: center; justify-content: space-between;
-  background: var(--yellow); color: var(--ink); border: 2.5px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink); padding: 10px 14px; margin-bottom: 10px;
+  background: var(--gold); color: var(--ink); border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink); padding: 10px 14px; margin-bottom: 10px;
 }
-.res-rank { font-size: 20px; font-weight: 900; font-style: italic; }
-.res-score { font-size: 28px; font-weight: 900; font-style: italic; }
+.res-rank { font-size: 20px; font-weight: 900; }
+.res-score { font-size: 28px; font-weight: 900; }
 .res-map { display: grid; gap: 7px; margin-bottom: 10px; }
-.res-map-item {
-  background: var(--panel-light); border: 2px solid var(--ink);
-  padding: 8px 10px; font-size: 12.5px; line-height: 1.45;
-}
-.tag-sp { color: var(--yellow); font-weight: 900; font-size: 11.5px; }
-.perk-box {
-  background: #1c2944; border: 2px dashed var(--yellow);
-  padding: 9px 11px; margin-bottom: 12px;
-}
-.perk-note { font-size: 11px; color: #fde047; font-weight: 800; margin-bottom: 6px; }
+.res-map-item { background: #fff; border: 2px solid var(--ink); padding: 8px 10px; font-size: 12.5px; line-height: 1.45; }
+.tag-sp { color: var(--blue); font-weight: 900; font-size: 11.5px; }
+.perk-box { background: #fff7e0; border: 2px dashed #c9962a; padding: 9px 11px; margin-bottom: 12px; }
+.perk-note { font-size: 11px; color: #8a6410; font-weight: 800; margin-bottom: 6px; }
 .perk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
 .res-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .badge-wrap {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
-  background: #0b1324; border: 2.5px solid var(--ink); padding: 10px;
+  background: #e8f0ff; border: 2px solid var(--ink); padding: 10px;
 }
-#badgeCanvas {
-  width: 100%; max-width: 240px; height: auto; border: 2px solid var(--yellow);
-  box-shadow: 3px 3px 0 var(--ink);
-}
+#badgeCanvas { width: 100%; max-width: 240px; height: auto; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
 
 @media (max-width: 720px) {
+  .overlay { padding: 8px; }
+  .card { padding: 12px 12px; }
+  .card.wide .badge-wrap { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .card.wide #badgeCanvas { max-width: 120px; }
+  .res-map-item { padding: 6px 8px; font-size: 12px; }
   .hud-top { padding: 5px 8px; gap: 5px; }
-  .skew-tag { padding: 3px 8px; font-size: 11.5px; }
+  .px-tag { padding: 3px 8px; font-size: 11.5px; }
   .hud-btn, .hud-select { padding: 3px 7px; font-size: 11px; }
+  .back-link { padding: 3px 6px; }
   .hud-bottom { padding: 6px 8px; flex-direction: column; align-items: stretch; gap: 6px; }
   .ult-btn { width: 100%; min-width: 0; height: 36px; font-size: 12px; }
-  .bot-chip { padding: 4px 8px; }
+  .bot-chip { padding: 4px 7px; flex: 1; }
+  .bot-roster { overflow: visible; }
   .res-grid { grid-template-columns: 1fr; }
+  .sp-grid { grid-template-columns: 1fr; }
   .tip-row { gap: 5px; }
   .tip-box { font-size: 11px; padding: 6px 4px; }
+  .title-hero { padding: 12px 10px 14px; gap: 8px; }
 }
 </style>
 </head>
@@ -322,12 +266,12 @@ body { display: flex; flex-direction: column; }
   <header class="hud-top">
     <div class="hud-left">
       <a class="back-link" href="../cases.html">← 案例库</a>
-      <div class="skew-tag"><span>⭐ <b id="uiScore">0</b></span></div>
-      <div class="skew-tag combo"><span>🔥 <b id="uiCombo">0×</b></span></div>
-      <div class="skew-tag timer" id="uiTimerPill"><span>⏱ <b id="uiTimer">75</b>s</span></div>
+      <div class="px-tag score"><span>⭐ <b id="uiScore">0</b></span></div>
+      <div class="px-tag combo"><span>🔥 <b id="uiCombo">0×</b></span></div>
+      <div class="px-tag timer" id="uiTimerPill"><span>⏱ <b id="uiTimer">75</b>s</span></div>
     </div>
     <div class="hud-right">
-      <button class="hud-btn sell" id="btnSell" type="button"><span>✨ 芯锐·星湖卖点</span></button>
+      <button class="hud-btn sell" id="btnSell" type="button">✨ 轻薄本卖点</button>
       <select class="hud-select" id="selPlatform" aria-label="平台模式">
         <option value="h5">标准 H5</option>
         <option value="bilibili-toy">B站 Toy 纯净</option>
@@ -341,42 +285,39 @@ body { display: flex; flex-direction: column; }
   <main class="stage-wrap" id="stageWrap">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Start Overlay (Live 2.5D Diorama Visible Behind!) -->
     <div class="overlay title-mode" id="startOverlay">
       <div class="title-hero">
-        <div class="ice-tag"><span>AGENTIC AI · 2.5D 像素沙盘 · 芯锐星湖（示例）</span></div>
+        <div class="kicker">芯锐 · 星湖轻薄本办公实测（示例）· 2.5D 等距像素办公室</div>
         <h1 class="arcade-title">胡闹办公室</h1>
-        <p class="arcade-sub">指挥 3 只本地 NPU 像素小分队秒清办公急单！<br>全楼断网云端 404 冒黑烟，只有你的端侧小分队 1.5× 照跑！</p>
+        <p class="arcade-sub"><b>准点下班大作战</b><br>指挥 3 位拎着超轻薄本的办公搭子清空急件！<br>断电、断网、风扇狂响都不怕，轻薄本照样稳稳出活。</p>
         <div class="tip-row">
-          <div class="tip-box"><b>👆 3秒上手</b>点任务桌或拖机器人<br>立刻冲刺干活</div>
-          <div class="tip-box"><b>🎯 同色 2×</b>蓝写作·橙创作·绿代码<br>专长连击音阶飙升</div>
-          <div class="tip-box"><b>🐉 满能狂飙</b>断网照跑 1.5×<br>召唤黑金协同龙清屏</div>
+          <div class="tip-box"><b>👆 3 秒上手</b>点任务工位自动派单<br>或拖搭子过去干活</div>
+          <div class="tip-box"><b>🎯 专长 2×</b>蓝·文案 橙·设计<br>绿·表格开发</div>
+          <div class="tip-box"><b>🏃 准点下班冲刺</b>进度满格一键释放<br>全员疾风秒清积压</div>
         </div>
-        <button class="cta-btn" id="btnStart" type="button"><span>▶ 立刻开工（75 秒）</span></button>
+        <button class="cta-btn" id="btnStart" type="button">▶ 开始上班（75 秒）</button>
       </div>
     </div>
 
-    <!-- Selling Points Modal -->
     <div class="overlay hidden" id="sellOverlay">
       <div class="card">
         <button class="close-x" id="btnCloseSell" type="button" aria-label="关闭">✕</button>
-        <div class="ice-tag"><span>芯锐 · 星湖（示例）核心卖点</span></div>
-        <h2>为什么端侧小分队这么猛？</h2>
+        <div class="kicker">芯锐 · 星湖轻薄本（示例）四大办公卖点</div>
+        <h2>为什么搭子们能准点下班？</h2>
         <div class="sp-grid" id="sellGrid"></div>
-        <button class="cta-btn secondary" id="btnCloseSell2" type="button"><span>继续回到办公室</span></button>
+        <button class="cta-btn secondary" id="btnCloseSell2" type="button">继续回到办公室</button>
       </div>
     </div>
 
-    <!-- Result Modal -->
     <div class="overlay hidden" id="resultOverlay">
       <div class="card wide">
-        <div class="ice-tag"><span>STAGE CLEAR · 下班结算 · 芯锐星湖（示例）</span></div>
+        <div class="kicker">下班打卡 · 今日战报 · 芯锐星湖轻薄本（示例）</div>
         <div class="res-grid">
           <div>
             <div class="res-hero">
               <div>
                 <div style="font-size:11px;font-weight:900;opacity:0.8;">本局称号</div>
-                <div class="res-rank" id="resRank">S+ 端侧大管家</div>
+                <div class="res-rank" id="resRank">S+ 准点下班达人</div>
               </div>
               <div style="text-align:right;">
                 <div style="font-size:11px;font-weight:900;opacity:0.8;">总分</div>
@@ -388,18 +329,18 @@ body { display: flex; flex-direction: column; }
               <div class="perk-note">🎁 示例权益（演示用，正式活动需后端防刷 · 不收集个人信息）</div>
               <div class="perk-row">
                 <div id="perkText" style="font-weight:800;">达到 600 分可试抽示例权益</div>
-                <button class="hud-btn" id="btnDemoDraw" type="button" style="background:#facc15;color:#090e1a;">🎲 演示抽奖</button>
+                <button class="hud-btn" id="btnDemoDraw" type="button" style="background:#f6c445;">🎲 演示抽奖</button>
               </div>
             </div>
             <div class="res-actions">
-              <button class="cta-btn" id="btnReplay" type="button"><span>🔄 再来一局</span></button>
-              <button class="cta-btn secondary" id="btnResSell" type="button"><span>✨ 看星湖卖点</span></button>
+              <button class="cta-btn" id="btnReplay" type="button">🔄 再来一局</button>
+              <button class="cta-btn secondary" id="btnResSell" type="button">✨ 看轻薄本卖点</button>
             </div>
           </div>
           <div class="badge-wrap">
-            <div style="font-size:12px;font-weight:900;color:#fde047;font-style:italic;">🪪 今日端侧大管家 · 像素工牌战报</div>
-            <canvas id="badgeCanvas" width="600" height="760"></canvas>
-            <button class="cta-btn secondary" id="btnSaveBadge" type="button"><span>💾 保存工牌战报 PNG</span></button>
+            <div style="font-size:12px;font-weight:900;color:#23407f;">🪪 准点下班 · 像素工牌战报</div>
+            <canvas id="badgeCanvas" width="600" height="800"></canvas>
+            <button class="cta-btn secondary" id="btnSaveBadge" type="button">💾 保存工牌战报 PNG</button>
           </div>
         </div>
       </div>
@@ -410,77 +351,58 @@ body { display: flex; flex-direction: column; }
     <div class="bot-roster" id="botRoster"></div>
     <button class="ult-btn" id="btnUlt" type="button" disabled>
       <div class="ult-fill" id="ultFill"></div>
-      <span class="ult-label" id="ultLabel">⚡ 星湖 NPU 能量 0%</span>
+      <span class="ult-label" id="ultLabel">🏃 准点下班进度 0%</span>
     </button>
   </footer>
 </div>
-
 <script>
 (() => {
   'use strict';
   const CFG = window.GAME_CONFIG;
-
-  /* Parse URL ?mode=toy / douyin / wechat */
   const qs = new URLSearchParams(location.search);
   const qMode = qs.get('mode');
   if (qMode === 'toy' || qMode === 'bilibili-toy') CFG.platformMode = 'bilibili-toy';
   else if (qMode === 'douyin' || qMode === 'wechat' || qMode === 'h5') CFG.platformMode = qMode;
 
-  /* ========================================================================
-     1. Zero-Dependency Arcade Chiptune / Web Audio SFX
-     ======================================================================== */
+  /* ===== 1. Web Audio 像素音效 ===== */
   const SFX = (() => {
     let ac = null;
     function ctx() {
       if (!CFG.soundEnabled) return null;
-      if (!ac) {
-        const C = window.AudioContext || window.webkitAudioContext;
-        if (!C) return null;
-        ac = new C();
-      }
+      if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); }
       if (ac.state === 'suspended') ac.resume().catch(() => {});
       return ac;
     }
     function tone(freq, dur, type, vol, slideTo) {
       const a = ctx(); if (!a) return;
-      const o = a.createOscillator();
-      const g = a.createGain();
+      const o = a.createOscillator(), g = a.createGain();
       o.type = type || 'square';
       const t = a.currentTime;
       o.frequency.setValueAtTime(freq, t);
       if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-      g.gain.setValueAtTime(vol || 0.09, t);
+      g.gain.setValueAtTime(vol || 0.08, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       o.connect(g); g.connect(a.destination);
       o.start(t); o.stop(t + dur);
     }
     const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
     return {
-      pop() { tone(440, 0.07, 'square', 0.06, 660); },
-      dash() { tone(320, 0.11, 'triangle', 0.09, 740); },
-      tick() { tone(760 + Math.random() * 140, 0.03, 'square', 0.03); },
+      pop() { tone(440, 0.07, 'square', 0.05, 660); },
+      dash() { tone(320, 0.11, 'triangle', 0.08, 740); },
+      tick() { tone(760 + Math.random() * 140, 0.03, 'square', 0.025); },
       complete(combo, isMatch) {
         const f = PENTA[Math.min(combo, PENTA.length - 1)];
-        tone(f, 0.12, 'square', 0.08);
-        if (isMatch) setTimeout(() => tone(f * 1.5, 0.16, 'triangle', 0.1), 55);
+        tone(f, 0.12, 'square', 0.07);
+        if (isMatch) setTimeout(() => tone(f * 1.5, 0.16, 'triangle', 0.09), 55);
       },
-      miss() { tone(240, 0.22, 'sawtooth', 0.08, 120); },
-      outage() {
-        tone(220, 0.18, 'sawtooth', 0.09, 110);
-        setTimeout(() => tone(180, 0.25, 'sawtooth', 0.09, 90), 140);
-      },
-      ultimate() {
-        [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'square', 0.08), i * 55));
-      },
-      finish() {
-        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.09), i * 85));
-      }
+      miss() { tone(240, 0.22, 'sawtooth', 0.07, 120); },
+      event() { tone(300, 0.16, 'sawtooth', 0.07, 150); setTimeout(() => tone(220, 0.22, 'sawtooth', 0.07, 110), 130); },
+      ultimate() { [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'square', 0.07), i * 55)); },
+      finish() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.08), i * 85)); }
     };
   })();
 
-  /* ========================================================================
-     2. DOM Refs & Platform Compliance UI
-     ======================================================================== */
+  /* ===== 2. DOM & 平台切换 ===== */
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const stageWrap = document.getElementById('stageWrap');
@@ -511,25 +433,17 @@ body { display: flex; flex-direction: column; }
     btnSound.textContent = CFG.soundEnabled ? '🔊' : '🔇';
     if (CFG.soundEnabled) SFX.pop();
   });
-
-  const sellGrid = document.getElementById('sellGrid');
-  sellGrid.innerHTML = CFG.sellingPoints.map(sp => (
+  document.getElementById('sellGrid').innerHTML = CFG.sellingPoints.map(sp => (
     '<div class="sp-card" style="background:' + sp.bg + ';">' +
     '<div class="sp-tag" style="color:' + sp.color + ';">' + sp.tag + '</div>' +
     '<div class="sp-title"><span>' + sp.icon + '</span><span>' + sp.title + '</span></div>' +
-    '<div class="sp-desc">' + sp.desc + '</div>' +
-    '</div>'
+    '<div class="sp-desc">' + sp.desc + '</div></div>'
   )).join('');
 
-  /* ========================================================================
-     3. PLY2D Sprite-Stacking 2.5D Pixel Engine (Chunky Offscreen Buffer)
-     ======================================================================== */
+  /* ===== 3. 低分辨率硬像素缓冲 + ply2d 多层精灵堆叠 ===== */
   const pxCanvas = document.createElement('canvas');
   const px = pxCanvas.getContext('2d');
-  px.imageSmoothingEnabled = false;
-
-  const INK = '#0e1320';
-
+  const INK = '#1e1b2e';
   function makeCanvas(w, h) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
@@ -537,641 +451,433 @@ body { display: flex; flex-direction: column; }
     g.imageSmoothingEnabled = false;
     return { c, g };
   }
-
-  /* Add 1px crisp dark pixel outline around any non-transparent sprite slice */
   function outlineCanvas(src) {
     const w = src.width + 2, h = src.height + 2;
     const { c, g } = makeCanvas(w, h);
-    const sctx = src.getContext('2d');
-    const sdata = sctx.getImageData(0, 0, src.width, src.height).data;
-    const out = g.createImageData(w, h);
-    const od = out.data;
-    const isSolid = (x, y) => {
-      if (x < 0 || y < 0 || x >= src.width || y >= src.height) return false;
-      return sdata[(y * src.width + x) * 4 + 3] > 20;
-    };
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const sx = x - 1, sy = y - 1;
-        const idx = (y * w + x) * 4;
-        if (isSolid(sx, sy)) {
-          const si = (sy * src.width + sx) * 4;
-          od[idx] = sdata[si]; od[idx + 1] = sdata[si + 1];
-          od[idx + 2] = sdata[si + 2]; od[idx + 3] = 255;
-        } else if (isSolid(sx - 1, sy) || isSolid(sx + 1, sy) || isSolid(sx, sy - 1) || isSolid(sx, sy + 1)) {
-          od[idx] = 14; od[idx + 1] = 19; od[idx + 2] = 32; od[idx + 3] = 255;
-        }
+    const sd = src.getContext('2d').getImageData(0, 0, src.width, src.height).data;
+    const out = g.createImageData(w, h), od = out.data;
+    const solid = (x, y) => x >= 0 && y >= 0 && x < src.width && y < src.height && sd[(y * src.width + x) * 4 + 3] > 20;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const sx = x - 1, sy = y - 1, idx = (y * w + x) * 4;
+      if (solid(sx, sy)) {
+        const si = (sy * src.width + sx) * 4;
+        od[idx] = sd[si]; od[idx + 1] = sd[si + 1]; od[idx + 2] = sd[si + 2]; od[idx + 3] = 255;
+      } else if (solid(sx - 1, sy) || solid(sx + 1, sy) || solid(sx, sy - 1) || solid(sx, sy + 1)) {
+        od[idx] = 30; od[idx + 1] = 27; od[idx + 2] = 46; od[idx + 3] = 255;
       }
     }
     g.putImageData(out, 0, 0);
     return c;
   }
-
-  /* Bake a multi-layer sprite stack from an array of slice draw functions */
-  function bakeStack(w, h, sliceFns) {
-    return sliceFns.map(fn => {
-      const { c, g } = makeCanvas(w, h);
-      fn(g, w, h);
-      return outlineCanvas(c);
-    });
+  function bakeStack(w, h, fns) {
+    return fns.map(fn => { const { c, g } = makeCanvas(w, h); fn(g, w, h); return outlineCanvas(c); });
   }
-
-  /* Draw a baked stack at pixel coordinates (x, y) with optional rotation & bob */
-  function drawStack(slices, x, y, opts) {
-    const o = opts || {};
-    const zStep = o.zStep || 1;
-    const angle = o.angle || 0;
-    const bob = o.bob || 0;
-    const sx = o.scaleX || 1;
-    const sy = o.scaleY || 1;
-    const rx = Math.round(x);
-    const ry = Math.round(y - bob);
+  function drawStack(slices, x, y, o) {
+    o = o || {};
+    const bob = o.bob || 0, rx = Math.round(x), ry = Math.round(y - bob);
+    const step = o.zStep || 1;
+    if (o.alpha != null) px.globalAlpha = o.alpha;
+    const sc = o.scale || 1;
     for (let z = 0; z < slices.length; z++) {
       const sl = slices[z];
-      const dy = Math.round(ry - z * zStep);
-      if (angle !== 0 || sx !== 1 || sy !== 1) {
-        px.save();
-        px.translate(rx, dy);
-        px.scale(sx, sy * 0.72);
-        px.rotate(angle);
-        px.drawImage(sl, -Math.floor(sl.width / 2), -Math.floor(sl.height / 2));
-        px.restore();
-      } else {
-        px.drawImage(sl, rx - Math.floor(sl.width / 2), dy - Math.floor(sl.height / 2));
-      }
+      if (sc !== 1) px.drawImage(sl, Math.round(rx - sl.width * sc / 2), Math.round(ry - z * step * sc - sl.height * sc / 2), Math.round(sl.width * sc), Math.round(sl.height * sc));
+      else px.drawImage(sl, rx - (sl.width >> 1), Math.round(ry - z * step) - (sl.height >> 1));
     }
+    if (o.alpha != null) px.globalAlpha = 1;
   }
+  const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 
-  /* Helper to draw crisp pixel ellipse */
-  function pxEllipse(g, cx, cy, rx, ry, fill, stroke) {
-    cx = Math.round(cx); cy = Math.round(cy);
-    rx = Math.round(rx); ry = Math.round(ry);
-    if (fill) {
-      g.fillStyle = fill;
-      for (let y = -ry; y <= ry; y++) {
-        const span = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (y * y) / Math.max(1, ry * ry))));
-        g.fillRect(cx - span, cy + y, span * 2 + 1, 1);
-      }
-    }
-    if (stroke) {
-      g.fillStyle = stroke;
-      const steps = Math.max(24, (rx + ry) * 4);
-      for (let i = 0; i < steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        g.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1);
-      }
-    }
-  }
-
-  /* Pre-bake all 2.5D ply2d stacked sprites! */
   const SPRITES = {};
-
-  function buildAllSprites() {
-    /* 1. Three Stacked Robots (Spinning/Hovering 2.5D Top-Like Mecha Bots!) */
-    SPRITES.robots = {};
-    CFG.robots.forEach(rc => {
-      SPRITES.robots[rc.id] = bakeStack(18, 18, [
-        // z0: base hover ring
-        g => { g.fillStyle = '#334155'; g.fillRect(5, 5, 8, 8); g.fillStyle = '#94a3b8'; g.fillRect(6, 6, 6, 6); },
-        // z1: lower rim
-        g => { g.fillStyle = rc.dark; g.fillRect(4, 4, 10, 10); g.fillStyle = rc.color; g.fillRect(5, 5, 8, 8); },
-        // z2: wide body flare (chunky spinning-top silhouette!)
-        g => { g.fillStyle = rc.color; g.fillRect(3, 4, 12, 10); g.fillRect(4, 3, 10, 12); g.fillStyle = '#facc15'; g.fillRect(3, 8, 12, 2); },
-        // z3: body mid
-        g => { g.fillStyle = rc.color; g.fillRect(3, 3, 12, 12); g.fillStyle = '#ffffff'; g.fillRect(4, 4, 3, 3); g.fillStyle = rc.light; g.fillRect(5, 5, 8, 8); },
-        // z4: shoulder armor + arms
-        g => { g.fillStyle = rc.color; g.fillRect(2, 5, 14, 8); g.fillRect(4, 3, 10, 12); g.fillStyle = '#facc15'; g.fillRect(2, 7, 2, 4); g.fillRect(14, 7, 2, 4); },
-        // z5: neck / collar
-        g => { g.fillStyle = '#1e293b'; g.fillRect(4, 4, 10, 10); g.fillStyle = rc.light; g.fillRect(5, 5, 8, 8); },
-        // z6: head + dark visor
-        g => { g.fillStyle = rc.color; g.fillRect(3, 4, 12, 10); g.fillStyle = '#0f172a'; g.fillRect(4, 10, 10, 4); g.fillStyle = '#fef08a'; g.fillRect(5, 11, 2, 2); g.fillRect(11, 11, 2, 2); },
-        // z7: head upper
-        g => { g.fillStyle = rc.color; g.fillRect(3, 4, 12, 10); g.fillStyle = rc.light; g.fillRect(4, 5, 10, 6); g.fillStyle = '#0f172a'; g.fillRect(5, 11, 8, 2); },
-        // z8: helmet cap
-        g => { g.fillStyle = rc.light; g.fillRect(4, 5, 10, 8); g.fillStyle = '#ffffff'; g.fillRect(5, 6, 4, 3); },
-        // z9: antenna / crest
-        g => { g.fillStyle = '#facc15'; g.fillRect(8, 7, 2, 3); g.fillStyle = '#ffffff'; g.fillRect(8, 7, 1, 1); },
-        // z10: antenna tip glow
-        g => { g.fillStyle = '#fef08a'; g.fillRect(7, 7, 4, 3); }
-      ]);
+  function buildSprites() {
+    // 3 位办公搭子：拎着银白超轻薄本的小人（脚→腿→身体→手臂→头→头发，逐层堆叠）
+    SPRITES.mates = {};
+    CFG.robots.forEach((rc, idx) => {
+      const skin = '#f6cfa8', pants = '#3a3f5c', shoe = '#2a2636';
+      const fns = [];
+      // 鞋
+      fns.push(g => { R(g, shoe, 6, 13, 3, 2); R(g, shoe, 11, 13, 3, 2); });
+      fns.push(g => { R(g, pants, 6, 12, 3, 3); R(g, pants, 11, 12, 3, 3); });
+      fns.push(g => { R(g, pants, 6, 11, 8, 3); });
+      // 身体
+      fns.push(g => { R(g, rc.dark, 5, 10, 10, 4); R(g, rc.color, 6, 10, 8, 4); });
+      fns.push(g => { R(g, rc.color, 5, 10, 10, 4); R(g, rc.light, 6, 10, 2, 3); });
+      // 手臂 + 胸前轻薄本（银白）
+      fns.push(g => {
+        R(g, rc.color, 4, 9, 12, 4);
+        R(g, skin, 4, 12, 2, 2); R(g, skin, 14, 12, 2, 2);
+        R(g, '#c9d1dc', 7, 11, 6, 3); R(g, '#eef2f7', 7, 11, 6, 1); R(g, rc.light, 9, 12, 2, 1);
+      });
+      fns.push(g => { R(g, rc.color, 5, 9, 10, 3); R(g, '#ffffff', 9, 9, 2, 2); });
+      // 脖子 + 头
+      fns.push(g => { R(g, skin, 8, 9, 4, 2); R(g, skin, 6, 8, 8, 2); });
+      fns.push(g => { R(g, skin, 5, 7, 10, 5); R(g, '#2a2230', 7, 9, 1, 2); R(g, '#2a2230', 12, 9, 1, 2); R(g, '#f29b8a', 6, 11, 1, 1); R(g, '#f29b8a', 13, 11, 1, 1); });
+      fns.push(g => { R(g, skin, 5, 7, 10, 4); R(g, rc.hair, 5, 6, 10, 2); });
+      // 发型区分：蓝=齐刘海短发，橙=丸子头，绿=鸭舌帽
+      if (idx === 0) {
+        fns.push(g => { R(g, rc.hair, 4, 6, 12, 3); R(g, '#5a4338', 6, 6, 3, 1); });
+        fns.push(g => { R(g, rc.hair, 5, 6, 10, 2); });
+      } else if (idx === 1) {
+        fns.push(g => { R(g, rc.hair, 4, 6, 12, 3); R(g, rc.color, 4, 8, 12, 1); });
+        fns.push(g => { R(g, rc.hair, 5, 6, 10, 2); R(g, rc.hair, 8, 4, 4, 3); });
+        fns.push(g => { R(g, rc.hair, 8, 4, 4, 2); R(g, '#8a5230', 9, 4, 1, 1); });
+      } else {
+        fns.push(g => { R(g, rc.hair, 5, 6, 10, 2); R(g, rc.dark, 4, 6, 12, 2); });
+        fns.push(g => { R(g, rc.color, 5, 5, 10, 3); R(g, rc.light, 6, 5, 4, 1); });
+        fns.push(g => { R(g, rc.color, 6, 5, 8, 2); R(g, rc.dark, 13, 6, 4, 1); });
+      }
+      SPRITES.mates[rc.id] = bakeStack(20, 20, fns);
     });
 
-    /* 2. Stacked Pine / Potted Plant (like ICE WHIPPER pine trees!) */
-    SPRITES.pine = bakeStack(16, 16, [
-      g => { g.fillStyle = '#78350f'; g.fillRect(6, 6, 4, 4); },
-      g => { g.fillStyle = '#92400e'; g.fillRect(5, 5, 6, 6); },
-      g => { g.fillStyle = '#14532d'; g.fillRect(3, 3, 10, 10); g.fillStyle = '#166534'; g.fillRect(4, 4, 8, 8); },
-      g => { g.fillStyle = '#166534'; g.fillRect(2, 4, 12, 8); g.fillRect(4, 2, 8, 12); g.fillStyle = '#22c55e'; g.fillRect(4, 4, 4, 4); },
-      g => { g.fillStyle = '#15803d'; g.fillRect(3, 3, 10, 10); g.fillStyle = '#4ade80'; g.fillRect(4, 4, 4, 3); },
-      g => { g.fillStyle = '#166534'; g.fillRect(4, 4, 8, 8); g.fillStyle = '#22c55e'; g.fillRect(5, 5, 4, 4); },
-      g => { g.fillStyle = '#15803d'; g.fillRect(5, 5, 6, 6); g.fillStyle = '#86efac'; g.fillRect(5, 5, 3, 2); },
-      g => { g.fillStyle = '#22c55e'; g.fillRect(6, 6, 4, 4); },
-      g => { g.fillStyle = '#f8fafc'; g.fillRect(6, 6, 4, 3); },
-      g => { g.fillStyle = '#facc15'; g.fillRect(7, 7, 2, 2); }
+    // 普通厚重本同事 NPC（灰衣、体型更宽、抱着黑色厚重本）
+    SPRITES.npc = bakeStack(22, 20, [
+      g => { R(g, '#2a2636', 6, 13, 4, 2); R(g, '#2a2636', 12, 13, 4, 2); },
+      g => { R(g, '#4b4f63', 6, 11, 10, 4); },
+      g => { R(g, '#6b7086', 4, 9, 14, 5); },
+      g => { R(g, '#7b8096', 4, 9, 14, 4); R(g, '#1f2230', 6, 10, 10, 3); R(g, '#3a3f52', 6, 10, 10, 1); },
+      g => { R(g, '#7b8096', 5, 9, 12, 3); R(g, '#f6cfa8', 4, 11, 2, 2); R(g, '#f6cfa8', 16, 11, 2, 2); },
+      g => { R(g, '#f6cfa8', 7, 7, 8, 5); R(g, '#2a2230', 8, 9, 1, 1); R(g, '#2a2230', 13, 9, 1, 1); },
+      g => { R(g, '#4a3a30', 6, 6, 10, 3); },
+      g => { R(g, '#4a3a30', 7, 6, 8, 2); }
     ]);
 
-    /* 3. Red-White Striped Coffee Stall (like ICE WHIPPER striped booths!) */
-    SPRITES.stall = bakeStack(24, 18, [
-      g => { g.fillStyle = '#78350f'; g.fillRect(2, 4, 20, 10); },
-      g => { g.fillStyle = '#92400e'; g.fillRect(2, 4, 20, 10); g.fillStyle = '#b45309'; g.fillRect(3, 5, 18, 8); },
-      g => { g.fillStyle = '#b45309'; g.fillRect(2, 4, 20, 10); g.fillStyle = '#fde68a'; g.fillRect(5, 8, 14, 5); },
-      g => { g.fillStyle = '#d97706'; g.fillRect(2, 4, 20, 10); g.fillStyle = '#fef08a'; g.fillRect(5, 7, 14, 6); },
-      g => { g.fillStyle = '#f59e0b'; g.fillRect(3, 5, 18, 8); g.fillStyle = '#ffffff'; g.fillRect(6, 8, 4, 3); },
-      g => { g.fillStyle = '#78350f'; g.fillRect(3, 4, 2, 10); g.fillRect(19, 4, 2, 10); },
-      g => { g.fillStyle = '#78350f'; g.fillRect(3, 4, 2, 10); g.fillRect(19, 4, 2, 10); },
-      // Striped red-white awning!
-      g => {
-        for (let x = 1; x < 23; x += 4) {
-          g.fillStyle = ((x - 1) / 4) % 2 === 0 ? '#ef4444' : '#ffffff';
-          g.fillRect(x, 2, 4, 14);
-        }
-      },
-      g => {
-        for (let x = 2; x < 22; x += 4) {
-          g.fillStyle = ((x - 2) / 4) % 2 === 0 ? '#dc2626' : '#f1f5f9';
-          g.fillRect(x, 3, 4, 12);
-        }
-      },
-      g => {
-        for (let x = 4; x < 20; x += 4) {
-          g.fillStyle = ((x - 4) / 4) % 2 === 0 ? '#ef4444' : '#ffffff';
-          g.fillRect(x, 4, 4, 10);
-        }
-      }
+    // 工位：浅木桌 + 显示器 + 键盘 + 马克杯，桌前沿色条 = 功能色
+    SPRITES.desks = CFG.desks.map(dc => bakeStack(30, 24, [
+      g => { R(g, '#8a5a34', 4, 12, 2, 6); R(g, '#8a5a34', 24, 12, 2, 6); R(g, '#8a5a34', 14, 15, 2, 5); },
+      g => { R(g, '#9c6840', 3, 11, 24, 4); },
+      g => { R(g, '#e8c08a', 2, 8, 26, 5); R(g, '#f3d3a4', 2, 8, 26, 1); R(g, dc.color, 2, 12, 26, 1); },
+      g => { R(g, '#e8c08a', 2, 8, 26, 3); R(g, '#3a3f52', 11, 9, 8, 2); R(g, '#f8fafc', 21, 8, 3, 3); R(g, dc.color, 22, 9, 1, 1); },
+      g => { R(g, '#2b2f40', 8, 5, 12, 2); R(g, '#c9d1dc', 13, 7, 2, 2); },
+      g => { R(g, '#2b2f40', 7, 2, 14, 7); R(g, dc.color, 8, 3, 12, 5); R(g, '#ffffff', 9, 4, 5, 1); R(g, '#ffffff', 9, 6, 8, 1); },
+      g => { R(g, '#2b2f40', 7, 2, 14, 2); }
+    ]));
+    // 工学椅
+    SPRITES.chair = bakeStack(14, 14, [
+      g => { R(g, '#3a3f52', 6, 9, 2, 3); R(g, '#3a3f52', 3, 11, 8, 1); },
+      g => { R(g, '#4b5573', 3, 7, 8, 3); },
+      g => { R(g, '#5b6688', 3, 6, 8, 3); },
+      g => { R(g, '#4b5573', 4, 2, 6, 6); },
+      g => { R(g, '#5b6688', 4, 2, 6, 2); }
     ]);
 
-    /* 4. Rim Wooden Parapet Fence Block (like ICE WHIPPER arena perimeter blocks!) */
-    SPRITES.fence = bakeStack(20, 10, [
-      g => { g.fillStyle = '#5c3317'; g.fillRect(2, 2, 16, 6); },
-      g => { g.fillStyle = '#7c431e'; g.fillRect(2, 2, 16, 6); g.fillStyle = '#451a03'; g.fillRect(5, 3, 2, 4); g.fillRect(9, 3, 2, 4); g.fillRect(13, 3, 2, 4); },
-      g => { g.fillStyle = '#92400e'; g.fillRect(2, 2, 16, 6); g.fillStyle = '#b45309'; g.fillRect(3, 3, 14, 4); },
-      g => { g.fillStyle = '#b45309'; g.fillRect(2, 2, 16, 6); g.fillStyle = '#facc15'; g.fillRect(2, 2, 2, 2); g.fillRect(16, 2, 2, 2); },
-      g => { g.fillStyle = '#e2e8f0'; g.fillRect(2, 2, 16, 5); g.fillStyle = '#ffffff'; g.fillRect(3, 2, 14, 3); }
+    // 中央茶水岛台：圆木桌 + 咖啡机 + 绿植 + 银白轻薄本展示
+    SPRITES.island = bakeStack(40, 30, [
+      g => { R(g, '#8a5a34', 8, 17, 3, 6); R(g, '#8a5a34', 29, 17, 3, 6); },
+      g => { R(g, '#a86f42', 4, 14, 32, 6); R(g, '#8a5a34', 4, 18, 32, 2); },
+      g => { R(g, '#c68a52', 2, 10, 36, 7); R(g, '#a86f42', 2, 15, 36, 2); },
+      g => { R(g, '#e2b27a', 2, 8, 36, 6); R(g, '#f0c995', 5, 9, 30, 2); },
+      // 台面物件底部
+      g => { R(g, '#e2b27a', 3, 8, 34, 4); R(g, '#dfe5ec', 5, 8, 8, 3); R(g, '#f4f7fa', 5, 8, 8, 1); R(g, '#c2703e', 27, 9, 5, 3); },
+      g => { R(g, '#eef2f7', 6, 6, 7, 3); R(g, '#9fd0f5', 7, 7, 5, 1); R(g, '#f8fafc', 16, 8, 7, 3); R(g, '#c2703e', 27, 7, 5, 3); R(g, '#3f8f4f', 28, 5, 3, 3); },
+      g => { R(g, '#f8fafc', 16, 5, 7, 5); R(g, '#2b2f40', 17, 6, 5, 2); R(g, '#3f8f4f', 27, 3, 5, 4); R(g, '#5fb56a', 28, 3, 2, 2); },
+      g => { R(g, '#f8fafc', 17, 4, 5, 2); R(g, '#5fb56a', 26, 2, 7, 3); },
+      g => { R(g, '#6fc77a', 28, 1, 3, 2); }
     ]);
 
-    /* 5. Warm Studio Lamp Post */
-    SPRITES.lamp = bakeStack(10, 10, [
-      g => { g.fillStyle = '#334155'; g.fillRect(3, 3, 4, 4); },
-      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
-      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
-      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
-      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
-      g => { g.fillStyle = '#475569'; g.fillRect(4, 4, 2, 2); },
-      g => { g.fillStyle = '#64748b'; g.fillRect(3, 3, 4, 4); },
-      g => { g.fillStyle = '#facc15'; g.fillRect(2, 2, 6, 6); g.fillStyle = '#fef9c3'; g.fillRect(3, 3, 4, 4); },
-      g => { g.fillStyle = '#f59e0b'; g.fillRect(3, 3, 4, 4); }
+    // 茶水间角：饮水机
+    SPRITES.water = bakeStack(12, 12, [
+      g => { R(g, '#dfe5ec', 3, 5, 6, 6); },
+      g => { R(g, '#eef2f7', 3, 4, 6, 6); R(g, '#2f6fe0', 4, 7, 1, 1); R(g, '#ef6a5b', 7, 7, 1, 1); },
+      g => { R(g, '#eef2f7', 3, 4, 6, 3); },
+      g => { R(g, '#9fd0f5', 4, 1, 4, 4); R(g, '#c8e8fb', 5, 1, 1, 3); },
+      g => { R(g, '#bfe3f7', 4, 0, 4, 2); }
     ]);
-
-    /* 6. Central NPU Core Pedestal (Rotating Crystal Stack!) */
-    SPRITES.npuCore = bakeStack(24, 24, [
-      g => { g.fillStyle = '#1e293b'; g.fillRect(3, 3, 18, 18); g.fillStyle = '#334155'; g.fillRect(4, 4, 16, 16); },
-      g => { g.fillStyle = '#334155'; g.fillRect(4, 4, 16, 16); g.fillStyle = '#0ea5e9'; g.fillRect(5, 5, 14, 14); },
-      g => { g.fillStyle = '#0f172a'; g.fillRect(5, 5, 14, 14); g.fillStyle = '#38bdf8'; g.fillRect(6, 6, 12, 12); },
-      g => { g.fillStyle = '#0284c7'; g.fillRect(6, 6, 12, 12); g.fillStyle = '#facc15'; g.fillRect(7, 7, 10, 10); },
-      g => { g.fillStyle = '#38bdf8'; g.fillRect(7, 7, 10, 10); g.fillStyle = '#fef08a'; g.fillRect(8, 8, 8, 8); },
-      g => { g.fillStyle = '#facc15'; g.fillRect(8, 8, 8, 8); g.fillStyle = '#ffffff'; g.fillRect(9, 9, 6, 6); },
-      g => { g.fillStyle = '#fef08a'; g.fillRect(9, 9, 6, 6); },
-      g => { g.fillStyle = '#ffffff'; g.fillRect(10, 10, 4, 4); }
+    // 零食架
+    SPRITES.snack = bakeStack(16, 12, [
+      g => { R(g, '#b98a55', 2, 4, 12, 7); },
+      g => { R(g, '#cfa06a', 2, 3, 12, 7); R(g, '#f6c445', 3, 5, 3, 2); R(g, '#ef6a5b', 7, 5, 3, 2); R(g, '#5fb56a', 11, 5, 2, 2); },
+      g => { R(g, '#cfa06a', 2, 3, 12, 3); R(g, '#8fb6ff', 3, 3, 3, 2); R(g, '#f6c445', 7, 3, 3, 2); },
+      g => { R(g, '#e2b27a', 2, 2, 12, 2); }
     ]);
-
-    /* 7. Workstation Desk Base + Screen Variants */
-    function bakeDesk(screenColor, screenHi, isCloud) {
-      return bakeStack(32, 22, [
-        // z0-z1: legs
-        g => { g.fillStyle = isCloud ? '#334155' : '#5c3317'; g.fillRect(3, 5, 3, 12); g.fillRect(26, 5, 3, 12); },
-        g => { g.fillStyle = isCloud ? '#475569' : '#78350f'; g.fillRect(3, 5, 3, 12); g.fillRect(26, 5, 3, 12); },
-        // z2: tabletop bottom
-        g => { g.fillStyle = isCloud ? '#64748b' : '#92400e'; g.fillRect(2, 4, 28, 14); },
-        // z3: tabletop surface + keyboard + mug
-        g => {
-          g.fillStyle = isCloud ? '#94a3b8' : '#d97706'; g.fillRect(2, 4, 28, 14);
-          g.fillStyle = isCloud ? '#cbd5e1' : '#f59e0b'; g.fillRect(3, 5, 26, 12);
-          g.fillStyle = '#1e293b'; g.fillRect(9, 12, 12, 4); // keyboard
-          g.fillStyle = '#f8fafc'; g.fillRect(23, 11, 4, 4); // coffee mug
-        },
-        // z4: monitor stand
-        g => { g.fillStyle = '#334155'; g.fillRect(13, 6, 6, 5); },
-        // z5-z9: chunky 2.5D pixel monitor!
-        g => { g.fillStyle = '#1e293b'; g.fillRect(7, 4, 18, 7); g.fillStyle = screenColor; g.fillRect(8, 6, 16, 4); },
-        g => { g.fillStyle = '#1e293b'; g.fillRect(7, 4, 18, 7); g.fillStyle = screenColor; g.fillRect(8, 6, 16, 4); g.fillStyle = screenHi; g.fillRect(9, 7, 8, 2); },
-        g => { g.fillStyle = '#334155'; g.fillRect(7, 4, 18, 7); g.fillStyle = screenColor; g.fillRect(8, 6, 16, 4); g.fillStyle = screenHi; g.fillRect(9, 7, 12, 2); },
-        g => { g.fillStyle = '#475569'; g.fillRect(8, 4, 16, 6); g.fillStyle = screenHi; g.fillRect(9, 6, 14, 3); },
-        g => { g.fillStyle = '#64748b'; g.fillRect(9, 4, 14, 4); }
-      ]);
-    }
-    SPRITES.deskIdle = bakeDesk('#38bdf8', '#bae6fd', false);
-    SPRITES.deskBlue = bakeDesk('#2563eb', '#93c5fd', false);
-    SPRITES.deskOrange = bakeDesk('#f97316', '#fde047', false);
-    SPRITES.deskGreen = bakeDesk('#10b981', '#a7f3d0', false);
-    SPRITES.cloudOk = bakeDesk('#60a5fa', '#e0f2fe', true);
-    SPRITES.cloudDead = bakeDesk('#dc2626', '#fca5a5', true);
-
-    /* 8. Wi-Fi Router Tower */
-    SPRITES.routerOk = bakeStack(14, 12, [
-      g => { g.fillStyle = '#1e293b'; g.fillRect(2, 3, 10, 6); },
-      g => { g.fillStyle = '#334155'; g.fillRect(2, 3, 10, 6); g.fillStyle = '#22c55e'; g.fillRect(4, 7, 2, 2); g.fillRect(8, 7, 2, 2); },
-      g => { g.fillStyle = '#475569'; g.fillRect(3, 4, 8, 4); },
-      g => { g.fillStyle = '#94a3b8'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); },
-      g => { g.fillStyle = '#cbd5e1'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); },
-      g => { g.fillStyle = '#4ade80'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); }
+    // 绿植：龟背竹
+    SPRITES.plantA = bakeStack(16, 16, [
+      g => { R(g, '#c2703e', 5, 10, 6, 5); R(g, '#a85a2e', 5, 13, 6, 2); },
+      g => { R(g, '#d9824c', 5, 9, 6, 3); },
+      g => { R(g, '#2f7d45', 3, 6, 10, 5); },
+      g => { R(g, '#3f9a55', 2, 4, 12, 5); R(g, '#2f7d45', 7, 5, 1, 3); },
+      g => { R(g, '#4fb566', 3, 3, 10, 4); R(g, '#2f7d45', 4, 4, 1, 2); R(g, '#2f7d45', 10, 4, 1, 2); },
+      g => { R(g, '#5fc776', 5, 2, 6, 3); }
     ]);
-    SPRITES.routerDead = bakeStack(14, 12, [
-      g => { g.fillStyle = '#1e293b'; g.fillRect(2, 3, 10, 6); },
-      g => { g.fillStyle = '#450a0a'; g.fillRect(2, 3, 10, 6); g.fillStyle = '#ef4444'; g.fillRect(4, 7, 2, 2); g.fillRect(8, 7, 2, 2); },
-      g => { g.fillStyle = '#7f1d1d'; g.fillRect(3, 4, 8, 4); },
-      g => { g.fillStyle = '#ef4444'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); },
-      g => { g.fillStyle = '#facc15'; g.fillRect(3, 5, 2, 2); g.fillRect(9, 5, 2, 2); }
+    // 绿植：琴叶榕
+    SPRITES.plantB = bakeStack(14, 14, [
+      g => { R(g, '#e8e2d6', 4, 9, 6, 4); },
+      g => { R(g, '#8a6a45', 6, 5, 2, 5); },
+      g => { R(g, '#3f8f4f', 3, 4, 8, 4); },
+      g => { R(g, '#4fae5f', 4, 2, 6, 4); },
+      g => { R(g, '#4fae5f', 2, 3, 4, 3); R(g, '#4fae5f', 8, 3, 4, 3); },
+      g => { R(g, '#6fc77a', 5, 0, 4, 3); }
     ]);
-
-    /* 9. Black-Gold Dragon Segment (for ICE WHIPPER style Ultimate!) */
-    SPRITES.dragonSeg = bakeStack(14, 14, [
-      g => { g.fillStyle = '#18181b'; g.fillRect(3, 3, 8, 8); },
-      g => { g.fillStyle = '#27272a'; g.fillRect(2, 2, 10, 10); g.fillStyle = '#facc15'; g.fillRect(5, 2, 4, 10); },
-      g => { g.fillStyle = '#18181b'; g.fillRect(3, 3, 8, 8); g.fillStyle = '#fde047'; g.fillRect(6, 3, 2, 8); },
-      g => { g.fillStyle = '#facc15'; g.fillRect(5, 5, 4, 4); }
+    // 豆袋沙发
+    SPRITES.bean = (col, hi) => bakeStack(18, 16, [
+      g => { R(g, col, 2, 8, 14, 5); },
+      g => { R(g, col, 2, 6, 14, 6); R(g, hi, 4, 7, 4, 2); },
+      g => { R(g, col, 3, 5, 12, 5); R(g, hi, 5, 6, 3, 1); },
+      g => { R(g, col, 5, 4, 8, 3); }
     ]);
-    SPRITES.dragonHead = bakeStack(18, 18, [
-      g => { g.fillStyle = '#18181b'; g.fillRect(3, 3, 12, 12); },
-      g => { g.fillStyle = '#27272a'; g.fillRect(2, 3, 14, 12); g.fillStyle = '#facc15'; g.fillRect(4, 2, 10, 14); },
-      g => { g.fillStyle = '#18181b'; g.fillRect(3, 4, 12, 10); g.fillStyle = '#ef4444'; g.fillRect(4, 11, 3, 3); g.fillRect(11, 11, 3, 3); },
-      g => { g.fillStyle = '#facc15'; g.fillRect(2, 2, 4, 5); g.fillRect(12, 2, 4, 5); g.fillStyle = '#fef08a'; g.fillRect(6, 5, 6, 7); },
-      g => { g.fillStyle = '#fef08a'; g.fillRect(1, 1, 3, 4); g.fillRect(14, 1, 3, 4); g.fillRect(7, 6, 4, 4); }
+    // 打印机
+    SPRITES.printer = bakeStack(18, 14, [
+      g => { R(g, '#b9c1cc', 2, 6, 14, 6); },
+      g => { R(g, '#d5dbe3', 2, 5, 14, 5); R(g, '#3a3f52', 4, 8, 10, 1); },
+      g => { R(g, '#e6ebf0', 2, 4, 14, 3); R(g, '#2fae72', 13, 5, 1, 1); },
+      g => { R(g, '#ffffff', 5, 1, 8, 4); R(g, '#9fb0c4', 6, 2, 6, 1); }
+    ]);
+    // 普通厚重本同事的角落桌
+    SPRITES.npcDesk = bakeStack(28, 22, [
+      g => { R(g, '#7a6a5a', 4, 12, 2, 5); R(g, '#7a6a5a', 22, 12, 2, 5); },
+      g => { R(g, '#9a8a78', 3, 10, 22, 4); },
+      g => { R(g, '#c9b8a2', 2, 8, 24, 4); },
+      g => { R(g, '#c9b8a2', 2, 7, 24, 2); R(g, '#2a2d3a', 8, 5, 12, 4); },
+      g => { R(g, '#1f2230', 7, 1, 14, 8); R(g, '#3b82f6', 8, 2, 12, 6); },
+      g => { R(g, '#1f2230', 7, 1, 14, 1); }
+    ]);
+    // 路由器
+    SPRITES.router = bakeStack(12, 10, [
+      g => { R(g, '#e6ebf0', 1, 5, 10, 3); },
+      g => { R(g, '#f4f7fa', 1, 4, 10, 3); R(g, '#2fae72', 3, 5, 1, 1); R(g, '#2fae72', 5, 5, 1, 1); },
+      g => { R(g, '#8a93a6', 2, 0, 1, 5); R(g, '#8a93a6', 9, 0, 1, 5); }
+    ]);
+    // 落地灯（会议角，暖光）
+    SPRITES.floorlamp = bakeStack(10, 10, [
+      g => { R(g, '#6b5a48', 3, 7, 4, 2); },
+      g => { R(g, '#8a7660', 4, 2, 2, 6); },
+      g => { R(g, '#8a7660', 4, 2, 2, 4); },
+      g => { R(g, '#f6d58a', 2, 0, 6, 3); },
+      g => { R(g, '#fbe6b0', 3, 0, 4, 2); }
     ]);
   }
+  buildSprites();
 
-  buildAllSprites();
-
-  /* ========================================================================
-     4. Game State & Floating Diorama Layout (Desktop 384x216 / Mobile 216x324)
-     ======================================================================== */
+  /* ===== 4. 状态与等距布局 ===== */
   const state = {
-    phase: 'title', // 'title' | 'playing' | 'result'
-    paused: false,
-    timeLeft: CFG.roundSeconds,
-    elapsed: 0,
-    score: 0,
-    combo: 0,
-    maxCombo: 0,
-    completed: 0,
-    outageCompleted: 0,
-    matchCompleted: 0,
-    missed: 0,
-    battery: 96,
-    energy: 0,
-    ultLeft: 0,
-    outageLeft: 0,
-    nextOutageAt: CFG.outageIntervalSec,
-    spawnCooldown: 0.55,
-    firstTaskDone: false,
-    shake: 0,
-    bannerText: '',
-    bannerSub: '',
-    bannerColor: '#facc15',
-    bannerTimer: 0,
-    isPortrait: false,
-    pw: 384,
-    ph: 216,
-    scale: 1,
-    ox: 0,
-    oy: 0,
-    arena: { cx: 192, cy: 112, rx: 162, ry: 88, thick: 14 },
-    selectedRobotId: null,
-    dragging: null,
-    hoverDeskId: null,
-    cloudProgress: 0.25,
-    desks: [],
-    robots: [],
-    particles: [],
-    floaters: [],
-    trails: [],
-    cracks: [],
-    stars: [],
-    props: [],
-    hub: { x: 192, y: 114 },
-    cloudDesk: { x: 298, y: 150 },
-    router: { x: 314, y: 66 },
-    smokeAcc: 0
+    phase: 'title', paused: false,
+    timeLeft: CFG.roundSeconds, elapsed: 0,
+    score: 0, combo: 0, maxCombo: 0, completed: 0, eventCompleted: 0, matchCompleted: 0, missed: 0,
+    battery: 96, energy: 0, ultLeft: 0,
+    eventType: null, eventLeft: 0, nextEventAt: CFG.eventIntervalSec, lastEvent: null, eventLog: { power: 0, wifi: 0, fan: 0 },
+    spawnCooldown: 0.55, firstTaskDone: false, shake: 0,
+    bannerText: '', bannerSub: '', bannerColor: '#f6c445', bannerTimer: 0,
+    isPortrait: false, pw: 384, ph: 216, scale: 1, ox: 0, oy: 0,
+    desks: [], robots: [], props: [], particles: [], floaters: [], trails: [],
+    selectedRobotId: null, dragging: null, hoverDeskId: null,
+    hub: { x: 0, y: 0 }, npc: { x: 0, y: 0 }, router: { x: 0, y: 0 },
+    smokeAcc: 0, t: 0
   };
 
-  /* Generate twinkling night sky pixel stars */
-  for (let i = 0; i < 65; i++) {
-    state.stars.push({
-      u: Math.random(), v: Math.random(),
-      phase: Math.random() * Math.PI * 2,
-      speed: 1.2 + Math.random() * 2.4,
-      bright: Math.random() > 0.55
-    });
+  // 房间网格：横向 N×M，2:1 等距
+  const room = { N: 12, M: 12, hw: 12, hh: 6, ox: 0, oy: 0, wallH: 44, slab: 12 };
+  function iso(gx, gy) {
+    return { x: room.ox + (gx - gy) * room.hw, y: room.oy + (gx + gy) * room.hh };
   }
 
-  function applyDeskCoords(coords) {
+  function applyDeskCoords(list) {
     if (state.desks.length === 0) {
-      state.desks = coords.map(c => ({ ...c, task: null, popAnim: 0, flash: 0, assignedRobotId: null }));
+      state.desks = list.map((c, i) => ({ id: i, ...c, label: CFG.desks[i].label, hue: CFG.desks[i].color, task: null, popAnim: 0, flash: 0, assignedRobotId: null }));
     } else {
-      coords.forEach((c, i) => Object.assign(state.desks[i], c));
+      list.forEach((c, i) => Object.assign(state.desks[i], c));
     }
   }
 
   function buildLayout(isPortrait) {
     state.isPortrait = isPortrait;
+    let spots, props, hub, npc, router;
     if (isPortrait) {
-      state.pw = 216;
-      state.ph = 324;
-      state.arena = { cx: 108, cy: 164, rx: 100, ry: 106, thick: 14 };
-      state.hub = { x: 108, y: 168 };
-      state.router = { x: 168, y: 74 };
-      state.cloudDesk = { x: 146, y: 232 };
-      applyDeskCoords([
-        { id: 0, x: 64,  y: 108, label: 'A1 策划' },
-        { id: 1, x: 152, y: 108, label: 'A2 设计' },
-        { id: 2, x: 52,  y: 174, label: 'B1 研发' },
-        { id: 3, x: 164, y: 174, label: 'B2 剪辑' },
-        { id: 4, x: 68,  y: 230, label: 'C1 会议' }
-      ]);
-      state.props = [
-        { type: 'stall', x: 76, y: 66 },
-        { type: 'pine', x: 32, y: 92 },
-        { type: 'pine', x: 186, y: 118 },
-        { type: 'pine', x: 24, y: 204 },
-        { type: 'lamp', x: 136, y: 64 },
-        { type: 'lamp', x: 182, y: 212 }
+      state.pw = 292; state.ph = 392;
+      room.N = 11; room.M = 11; room.hw = 12.5; room.hh = 10.5; room.wallH = 60; room.slab = 13;
+      room.ox = 146; room.oy = 86;
+      spots = [[2.2, 3.0], [5.4, 1.9], [8.6, 3.2], [1.9, 6.6], [8.9, 6.4]];
+      hub = [5.4, 5.4]; npc = [3.0, 9.4]; router = [0.6, 9.6];
+      props = [
+        ['water', 1.0, 1.2], ['snack', 2.6, 0.8], ['plantB', 9.8, 1.0],
+        ['plantA', 0.9, 8.6], ['printer', 9.9, 8.8],
+        ['bean1', 6.2, 9.4], ['bean2', 7.8, 9.6], ['floorlamp', 9.4, 10.2]
       ];
     } else {
-      state.pw = 384;
-      state.ph = 216;
-      state.arena = { cx: 192, cy: 112, rx: 166, ry: 88, thick: 14 };
-      state.hub = { x: 192, y: 114 };
-      state.router = { x: 312, y: 66 };
-      state.cloudDesk = { x: 292, y: 148 };
-      applyDeskCoords([
-        { id: 0, x: 106, y: 76,  label: 'A1 策划桌' },
-        { id: 1, x: 192, y: 66,  label: 'A2 设计桌' },
-        { id: 2, x: 278, y: 76,  label: 'A3 研发桌' },
-        { id: 3, x: 108, y: 148, label: 'B1 剪辑桌' },
-        { id: 4, x: 198, y: 162, label: 'B2 会议桌' }
-      ]);
-      state.props = [
-        { type: 'stall', x: 136, y: 34 },
-        { type: 'pine', x: 68, y: 56 },
-        { type: 'pine', x: 46, y: 126 },
-        { type: 'pine', x: 338, y: 114 },
-        { type: 'lamp', x: 248, y: 34 },
-        { type: 'lamp', x: 64, y: 158 }
+      state.pw = 440; state.ph = 276;
+      room.N = 14; room.M = 11; room.hw = 14; room.hh = 7; room.wallH = 52; room.slab = 13;
+      room.ox = 212; room.oy = 72;
+      spots = [[2.6, 3.2], [6.6, 1.9], [10.8, 2.6], [2.2, 7.2], [6.0, 8.8]];
+      hub = [7.2, 5.4]; npc = [11.8, 8.8]; router = [13.4, 6.6];
+      props = [
+        ['water', 1.0, 1.0], ['snack', 3.2, 0.7], ['plantB', 12.8, 0.9],
+        ['plantA', 0.8, 9.6], ['printer', 13.0, 4.6],
+        ['bean1', 9.0, 9.4], ['bean2', 10.2, 9.8], ['floorlamp', 8.0, 10.2]
       ];
     }
+    applyDeskCoords(spots.map(([gx, gy]) => { const p = iso(gx, gy); return { gx, gy, x: p.x, y: p.y }; }));
+    const hp = iso(hub[0], hub[1]); state.hub = { x: hp.x, y: hp.y, gx: hub[0], gy: hub[1] };
+    const np = iso(npc[0], npc[1]); state.npc = { x: np.x, y: np.y };
+    const rp = iso(router[0], router[1]); state.router = { x: rp.x, y: rp.y };
+    state.props = props.map(([type, gx, gy]) => { const p = iso(gx, gy); return { type, x: p.x, y: p.y }; });
 
-    // Perimeter fence blocks around the elliptical rim (like ICE WHIPPER!)
-    const a = state.arena;
-    const fCount = isPortrait ? 10 : 12;
-    for (let i = 0; i < fCount; i++) {
-      const ang = (i / fCount) * Math.PI * 2 + 0.14;
-      const fx = a.cx + Math.cos(ang) * (a.rx - 7);
-      const fy = a.cy + Math.sin(ang) * (a.ry - 6);
-      // Avoid overlapping stall or router
-      if (Math.hypot(fx - state.props[0].x, fy - state.props[0].y) < 22) continue;
-      if (Math.hypot(fx - state.router.x, fy - state.router.y) < 18) continue;
-      state.props.push({ type: 'fence', x: fx, y: fy, angle: ang + Math.PI * 0.5 });
-    }
-
-    pxCanvas.width = state.pw;
-    pxCanvas.height = state.ph;
+    pxCanvas.width = state.pw; pxCanvas.height = state.ph;
     px.imageSmoothingEnabled = false;
 
-    const offsets = isPortrait
-      ? [{ dx: -22, dy: 14 }, { dx: 0, dy: -16 }, { dx: 22, dy: 14 }]
-      : [{ dx: -30, dy: 10 }, { dx: 0, dy: -18 }, { dx: 30, dy: 10 }];
+    const offs = isPortrait ? [[-16, 12], [0, 17], [16, 12]] : [[-22, 12], [0, 18], [22, 12]];
     state.robots.forEach((r, i) => {
-      r.homeX = state.hub.x + offsets[i].dx;
-      r.homeY = state.hub.y + offsets[i].dy;
+      r.homeX = state.hub.x + offs[i][0];
+      r.homeY = state.hub.y + offs[i][1];
       if (r.state === 'idle') { r.x = r.homeX; r.y = r.homeY; }
       else if (r.targetDeskId !== null && state.desks[r.targetDeskId]) {
         const d = state.desks[r.targetDeskId];
-        r.tx = d.x; r.ty = d.y + 13;
+        r.tx = d.x; r.ty = d.y + 15;
         if (r.state === 'working') { r.x = r.tx; r.y = r.ty; }
       }
     });
   }
 
-  function initRobots() {
+  function initMates() {
     state.robots = CFG.robots.map((rc, i) => ({
-      id: rc.id, name: rc.name, role: rc.role,
-      color: rc.color, light: rc.light, accent: rc.accent,
+      id: rc.id, name: rc.name, role: rc.role, color: rc.color, light: rc.light,
       x: 0, y: 0, homeX: 0, homeY: 0, tx: 0, ty: 0,
-      state: 'idle', targetDeskId: null,
-      bobPhase: i * 2.1, spinAngle: 0,
-      happyTimer: 0, tickAcc: 0, dustAcc: 0,
-      scaleX: 1, scaleY: 1
+      state: 'idle', targetDeskId: null, bobPhase: i * 2.1, happyTimer: 0, tickAcc: 0, dustAcc: 0, face: 1
     }));
   }
 
   function resizeCanvas() {
     const rect = stageWrap.getBoundingClientRect();
-    const w = Math.max(200, rect.width);
-    const h = Math.max(200, rect.height);
+    const w = Math.max(200, rect.width), h = Math.max(200, rect.height);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const portrait = h > w * 1.02;
-    if (portrait !== state.isPortrait || state.desks.length === 0) {
-      buildLayout(portrait);
-    }
-    const sx = w / state.pw;
-    const sy = h / state.ph;
-    state.scale = Math.min(sx, sy);
+    if (portrait !== state.isPortrait || state.desks.length === 0) buildLayout(portrait);
+    state.scale = Math.min(w / state.pw, h / state.ph);
     state.ox = (w - state.pw * state.scale) * 0.5;
     state.oy = (h - state.ph * state.scale) * 0.5;
   }
-
-  function pxToScreen(x, y) {
-    return { x: state.ox + x * state.scale, y: state.oy + y * state.scale };
-  }
-  function clientToPx(clientX, clientY) {
+  const pxToScreen = (x, y) => ({ x: state.ox + x * state.scale, y: state.oy + y * state.scale });
+  function clientToPx(cx, cy) {
     const rect = canvas.getBoundingClientRect();
-    return {
-      x: (clientX - rect.left - state.ox) / state.scale,
-      y: (clientY - rect.top - state.oy) / state.scale
-    };
+    return { x: (cx - rect.left - state.ox) / state.scale, y: (cy - rect.top - state.oy) / state.scale };
   }
 
-  /* ========================================================================
-     5. Gameplay Logic (One-Tap Auto-Dispatch, Drag, Outage, Dragon Ultimate)
-     ======================================================================== */
+  /* ===== 5. 玩法逻辑 ===== */
   function renderRoster() {
     botRoster.innerHTML = state.robots.map(r => {
       const sel = state.selectedRobotId === r.id ? ' selected' : '';
       const busy = r.state !== 'idle' && r.state !== 'returning' ? ' busy' : '';
-      const stText = r.state === 'working' ? '干活中…' : r.state === 'moving' ? '冲刺中' : '空闲待命';
-      return '<div class="bot-chip' + sel + busy + '" data-bot="' + r.id + '">' +
-        '<div class="bot-dot" style="background:' + r.color + ';"></div>' +
-        '<div class="bot-meta"><div class="bot-name">' + r.name + '·' + r.role.slice(0, 2) + '</div>' +
-        '<div class="bot-status">' + stText + '</div></div></div>';
+      const st = r.state === 'working' ? '干活中…' : r.state === 'moving' ? '冲刺中' : '空闲待命';
+      return '<div class="bot-chip' + sel + busy + '" data-bot="' + r.id + '"><div class="bot-dot" style="background:' + r.color + ';"></div>' +
+        '<div class="bot-meta"><div class="bot-name">' + r.name + '·' + r.role.slice(0, 2) + '</div><div class="bot-status">' + st + '</div></div></div>';
     }).join('');
-    botRoster.querySelectorAll('.bot-chip').forEach(el => {
-      el.addEventListener('click', () => {
-        if (state.phase !== 'playing') return;
-        const id = el.getAttribute('data-bot');
-        state.selectedRobotId = state.selectedRobotId === id ? null : id;
-        SFX.pop();
-        renderRoster();
-      });
-    });
+    botRoster.querySelectorAll('.bot-chip').forEach(el => el.addEventListener('click', () => {
+      if (state.phase !== 'playing') return;
+      const id = el.getAttribute('data-bot');
+      state.selectedRobotId = state.selectedRobotId === id ? null : id;
+      SFX.pop(); renderRoster();
+    }));
   }
 
   function showBanner(text, sub, color, dur) {
-    state.bannerText = text;
-    state.bannerSub = sub || '';
-    state.bannerColor = color || '#facc15';
-    state.bannerTimer = dur || 3.2;
+    state.bannerText = text; state.bannerSub = sub || ''; state.bannerColor = color || '#f6c445'; state.bannerTimer = dur || 3.2;
   }
-
   function addFloater(x, y, text, color, size) {
-    state.floaters.push({ x, y, vy: -22, text, color: color || '#fde047', size: size || 16, life: 1.05, maxLife: 1.05 });
+    state.floaters.push({ x, y, vy: -20, text, color: color || '#f6c445', size: size || 16, life: 1.05, maxLife: 1.05 });
   }
-
-  function spawnParticles(x, y, color, count, speed, isSmoke) {
+  function spawnParticles(x, y, color, count, speed, kind) {
     for (let i = 0; i < count; i++) {
-      const a = isSmoke ? (-Math.PI * 0.5 + (Math.random() - 0.5) * 0.9) : Math.random() * Math.PI * 2;
+      const up = kind === 'smoke' || kind === 'steam';
+      const a = up ? (-Math.PI / 2 + (Math.random() - 0.5) * 0.9) : Math.random() * Math.PI * 2;
       const sp = (0.35 + Math.random() * 0.85) * (speed || 42);
       state.particles.push({
-        x, y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - (isSmoke ? 12 : 14),
-        size: isSmoke ? (3 + Math.random() * 3) : (2 + Math.random() * 2),
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (up ? 12 : 14),
+        size: up ? 3 + Math.random() * 3 : 2 + Math.random() * 2,
         color: Array.isArray(color) ? color[i % color.length] : color,
-        life: (isSmoke ? 0.65 : 0.4) + Math.random() * 0.35,
-        maxLife: isSmoke ? 1.0 : 0.75,
-        isSmoke: !!isSmoke
+        life: (up ? 0.65 : 0.4) + Math.random() * 0.35, maxLife: up ? 1.0 : 0.75, kind: kind || ''
       });
     }
   }
 
-  function spawnCrack(x, y) {
-    const segs = [];
-    let cx = x, cy = y;
-    const baseA = Math.random() * Math.PI * 2;
-    for (let i = 0; i < 4; i++) {
-      const a = baseA + (Math.random() - 0.5) * 1.1;
-      const nx = cx + Math.cos(a) * (6 + Math.random() * 6);
-      const ny = cy + Math.sin(a) * (4 + Math.random() * 4);
-      segs.push([cx, cy, nx, ny]);
-      cx = nx; cy = ny;
-    }
-    state.cracks.push({ segs, life: 2.2, maxLife: 2.2 });
-    if (state.cracks.length > 8) state.cracks.shift();
-  }
-
-  function spawnTask(forcedRobotIdx) {
-    const freeDesks = state.desks.filter(d => !d.task);
-    if (freeDesks.length === 0) return false;
-    const desk = freeDesks[Math.floor(Math.random() * freeDesks.length)];
-    const rIdx = typeof forcedRobotIdx === 'number' ? forcedRobotIdx : Math.floor(Math.random() * CFG.robots.length);
-    const rc = CFG.robots[rIdx];
+  function spawnTask(forcedIdx) {
+    const free = state.desks.filter(d => !d.task);
+    if (!free.length) return false;
+    const desk = free[Math.floor(Math.random() * free.length)];
+    const rc = CFG.robots[typeof forcedIdx === 'number' ? forcedIdx : Math.floor(Math.random() * CFG.robots.length)];
     const title = rc.tasks[Math.floor(Math.random() * rc.tasks.length)];
-    const isLate = state.elapsed > 40;
-    const duration = isLate ? 13.5 : (state.elapsed < 15 ? 19 : 16);
-    desk.task = {
-      type: rc.id, color: rc.color, light: rc.light, title,
-      workNeeded: 2.25, workDone: 0, timeLeft: duration, maxTime: duration
-    };
-    desk.popAnim = 1;
-    desk.assignedRobotId = null;
+    const duration = state.elapsed > 40 ? 13.5 : (state.elapsed < 15 ? 19 : 16);
+    desk.task = { type: rc.id, color: rc.color, light: rc.light, title, workNeeded: 2.25, workDone: 0, timeLeft: duration, maxTime: duration };
+    desk.popAnim = 1; desk.assignedRobotId = null;
     SFX.pop();
-    spawnParticles(desk.x, desk.y - 8, [rc.color, '#fde047', '#ffffff'], 7, 36);
+    spawnParticles(desk.x, desk.y - 8, [rc.color, '#f6c445', '#ffffff'], 7, 36);
     return true;
   }
 
-  function dispatchRobotToDesk(robot, desk) {
-    if (!robot || !desk || !desk.task) return false;
-    if (desk.assignedRobotId && desk.assignedRobotId !== robot.id) return false;
-    if (robot.targetDeskId !== null && state.desks[robot.targetDeskId]) {
-      if (state.desks[robot.targetDeskId].assignedRobotId === robot.id) {
-        state.desks[robot.targetDeskId].assignedRobotId = null;
-      }
+  function dispatchMateToDesk(mate, desk) {
+    if (!mate || !desk || !desk.task) return false;
+    if (desk.assignedRobotId && desk.assignedRobotId !== mate.id) return false;
+    if (mate.targetDeskId !== null && state.desks[mate.targetDeskId] && state.desks[mate.targetDeskId].assignedRobotId === mate.id) {
+      state.desks[mate.targetDeskId].assignedRobotId = null;
     }
-    robot.targetDeskId = desk.id;
-    robot.tx = desk.x;
-    robot.ty = desk.y + 13;
-    robot.state = 'moving';
-    robot.scaleX = 1.25;
-    robot.scaleY = 0.8;
-    desk.assignedRobotId = robot.id;
+    mate.targetDeskId = desk.id;
+    mate.tx = desk.x; mate.ty = desk.y + 15;
+    mate.state = 'moving';
+    mate.face = desk.x >= mate.x ? 1 : -1;
+    desk.assignedRobotId = mate.id;
     state.selectedRobotId = null;
-    SFX.dash();
-    renderRoster();
+    SFX.dash(); renderRoster();
     return true;
   }
 
   function smartDispatchDesk(desk) {
     if (!desk || !desk.task || desk.assignedRobotId) return false;
     const avail = state.robots.filter(r => r.state === 'idle' || r.state === 'returning');
-    if (avail.length === 0) {
-      addFloater(desk.x, desk.y - 16, '全员忙碌中!', '#f87171', 14);
-      return false;
-    }
+    if (!avail.length) { addFloater(desk.x, desk.y - 16, '搭子都在忙!', '#ef6a5b', 14); return false; }
     if (state.selectedRobotId) {
       const sel = avail.find(r => r.id === state.selectedRobotId);
-      if (sel) return dispatchRobotToDesk(sel, desk);
+      if (sel) return dispatchMateToDesk(sel, desk);
     }
     const match = avail.find(r => r.id === desk.task.type);
-    if (match) return dispatchRobotToDesk(match, desk);
+    if (match) return dispatchMateToDesk(match, desk);
     avail.sort((a, b) => Math.hypot(a.x - desk.x, a.y - desk.y) - Math.hypot(b.x - desk.x, b.y - desk.y));
-    return dispatchRobotToDesk(avail[0], desk);
+    return dispatchMateToDesk(avail[0], desk);
   }
 
-  function completeDeskTask(desk, robot, viaUlt) {
+  function completeDeskTask(desk, mate, viaUlt) {
     const t = desk.task;
     if (!t) return;
-    const isMatch = viaUlt || (robot && robot.id === t.type);
-    const isOutage = state.outageLeft > 0;
+    const isMatch = viaUlt || (mate && mate.id === t.type);
+    const inEvent = state.eventLeft > 0;
     state.combo += 1;
-    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+    state.maxCombo = Math.max(state.maxCombo, state.combo);
     state.completed += 1;
     state.firstTaskDone = true;
     if (isMatch) state.matchCompleted += 1;
-    if (isOutage) state.outageCompleted += 1;
-
+    if (inEvent) state.eventCompleted += 1;
     let pts = CFG.baseScore + Math.min(state.combo, 12) * 20;
     if (isMatch) pts = Math.round(pts * 1.5);
-    if (isOutage) pts = Math.round(pts * CFG.outageScoreMult);
+    if (inEvent) pts = Math.round(pts * CFG.eventScoreMult);
     state.score += pts;
-
-    if (!viaUlt) {
-      const gain = CFG.ultimateChargePerTask + (isMatch ? CFG.ultimateChargeMatchBonus : 0);
-      state.energy = Math.min(100, state.energy + gain);
-    }
-
-    desk.task = null;
-    desk.assignedRobotId = null;
-    desk.flash = 1;
-    state.shake = Math.max(state.shake, isMatch ? 3.2 : 1.8);
-    spawnCrack(desk.x, desk.y + 4);
+    if (!viaUlt) state.energy = Math.min(100, state.energy + CFG.ultimateChargePerTask + (isMatch ? CFG.ultimateChargeMatchBonus : 0));
+    desk.task = null; desk.assignedRobotId = null; desk.flash = 1;
+    state.shake = Math.max(state.shake, isMatch ? 2.6 : 1.4);
     SFX.complete(state.combo, isMatch);
-    spawnParticles(desk.x, desk.y - 6, [t.color, '#facc15', '#ffffff', '#38bdf8'], 14, 52);
-
-    const tag = viaUlt ? '🐉 协同秒清 +' + pts
-      : (isOutage ? '📡 断网照跑 +' + pts : (isMatch ? '2× MATCH! +' + pts : 'DONE +' + pts));
-    addFloater(desk.x, desk.y - 16, tag, isMatch || isOutage ? '#fde047' : '#ffffff', isMatch ? 17 : 15);
-
-    if (robot) {
-      robot.happyTimer = 0.45;
-      robot.targetDeskId = null;
-      robot.state = 'returning';
-      robot.scaleX = 0.82;
-      robot.scaleY = 1.24;
-    }
-    syncHUD();
-    renderRoster();
+    spawnParticles(desk.x, desk.y - 6, [t.color, '#f6c445', '#ffffff', '#8fb6ff'], 14, 52);
+    const tag = viaUlt ? '🏃 冲刺秒清 +' + pts : (inEvent ? '✨ 稳稳出活 +' + pts : (isMatch ? '专长 2× +' + pts : '完成 +' + pts));
+    addFloater(desk.x, desk.y - 18, tag, isMatch || inEvent ? '#d98a00' : '#23407f', isMatch ? 16 : 14);
+    if (mate) { mate.happyTimer = 0.45; mate.targetDeskId = null; mate.state = 'returning'; }
+    syncHUD(); renderRoster();
   }
 
   function triggerUltimate() {
     if (state.phase !== 'playing' || state.energy < 100 || state.ultLeft > 0) return;
     state.energy = 0;
     state.ultLeft = CFG.ultimateDurationSec;
-    state.shake = 5;
+    state.shake = 3;
     SFX.ultimate();
-    showBanner('星湖 NPU 全员狂飙！', 'ULT · 黑金端侧协同龙降临 · 全屏自动秒清', '#facc15', 3.4);
-    spawnParticles(state.hub.x, state.hub.y, ['#facc15', '#38bdf8', '#f97316', '#ffffff'], 28, 70);
+    showBanner('准点下班冲刺！', '不插电 · 不断网 · 不吵人 · 轻薄全开自动秒清积压急件', '#2f6fe0', 3.4);
+    spawnParticles(state.hub.x, state.hub.y - 6, ['#8fb6ff', '#f6c445', '#ffffff'], 26, 70);
     syncHUD();
+  }
+
+  function startEvent(forced) {
+    const keys = Object.keys(CFG.events).filter(k => k !== state.lastEvent);
+    const type = forced || keys[Math.floor(Math.random() * keys.length)];
+    state.eventType = type; state.lastEvent = type;
+    state.eventLeft = CFG.eventDurationSec;
+    state.eventLog[type] += 1;
+    state.shake = 2.5;
+    SFX.event();
+    const ev = CFG.events[type];
+    showBanner(ev.banner, ev.sub, '#ef6a5b', 3.4);
   }
 
   function syncHUD() {
@@ -1183,82 +889,50 @@ body { display: flex; flex-direction: column; }
     const pct = Math.round(state.energy);
     ultFill.style.width = (state.ultLeft > 0 ? (state.ultLeft / CFG.ultimateDurationSec) * 100 : pct) + '%';
     if (state.ultLeft > 0) {
-      btnUlt.disabled = true;
-      btnUlt.classList.add('ready');
-      ultLabel.textContent = '🐉 黑金协同狂飙 ' + state.ultLeft.toFixed(1) + 's';
+      btnUlt.disabled = true; btnUlt.classList.add('ready');
+      ultLabel.textContent = '🏃 准点下班冲刺中 ' + state.ultLeft.toFixed(1) + 's';
     } else if (pct >= 100) {
-      btnUlt.disabled = false;
-      btnUlt.classList.add('ready');
-      ultLabel.textContent = '⚡ 点击释放 · 端侧全员狂飙!';
+      btnUlt.disabled = false; btnUlt.classList.add('ready');
+      ultLabel.textContent = '🏃 点击释放 · 准点下班冲刺！';
     } else {
-      btnUlt.disabled = true;
-      btnUlt.classList.remove('ready');
-      ultLabel.textContent = '⚡ 星湖 NPU 能量 ' + pct + '%';
+      btnUlt.disabled = true; btnUlt.classList.remove('ready');
+      ultLabel.textContent = '🏃 准点下班进度 ' + pct + '%';
     }
   }
 
   function startGame() {
-    state.phase = 'playing';
-    state.paused = false;
-    state.timeLeft = CFG.roundSeconds;
-    state.elapsed = 0;
-    state.score = 0;
-    state.combo = 0;
-    state.maxCombo = 0;
-    state.completed = 0;
-    state.outageCompleted = 0;
-    state.matchCompleted = 0;
-    state.missed = 0;
-    state.battery = 96;
-    state.energy = 0;
-    state.ultLeft = 0;
-    state.outageLeft = 0;
-    state.nextOutageAt = CFG.outageIntervalSec;
-    state.spawnCooldown = 0.25;
-    state.firstTaskDone = false;
-    state.selectedRobotId = null;
-    state.dragging = null;
-    state.particles = [];
-    state.floaters = [];
-    state.trails = [];
-    state.cracks = [];
-    state.desks.forEach(d => { d.task = null; d.assignedRobotId = null; d.popAnim = 0; d.flash = 0; });
-    state.robots.forEach(r => {
-      r.state = 'idle'; r.targetDeskId = null;
-      r.x = r.homeX; r.y = r.homeY; r.scaleX = 1; r.scaleY = 1;
+    Object.assign(state, {
+      phase: 'playing', paused: false, timeLeft: CFG.roundSeconds, elapsed: 0, score: 0, combo: 0, maxCombo: 0,
+      completed: 0, eventCompleted: 0, matchCompleted: 0, missed: 0, battery: 96, energy: 0, ultLeft: 0,
+      eventType: null, eventLeft: 0, nextEventAt: CFG.eventIntervalSec, lastEvent: null, eventLog: { power: 0, wifi: 0, fan: 0 },
+      spawnCooldown: 0.25, firstTaskDone: false, selectedRobotId: null, dragging: null, particles: [], floaters: [], trails: []
     });
-    startOverlay.classList.add('hidden');
-    resultOverlay.classList.add('hidden');
-    sellOverlay.classList.add('hidden');
+    state.desks.forEach(d => { d.task = null; d.assignedRobotId = null; d.popAnim = 0; d.flash = 0; });
+    state.robots.forEach(r => { r.state = 'idle'; r.targetDeskId = null; r.x = r.homeX; r.y = r.homeY; });
+    startOverlay.classList.add('hidden'); resultOverlay.classList.add('hidden'); sellOverlay.classList.add('hidden');
     spawnTask(0);
     setTimeout(() => { if (state.phase === 'playing') spawnTask(1); }, 950);
-    showBanner('ROUND START · 端侧小分队出击！', '点击任务桌自动派最优机器人 · 或直接拖拽派单', '#facc15', 2.8);
-    syncHUD();
-    renderRoster();
+    showBanner('上班啦 · 办公搭子就位！', '点任务工位自动派单 · 或把搭子拖到工位', '#2f6fe0', 2.8);
+    syncHUD(); renderRoster();
   }
 
   function finishGame() {
     if (state.phase === 'result') return;
-    state.phase = 'result';
-    state.dragging = null;
+    state.phase = 'result'; state.dragging = null;
     SFX.finish();
     const s = state.score;
-    const rank = s >= 3000 ? 'S+ 端侧超神大管家'
-      : s >= 2000 ? 'S 断网照跑指挥官'
-      : s >= 1200 ? 'A+ 离线效率达人'
-      : s >= 600  ? 'A 端侧新锐主管'
-      : 'B 端侧见习搭档';
+    const rank = s >= 3000 ? 'S+ 准点下班超神' : s >= 2000 ? 'S 稳稳出活指挥官' : s >= 1200 ? 'A+ 高效办公搭子' : s >= 600 ? 'A 轻薄办公新锐' : 'B 见习办公搭子';
     document.getElementById('resRank').textContent = rank;
     document.getElementById('resScore').textContent = String(s);
     const batLeft = Math.max(82, Math.round(state.battery));
+    const L = state.eventLog;
     document.getElementById('resMap').innerHTML = [
-      '<div class="res-map-item">📡 断网潮期间本地抢单 <b>' + state.outageCompleted + '</b> 份（云端电脑 404 瘫痪）<br><span class="tag-sp">→ 星湖本地 NPU 断网照跑（示例）</span></div>',
-      '<div class="res-map-item">⚡ 多代理最高 <b>' + state.maxCombo + '×</b> 连击 · 专长精准匹配 <b>' + state.matchCompleted + '</b> 单<br><span class="tag-sp">→ Agentic AI 并行协同（示例）</span></div>',
-      '<div class="res-map-item">🔋 全程 <b>22 dB</b> 图书馆级静音 · 电量剩余 <b>' + batLeft + '%</b><br><span class="tag-sp">→ 轻薄静音长续航（示例）</span></div>'
+      '<div class="res-map-item">🔋 突发事件期间稳稳完成 <b>' + state.eventCompleted + '</b> 份急件（跳闸 ' + L.power + ' 次 · 断网 ' + L.wifi + ' 次 · 风扇警报 ' + L.fan + ' 次）<br><span class="tag-sp">→ 超长续航 · 离线 AI 办公 · 图书馆级静音（示例）</span></div>',
+      '<div class="res-map-item">⚡ 最高 <b>' + state.maxCombo + '×</b> 连击 · 专长对口 <b>' + state.matchCompleted + '</b> 单<br><span class="tag-sp">→ 三位办公搭子分工协作，本地 AI 助手帮忙（示例）</span></div>',
+      '<div class="res-map-item">💼 全程安静办公 · 电量剩余 <b>' + batLeft + '%</b> · 拎着轻薄本准点下班<br><span class="tag-sp">→ 轻薄便携 + 全天长续航（示例）</span></div>'
     ].join('');
-    const perkText = document.getElementById('perkText');
     const eligible = CFG.demoPerks.filter(p => s >= p.minScore);
-    perkText.textContent = eligible.length
+    document.getElementById('perkText').textContent = eligible.length
       ? '已解锁至「' + eligible[eligible.length - 1].tier + '」，点击右侧试抽'
       : '本局得分 ' + s + '，可体验演示抽奖（示例）';
     drawBadgeCanvas(rank, s, batLeft);
@@ -1266,180 +940,123 @@ body { display: flex; flex-direction: column; }
     resultOverlay.classList.remove('hidden');
   }
 
-  /* ========================================================================
-     6. 2.5D Pixel Badge Poster Generator (badgeCanvas 600x760)
-     ======================================================================== */
+  /* ===== 6. 像素工牌战报 ===== */
   function drawBadgeCanvas(rank, score, batLeft) {
     const bc = document.getElementById('badgeCanvas');
     const g = bc.getContext('2d');
     const W = bc.width, H = bc.height;
     g.imageSmoothingEnabled = false;
-
-    // Deep night navy arcade card background
-    g.fillStyle = '#0f1b33';
-    g.fillRect(0, 0, W, H);
-    // Subtle pixel stars
-    g.fillStyle = 'rgba(255,255,255,0.35)';
-    for (let i = 0; i < 40; i++) {
-      g.fillRect((i * 97) % W, (i * 131) % H, 4, 4);
-    }
-    // Yellow outer pixel frame
-    g.strokeStyle = '#facc15'; g.lineWidth = 8;
-    g.strokeRect(14, 14, W - 28, H - 28);
-
-    // Top skewed yellow banner
-    g.save();
-    g.fillStyle = '#facc15';
-    g.beginPath();
-    g.moveTo(56, 48); g.lineTo(W - 36, 48); g.lineTo(W - 56, 114); g.lineTo(36, 114); g.closePath();
-    g.fill();
-    g.strokeStyle = '#090e1a'; g.lineWidth = 5; g.stroke();
-    g.fillStyle = '#090e1a';
-    g.font = 'italic 900 28px "PingFang SC", sans-serif';
-    g.textAlign = 'center';
-    g.fillText('胡闹办公室 · 今日端侧大管家', W / 2, 92);
-    g.restore();
-
-    g.fillStyle = '#93c5fd';
-    g.font = '800 18px "PingFang SC", sans-serif';
-    g.textAlign = 'center';
-    g.fillText(CFG.brandName + ' · 2.5D 像素沙盘战报', W / 2, 146);
-
-    // Draw miniature floating platform + the 3 sprite-stacked robots blown up crisp!
-    g.fillStyle = '#1e3a5f';
-    g.beginPath(); g.ellipse(W / 2, 290, 210, 62, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#d8ecfa';
-    g.beginPath(); g.ellipse(W / 2, 276, 206, 56, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#dc2626'; g.lineWidth = 6;
-    g.beginPath(); g.ellipse(W / 2, 276, 184, 46, 0, 0, Math.PI * 2); g.stroke();
-
-    const bx = [W / 2 - 110, W / 2, W / 2 + 110];
+    g.fillStyle = '#fff6e6'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#bfe3f7'; g.fillRect(20, 20, W - 40, 330);
+    // 小办公室地板
+    g.fillStyle = '#e2b27a';
+    g.beginPath(); g.moveTo(W / 2, 150); g.lineTo(W - 60, 250); g.lineTo(W / 2, 345); g.lineTo(60, 250); g.closePath(); g.fill();
+    g.strokeStyle = '#1e1b2e'; g.lineWidth = 5; g.stroke();
+    g.fillStyle = '#c68a52';
+    g.beginPath(); g.moveTo(60, 250); g.lineTo(W / 2, 345); g.lineTo(W / 2, 362); g.lineTo(60, 267); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#a86f42';
+    g.beginPath(); g.moveTo(W - 60, 250); g.lineTo(W / 2, 345); g.lineTo(W / 2, 362); g.lineTo(W - 60, 267); g.closePath(); g.fill(); g.stroke();
+    const put = (slices, x, y, sc) => slices.forEach((sl, z) => g.drawImage(sl, Math.round(x - sl.width * sc / 2), Math.round(y - z * sc - sl.height * sc / 2), sl.width * sc, sl.height * sc));
+    put(SPRITES.island, W / 2, 236, 3);
+    const bx = [W / 2 - 120, W / 2, W / 2 + 120];
     CFG.robots.forEach((rc, i) => {
-      const slices = SPRITES.robots[rc.id];
-      const sc = 4;
-      for (let z = 0; z < slices.length; z++) {
-        const sl = slices[z];
-        g.drawImage(sl, Math.round(bx[i] - sl.width * sc / 2), Math.round(256 - z * 4 - sl.height * sc / 2), sl.width * sc, sl.height * sc);
-      }
-      g.fillStyle = '#090e1a';
-      g.fillRect(bx[i] - 34, 292, 68, 22);
-      g.fillStyle = '#fde047';
-      g.font = '900 14px "PingFang SC", sans-serif';
-      g.fillText(rc.name, bx[i], 308);
+      put(SPRITES.mates[rc.id], bx[i], 300, 4);
+      g.fillStyle = '#1e1b2e'; g.fillRect(bx[i] - 40, 312, 80, 24);
+      g.fillStyle = '#ffffff'; g.font = '900 15px "PingFang SC", sans-serif'; g.textAlign = 'center';
+      g.fillText(rc.name, bx[i], 330);
     });
+    g.strokeStyle = '#1e1b2e'; g.lineWidth = 8; g.strokeRect(14, 14, W - 28, H - 28);
+    g.fillStyle = '#2f6fe0'; g.fillRect(40, 40, W - 80, 64);
+    g.strokeStyle = '#1e1b2e'; g.lineWidth = 5; g.strokeRect(40, 40, W - 80, 64);
+    g.fillStyle = '#ffffff'; g.font = '900 28px "PingFang SC", sans-serif'; g.textAlign = 'center';
+    g.fillText('胡闹办公室 · 准点下班战报', W / 2, 82);
+    g.fillStyle = '#23407f'; g.font = '800 18px "PingFang SC", sans-serif';
+    g.fillText(CFG.brandName + ' · 办公实测', W / 2, 132);
 
-    // Rank & Score box
-    g.fillStyle = '#1a2d52';
-    g.fillRect(42, 366, W - 84, 114);
-    g.strokeStyle = '#facc15'; g.lineWidth = 4;
-    g.strokeRect(42, 366, W - 84, 114);
-    g.fillStyle = '#fde047';
-    g.font = 'italic 900 32px "PingFang SC", sans-serif';
-    g.fillText(rank, W / 2, 412);
-    g.fillStyle = '#ffffff';
-    g.font = 'italic 900 42px "PingFang SC", sans-serif';
-    g.fillText('SCORE ' + score, W / 2, 464);
+    g.fillStyle = '#f6c445'; g.fillRect(42, 380, W - 84, 104);
+    g.strokeRect(42, 380, W - 84, 104);
+    g.fillStyle = '#1e1b2e'; g.font = '900 32px "PingFang SC", sans-serif';
+    g.fillText(rank, W / 2, 422);
+    g.font = '900 40px "PingFang SC", sans-serif';
+    g.fillText('SCORE ' + score, W / 2, 470);
 
-    // Three selling point metrics
+    const L = state.eventLog;
     const stats = [
-      '📡 断网抢单 ' + state.outageCompleted + ' 份 · 本地 NPU 1.5× 照跑',
-      '⚡ 最高 ' + state.maxCombo + '× 连击 · Agentic AI 多代理协同',
-      '🔋 剩余电量 ' + batLeft + '% · 22 dB 轻薄静音长续航'
+      ['🔋', '超长续航', '剩余电量 ' + batLeft + '% · 跳闸也不慌'],
+      ['🤫', '图书馆级静音', '安静多开不降频 · 风扇警报 ' + L.fan + ' 次'],
+      ['💼', '轻薄便携', '拎着轻薄本穿梭工位 · 准点下班'],
+      ['📡', '离线 AI 办公', '突发事件稳稳完成 ' + state.eventCompleted + ' 份 · 最高 ' + state.maxCombo + '× 连击']
     ];
-    g.textAlign = 'left';
-    stats.forEach((line, i) => {
-      const y = 506 + i * 54;
-      g.fillStyle = '#132442';
-      g.fillRect(42, y, W - 84, 42);
-      g.strokeStyle = '#334155'; g.lineWidth = 2;
-      g.strokeRect(42, y, W - 84, 42);
-      g.fillStyle = '#f8fafc';
-      g.font = '800 18px "PingFang SC", sans-serif';
-      g.fillText(line, 60, y + 28);
+    stats.forEach((s, i) => {
+      const y = 504 + i * 62;
+      g.fillStyle = '#ffffff'; g.fillRect(42, y, W - 84, 50);
+      g.strokeStyle = '#1e1b2e'; g.lineWidth = 3; g.strokeRect(42, y, W - 84, 50);
+      g.textAlign = 'left';
+      g.font = '900 22px "PingFang SC", sans-serif'; g.fillStyle = '#1e1b2e';
+      g.fillText(s[0] + ' ' + s[1], 58, y + 32);
+      g.font = '700 16px "PingFang SC", sans-serif'; g.fillStyle = '#4a4458';
+      g.fillText(s[2], 250, y + 32);
     });
-
-    // Footer compliance note
-    g.textAlign = 'center';
-    g.fillStyle = '#94a3b8';
-    g.font = '700 14px "PingFang SC", sans-serif';
-    g.fillText('示例品牌互动战报 · 不收集个人信息 · 零外部依赖', W / 2, H - 36);
+    g.textAlign = 'center'; g.fillStyle = '#7a7288'; g.font = '700 14px "PingFang SC", sans-serif';
+    g.fillText('示例品牌互动战报 · 不收集个人信息 · 零外部依赖', W / 2, H - 26);
   }
 
-  /* ========================================================================
-     7. Update Loop
-     ======================================================================== */
+  /* ===== 7. 更新 ===== */
   function update(dt) {
-    // Animate title screen robots gently orbiting hub
+    state.t += dt;
     if (state.phase === 'title') {
-      state.elapsed += dt;
       state.robots.forEach((r, i) => {
-        r.bobPhase += dt * 4.5;
-        r.spinAngle = Math.sin(state.elapsed * 2 + i * 2) * 0.35;
-        const a = state.elapsed * 0.65 + (i / 3) * Math.PI * 2;
-        r.x = state.hub.x + Math.cos(a) * (state.isPortrait ? 34 : 46);
-        r.y = state.hub.y + Math.sin(a) * (state.isPortrait ? 22 : 24);
+        r.bobPhase += dt * 4;
+        const a = state.t * 0.6 + (i / 3) * Math.PI * 2;
+        r.x = state.hub.x + Math.cos(a) * (state.isPortrait ? 26 : 34);
+        r.y = state.hub.y + 14 + Math.sin(a) * 8;
       });
       return;
     }
     if (state.phase !== 'playing' || state.paused) return;
-
     state.elapsed += dt;
     state.timeLeft -= dt;
     state.battery = Math.max(84, 96 - (state.elapsed / CFG.roundSeconds) * 11);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 14);
     if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - dt);
+    if (state.timeLeft <= 0) { state.timeLeft = 0; syncHUD(); finishGame(); return; }
 
-    if (state.timeLeft <= 0) {
-      state.timeLeft = 0;
-      syncHUD();
-      finishGame();
-      return;
+    if (state.elapsed >= state.nextEventAt && state.eventLeft <= 0) {
+      startEvent();
+      state.nextEventAt += CFG.eventIntervalSec;
     }
-
-    // Trigger Outage every outageIntervalSec
-    if (state.elapsed >= state.nextOutageAt && state.outageLeft <= 0) {
-      state.outageLeft = CFG.outageDurationSec;
-      state.nextOutageAt += CFG.outageIntervalSec;
-      state.shake = 3.5;
-      SFX.outage();
-      showBanner('💥 全楼断网潮！', '云端电脑 404 冒黑烟 · 星湖本地 NPU 1.5× 照跑！', '#ef4444', 3.4);
-    }
-    if (state.outageLeft > 0) {
-      state.outageLeft = Math.max(0, state.outageLeft - dt);
-      // Billowing pixel black smoke & sparks from Cloud PC!
+    if (state.eventLeft > 0) {
+      state.eventLeft = Math.max(0, state.eventLeft - dt);
       state.smokeAcc += dt;
-      if (state.smokeAcc >= 0.14) {
+      if (state.smokeAcc >= 0.16) {
         state.smokeAcc = 0;
-        spawnParticles(state.cloudDesk.x + 2, state.cloudDesk.y - 12, ['#1e293b', '#475569', '#0f172a', '#f97316'], 2, 16, true);
+        if (state.eventType === 'fan') spawnParticles(state.npc.x + 4, state.npc.y - 16, ['#f4a58f', '#f8d3c4', '#ffffff'], 2, 14, 'steam');
+        else if (state.eventType === 'wifi') spawnParticles(state.npc.x, state.npc.y - 18, ['#94a3b8', '#cbd5e1'], 1, 10, 'smoke');
+        else spawnParticles(state.npc.x, state.npc.y - 14, ['#6b7280', '#9ca3af'], 1, 8, 'smoke');
       }
-    } else {
-      state.cloudProgress = (state.cloudProgress + dt * 0.12) % 1;
+      if (state.eventLeft <= 0) state.eventType = null;
     }
 
-    // Ultimate Mode: Black-Gold Dragon auto-clears tasks!
     if (state.ultLeft > 0) {
       state.ultLeft = Math.max(0, state.ultLeft - dt);
       state.desks.forEach(d => {
         if (d.task) {
           d.task.workDone += dt * 4.2;
           if (d.task.workDone >= d.task.workNeeded) {
-            const rb = state.robots.find(r => r.id === d.assignedRobotId) || null;
-            completeDeskTask(d, rb, true);
+            completeDeskTask(d, state.robots.find(r => r.id === d.assignedRobotId) || null, true);
           }
         }
       });
     }
 
-    // Spawn tasks dynamically
     state.spawnCooldown -= dt;
-    const activeCount = state.desks.filter(d => d.task).length;
+    const active = state.desks.filter(d => d.task).length;
     const targetMax = state.timeLeft <= CFG.rushLastSeconds ? 5 : (state.elapsed < 15 ? 3 : 4);
-    if (state.spawnCooldown <= 0 && activeCount < Math.min(targetMax, CFG.maxActiveTasks)) {
+    if (state.spawnCooldown <= 0 && active < Math.min(targetMax, CFG.maxActiveTasks)) {
       spawnTask();
       state.spawnCooldown = state.timeLeft <= CFG.rushLastSeconds ? 1.5 : (state.elapsed < 20 ? 2.5 : 2.0);
     }
 
-    // Update Desks
     state.desks.forEach(d => {
       if (d.popAnim > 0) d.popAnim = Math.max(0, d.popAnim - dt * 5);
       if (d.flash > 0) d.flash = Math.max(0, d.flash - dt * 3.5);
@@ -1452,579 +1069,503 @@ body { display: flex; flex-direction: column; }
             if (rb) { rb.state = 'returning'; rb.targetDeskId = null; }
             d.assignedRobotId = null;
           }
-          state.combo = 0;
-          state.missed += 1;
-          state.shake = 2.5;
+          state.combo = 0; state.missed += 1; state.shake = 2;
           SFX.miss();
-          addFloater(d.x, d.y - 14, '超时漏单!', '#f87171', 15);
+          addFloater(d.x, d.y - 14, '超时漏单!', '#ef6a5b', 14);
           renderRoster();
         }
       }
     });
 
-    // Update Robots
-    const isOut = state.outageLeft > 0;
+    const inEvent = state.eventLeft > 0;
+    const ult = state.ultLeft > 0;
     state.robots.forEach(r => {
-      r.bobPhase += dt * (r.state === 'moving' ? 14 : r.state === 'working' ? 18 : 5);
-      r.scaleX += (1 - r.scaleX) * Math.min(1, dt * 12);
-      r.scaleY += (1 - r.scaleY) * Math.min(1, dt * 12);
+      r.bobPhase += dt * (r.state === 'moving' ? 14 : r.state === 'working' ? 16 : 5);
       if (r.happyTimer > 0) r.happyTimer = Math.max(0, r.happyTimer - dt);
-
       if (r.state === 'moving') {
-        r.spinAngle += dt * 12;
-        const dx = r.tx - r.x, dy = r.ty - r.y;
-        const dist = Math.hypot(dx, dy);
-        const speed = isOut ? 175 : 145;
+        const dx = r.tx - r.x, dy = r.ty - r.y, dist = Math.hypot(dx, dy);
+        const speed = (inEvent ? 150 : 120) * (ult ? 1.6 : 1);
+        if (Math.abs(dx) > 0.5) r.face = dx > 0 ? 1 : -1;
         r.dustAcc += dt;
         if (r.dustAcc >= 0.05) {
           r.dustAcc = 0;
-          state.trails.push({ x: r.x, y: r.y + 3, color: isOut ? '#facc15' : r.light, life: 0.28, maxLife: 0.28 });
+          state.trails.push({ x: r.x, y: r.y + 2, color: ult ? '#f6c445' : (inEvent ? '#8fb6ff' : r.light), life: ult ? 0.45 : 0.28, maxLife: ult ? 0.45 : 0.28 });
         }
-        if (dist <= speed * dt + 2) {
-          r.x = r.tx; r.y = r.ty;
-          r.state = 'working';
-          r.scaleX = 1.2; r.scaleY = 0.82;
-          renderRoster();
-        } else {
-          r.x += (dx / dist) * speed * dt;
-          r.y += (dy / dist) * speed * dt;
-        }
+        if (dist <= speed * dt + 2) { r.x = r.tx; r.y = r.ty; r.state = 'working'; renderRoster(); }
+        else { r.x += dx / dist * speed * dt; r.y += dy / dist * speed * dt; }
       } else if (r.state === 'working') {
-        r.spinAngle = Math.sin(r.bobPhase) * 0.45;
         const d = state.desks[r.targetDeskId];
-        if (!d || !d.task) {
-          r.state = 'returning'; r.targetDeskId = null;
-          renderRoster();
-        } else {
+        if (!d || !d.task) { r.state = 'returning'; r.targetDeskId = null; renderRoster(); }
+        else {
           const isMatch = r.id === d.task.type;
-          const mult = (isMatch ? CFG.matchSpeedMult : 1.0) * (isOut ? CFG.outageSpeedBoost : 1.0);
-          d.task.workDone += dt * mult;
+          d.task.workDone += dt * (isMatch ? CFG.matchSpeedMult : 1) * (inEvent ? CFG.eventSpeedBoost : 1);
           r.tickAcc += dt;
-          if (r.tickAcc >= 0.16) {
-            r.tickAcc = 0;
-            SFX.tick();
-            spawnParticles(d.x, d.y - 8, [r.color, '#fde047'], 2, 22);
-          }
-          if (d.task.workDone >= d.task.workNeeded) {
-            completeDeskTask(d, r, false);
-          }
+          if (r.tickAcc >= 0.16) { r.tickAcc = 0; SFX.tick(); spawnParticles(d.x, d.y - 8, [r.color, '#f6c445'], 2, 22); }
+          if (d.task.workDone >= d.task.workNeeded) completeDeskTask(d, r, false);
         }
       } else if (r.state === 'returning') {
-        r.spinAngle *= 0.88;
-        const dx = r.homeX - r.x, dy = r.homeY - r.y;
-        const dist = Math.hypot(dx, dy);
-        const speed = 115;
-        if (dist <= speed * dt + 2) {
-          r.x = r.homeX; r.y = r.homeY;
-          r.state = 'idle';
-          renderRoster();
-        } else {
-          r.x += (dx / dist) * speed * dt;
-          r.y += (dy / dist) * speed * dt;
-        }
-      } else {
-        r.spinAngle = Math.sin(state.elapsed * 2.2 + r.bobPhase * 0.2) * 0.2;
+        const dx = r.homeX - r.x, dy = r.homeY - r.y, dist = Math.hypot(dx, dy);
+        if (Math.abs(dx) > 0.5) r.face = dx > 0 ? 1 : -1;
+        if (dist <= 110 * dt + 2) { r.x = r.homeX; r.y = r.homeY; r.state = 'idle'; renderRoster(); }
+        else { r.x += dx / dist * 110 * dt; r.y += dy / dist * 110 * dt; }
       }
     });
 
-    // Particles, trails, cracks, floaters
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
       p.life -= dt;
       if (p.life <= 0) { state.particles.splice(i, 1); continue; }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      if (!p.isSmoke) p.vy += 65 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (!p.kind) p.vy += 65 * dt;
     }
-    for (let i = state.trails.length - 1; i >= 0; i--) {
-      state.trails[i].life -= dt;
-      if (state.trails[i].life <= 0) state.trails.splice(i, 1);
-    }
-    for (let i = state.cracks.length - 1; i >= 0; i--) {
-      state.cracks[i].life -= dt;
-      if (state.cracks[i].life <= 0) state.cracks.splice(i, 1);
-    }
+    for (let i = state.trails.length - 1; i >= 0; i--) { state.trails[i].life -= dt; if (state.trails[i].life <= 0) state.trails.splice(i, 1); }
     for (let i = state.floaters.length - 1; i >= 0; i--) {
-      const f = state.floaters[i];
-      f.life -= dt;
-      f.y += f.vy * dt;
+      const f = state.floaters[i]; f.life -= dt; f.y += f.vy * dt;
       if (f.life <= 0) state.floaters.splice(i, 1);
     }
-
     syncHUD();
   }
 
-  /* ========================================================================
-     8. Render Pipeline: Chunky 2.5D Pixel World + Crisp High-DPI Chinese Overlay
-     ======================================================================== */
+  /* ===== 8. 渲染：等距像素办公室 ===== */
+  function quad(pts, fill, stroke) {
+    px.beginPath();
+    px.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) px.lineTo(pts[i].x, pts[i].y);
+    px.closePath();
+    if (fill) { px.fillStyle = fill; px.fill(); }
+    if (stroke) { px.strokeStyle = stroke; px.lineWidth = 1; px.stroke(); }
+  }
+  const up = (p, h) => ({ x: p.x, y: p.y - h });
+  const down = (p, h) => ({ x: p.x, y: p.y + h });
+
+  function drawRoom() {
+    const N = room.N, M = room.M, WH = room.wallH;
+    const B = iso(0, 0), Rt = iso(N, 0), L = iso(0, M), F = iso(N, M);
+    // 背景：温暖明亮的室内柔光
+    px.fillStyle = '#f8ecd8'; px.fillRect(0, 0, state.pw, state.ph);
+    px.fillStyle = '#f3e2c6';
+    for (let y = 0; y < state.ph; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < state.pw; x += 8) px.fillRect(x, y, 2, 2);
+
+    // 楼板切面（厚度）
+    quad([L, F, down(F, room.slab), down(L, room.slab)], '#c9a27a');
+    quad([F, Rt, down(Rt, room.slab), down(F, room.slab)], '#b08a64');
+    px.fillStyle = '#e8d3b4';
+    for (let k = 1; k < 3; k++) { // 木纹层线
+      px.beginPath(); px.moveTo(L.x, L.y + k * 4); px.lineTo(F.x, F.y + k * 4); px.lineTo(Rt.x, Rt.y + k * 4); px.strokeStyle = '#a8825c'; px.stroke();
+    }
+    quad([L, F, down(F, room.slab), down(L, room.slab)], null, INK);
+    quad([F, Rt, down(Rt, room.slab), down(F, room.slab)], null, INK);
+    px.fillStyle = INK; px.fillRect(Math.round(F.x), Math.round(F.y), 1, room.slab + 1);
+
+    // 两面后墙
+    quad([up(L, WH), up(B, WH), B, L], '#fbf1df');
+    quad([up(B, WH), up(Rt, WH), Rt, B], '#f3e4cc');
+    // 墙顶厚度
+    quad([up(L, WH), up(B, WH), up(up(B, WH), 3), up(up(L, WH), 3)], '#ffffff');
+    quad([up(B, WH), up(Rt, WH), up(up(Rt, WH), 3), up(up(B, WH), 3)], '#fffaf0');
+    // 踢脚线
+    quad([L, B, up(B, 5), up(L, 5)], '#d9a86c');
+    quad([B, Rt, up(Rt, 5), up(B, 5)], '#c9965c');
+
+    // 左后墙：超大落地窗（浅蓝白天 + 淡云）
+    const wA = 0.12 * M, wB = 0.86 * M;
+    const p1 = iso(0, wA), p2 = iso(0, wB);
+    const winTop = WH - 8, winBot = 9;
+    quad([up(p1, winTop), up(p2, winTop), up(p2, winBot), up(p1, winBot)], '#ffffff');
+    const inA = iso(0, wA + 0.25), inB = iso(0, wB - 0.25);
+    quad([up(inA, winTop - 2), up(inB, winTop - 2), up(inB, winBot + 2), up(inA, winBot + 2)], '#a9dcf7');
+    // 窗外淡云
+    px.fillStyle = '#f4fbff';
+    for (const [gg, hh, ww] of [[0.3, 0.72, 8], [0.62, 0.55, 10], [0.45, 0.36, 6]]) {
+      const c = iso(0, wA + (wB - wA) * gg);
+      const cy = c.y - winBot - (winTop - winBot) * hh + (c.x - inA.x) * 0; 
+      const yy = Math.round(iso(0, wA + (wB - wA) * gg).y - winBot - (winTop - winBot) * hh);
+      px.fillRect(Math.round(c.x) - (ww >> 1), yy, ww, 2);
+      px.fillRect(Math.round(c.x) - (ww >> 1) + 2, yy - 2, ww - 4, 2);
+    }
+    // 窗棂
+    px.strokeStyle = '#ffffff'; px.lineWidth = 2;
+    for (const f of [0.33, 0.66]) {
+      const c = iso(0, wA + (wB - wA) * f);
+      px.beginPath(); px.moveTo(c.x, c.y - winTop + 2); px.lineTo(c.x, c.y - winBot - 2); px.stroke();
+    }
+    const midL1 = iso(0, wA), midL2 = iso(0, wB);
+    px.beginPath(); px.moveTo(midL1.x, midL1.y - (winTop + winBot) / 2); px.lineTo(midL2.x, midL2.y - (winTop + winBot) / 2); px.stroke();
+    quad([up(p1, winTop), up(p2, winTop), up(p2, winBot), up(p1, winBot)], null, INK);
+
+    // 右后墙：白板、星湖轻薄本海报、时钟
+    const rAt = (f) => iso(N * f, 0);
+    // 白板
+    const b1 = rAt(0.08), b2 = rAt(0.40);
+    quad([up(b1, WH - 9), up(b2, WH - 9), up(b2, 17), up(b1, 17)], '#ffffff', INK);
+    px.strokeStyle = '#2f6fe0'; px.lineWidth = 1;
+    px.beginPath();
+    const bw = b2.x - b1.x;
+    px.moveTo(b1.x + 3, b1.y - 21 + 3 * 0.5);
+    px.lineTo(b1.x + bw * 0.35, b1.y - 27 + bw * 0.17);
+    px.lineTo(b1.x + bw * 0.6, b1.y - 24 + bw * 0.3);
+    px.lineTo(b1.x + bw * 0.9, b1.y - 34 + bw * 0.45);
+    px.stroke();
+    px.fillStyle = '#ef6a5b'; px.fillRect(Math.round(b1.x + 4), Math.round(b1.y - 36 + 2), 6, 1);
+    // 海报：银白轻薄本
+    const s1 = rAt(0.48), s2 = rAt(0.66);
+    quad([up(s1, WH - 8), up(s2, WH - 8), up(s2, 16), up(s1, 16)], '#dcecff', INK);
+    const sm = rAt(0.57);
+    px.fillStyle = '#eef2f7'; px.fillRect(Math.round(sm.x) - 6, Math.round(sm.y - 30), 12, 2);
+    px.fillStyle = '#c9d1dc'; px.fillRect(Math.round(sm.x) - 5, Math.round(sm.y - 36), 10, 6);
+    px.fillStyle = '#8fb6ff'; px.fillRect(Math.round(sm.x) - 4, Math.round(sm.y - 35), 8, 4);
+    px.fillStyle = '#2f6fe0'; px.fillRect(Math.round(s1.x) + 3, Math.round(s1.y - 22), Math.round(s2.x - s1.x) - 6, 2);
+    // 时钟
+    const ck = rAt(0.78);
+    const ccx = Math.round(ck.x), ccy = Math.round(ck.y - WH + 15);
+    px.fillStyle = INK; px.fillRect(ccx - 5, ccy - 5, 10, 10);
+    px.fillStyle = '#ffffff'; px.fillRect(ccx - 4, ccy - 4, 8, 8);
+    px.fillStyle = INK; px.fillRect(ccx, ccy - 3, 1, 3); px.fillRect(ccx, ccy, 3, 1);
+    // 书架（挂在右墙下方靠前处，用立体小架）
+    const sh1 = rAt(0.86), sh2 = rAt(0.98);
+    quad([up(sh1, 30), up(sh2, 30), up(sh2, 8), up(sh1, 8)], '#b9824f', INK);
+    const cols = ['#ef6a5b', '#f6c445', '#2f6fe0', '#2fae72', '#8b5cf6'];
+    for (let row = 0; row < 2; row++) {
+      for (let k = 0; k < 5; k++) {
+        const f = 0.875 + k * 0.022;
+        const c = rAt(f);
+        px.fillStyle = cols[(k + row) % cols.length];
+        px.fillRect(Math.round(c.x), Math.round(c.y - 19 + row * 10 + k * 0.5), 2, 7);
+      }
+    }
+
+    // 地板：原木拼板
+    for (let gx = 0; gx < N; gx++) for (let gy = 0; gy < M; gy++) {
+      const a = iso(gx, gy), b = iso(gx + 1, gy), c = iso(gx + 1, gy + 1), d = iso(gx, gy + 1);
+      const tone = (gx + Math.floor(gy / 2)) % 2 === 0 ? '#e6b67c' : '#dfaa6e';
+      quad([a, b, c, d], tone);
+      px.strokeStyle = '#cf9a60'; px.lineWidth = 1;
+      px.beginPath(); px.moveTo(a.x, a.y); px.lineTo(b.x, b.y); px.stroke();
+    }
+    // 浅蓝灰科技地毯区（中央矩形）
+    const c0 = N * 0.28, c1 = N * 0.74, d0 = M * 0.28, d1 = M * 0.76;
+    quad([iso(c0, d0), iso(c1, d0), iso(c1, d1), iso(c0, d1)], '#c3d3e2');
+    quad([iso(c0 + 0.3, d0 + 0.3), iso(c1 - 0.3, d0 + 0.3), iso(c1 - 0.3, d1 - 0.3), iso(c0 + 0.3, d1 - 0.3)], null, '#a9bccf');
+    // 阳光斜射光斑
+    px.globalAlpha = 0.38;
+    for (let k = 0; k < 3; k++) {
+      const gy0 = 1.2 + k * 2.6;
+      quad([iso(0.2, gy0), iso(3.6, gy0 + 0.6), iso(4.4, gy0 + 2.0), iso(0.8, gy0 + 1.4)], '#fff1b8');
+    }
+    px.globalAlpha = 1;
+    // 地板外轮廓
+    quad([B, Rt, F, L], null, INK);
+
+    // 网线：路由器 → 角落厚重本
+    px.strokeStyle = state.eventType === 'wifi' && state.eventLeft > 0 ? '#ef6a5b' : '#6b7280';
+    px.lineWidth = 1;
+    px.beginPath();
+    px.moveTo(state.router.x, state.router.y + 2);
+    const mx = (state.router.x + state.npc.x) / 2, my = Math.max(state.router.y, state.npc.y) + 8;
+    px.quadraticCurveTo(mx, my, state.npc.x + 8, state.npc.y + 2);
+    px.stroke();
+  }
+
+  const SS = () => state.isPortrait ? 1.3 : 1.22;
+  function shadow(x, y, rx) {
+    px.globalAlpha = 0.18; px.fillStyle = '#1e1b2e';
+    px.beginPath(); px.ellipse(Math.round(x), Math.round(y + 1), rx, Math.max(2, rx * 0.4), 0, 0, Math.PI * 2); px.fill();
+    px.globalAlpha = 1;
+  }
+
+  function drawNpcScreen() {
+    // 在 NPC 显示器上叠状态（屏幕区域大约在桌面上方）
+    const x = Math.round(state.npc.x), y = Math.round(state.npc.y);
+    const ev = state.eventLeft > 0 ? state.eventType : null;
+    if (ev === 'power') {
+      px.fillStyle = '#0d0f16'; px.fillRect(x - 6, y - 20, 12, 6);
+      px.fillStyle = '#ef4444'; px.fillRect(x - 2, y - 18, 4, 2);
+    } else if (ev === 'wifi') {
+      px.fillStyle = '#1d4ed8'; px.fillRect(x - 6, y - 20, 12, 6);
+      px.fillStyle = '#ffffff';
+      const k = Math.floor(state.t * 6) % 4;
+      for (let i = 0; i < k; i++) px.fillRect(x - 4 + i * 2, y - 17, 1, 1);
+    } else if (ev === 'fan') {
+      px.fillStyle = '#f97316'; px.fillRect(x - 6, y - 20, 12, 6);
+      px.fillStyle = '#fff7ed';
+      const k = Math.floor(state.t * 10) % 3;
+      px.fillRect(x - 3 + k * 2, y - 18, 2, 2);
+    }
+  }
+
   function renderPixelWorld() {
-    const W = state.pw, H = state.ph;
-    const a = state.arena;
-    const now = performance.now() * 0.001;
-    const isOut = state.outageLeft > 0;
-    const isUlt = state.ultLeft > 0;
+    px.imageSmoothingEnabled = false;
+    drawRoom();
+    const objs = [];
+    const add = (y, fn) => objs.push({ y, fn });
 
-    // 1. Deep night-blue sky background (ICE WHIPPER signature!)
-    px.fillStyle = isOut ? '#141326' : '#0f1c36';
-    px.fillRect(0, 0, W, H);
-
-    // Subtle radial speed lines during Ultimate (like s_16.jpg!)
-    if (isUlt) {
-      px.strokeStyle = 'rgba(250, 204, 21, 0.25)';
-      px.lineWidth = 1;
-      for (let i = 0; i < 20; i++) {
-        const ang = (i / 20) * Math.PI * 2 + now * 0.4;
-        px.beginPath();
-        px.moveTo(Math.round(a.cx + Math.cos(ang) * (a.rx * 0.7)), Math.round(a.cy + Math.sin(ang) * (a.ry * 0.7)));
-        px.lineTo(Math.round(a.cx + Math.cos(ang) * W), Math.round(a.cy + Math.sin(ang) * H));
-        px.stroke();
+    for (const p of state.props) {
+      add(p.y, () => {
+        shadow(p.x, p.y + 2, p.type.startsWith('bean') ? 8 : 6);
+        if (p.type === 'bean1') drawStack(SPRITES.bean('#f2a65a', '#f8c68c'), p.x, p.y - 3, { scale: SS() });
+        else if (p.type === 'bean2') drawStack(SPRITES.bean('#7fb3e6', '#a9cdf0'), p.x, p.y - 3, { scale: SS() });
+        else drawStack(SPRITES[p.type], p.x, p.y - 4, { scale: SS() });
+      });
+    }
+    add(state.router.y, () => {
+      drawStack(SPRITES.router, state.router.x, state.router.y - 3, { scale: SS() });
+      if (state.eventType === 'wifi' && state.eventLeft > 0 && Math.floor(state.t * 5) % 2 === 0) {
+        const x = Math.round(state.router.x), y = Math.round(state.router.y) - 12;
+        px.fillStyle = '#ef4444';
+        for (let k = 0; k < 5; k++) { px.fillRect(x - 2 + k, y - 2 + k, 1, 1); px.fillRect(x + 2 - k, y - 2 + k, 1, 1); }
       }
-    }
+    });
+    add(state.hub.y, () => {
+      shadow(state.hub.x, state.hub.y + 5, 18 * SS());
+      drawStack(SPRITES.island, state.hub.x, state.hub.y - 6, { scale: SS() });
+    });
+    state.desks.forEach((d, i) => {
+      // 椅子在桌子后方
+      add(d.y - 9, () => drawStack(SPRITES.chair, d.x + 11, d.y - 14, { scale: SS() }));
+      add(d.y, () => {
+        shadow(d.x, d.y + 4, 14 * SS());
+        const bob = d.task ? Math.sin(state.t * 5 + i) * 0.6 : 0;
+        drawStack(SPRITES.desks[i], d.x, d.y - 6, { bob, scale: SS() });
+        if (d.task) {
+          // 任务色小旗
+          const fx = Math.round(d.x - 13), fy = Math.round(d.y - 22);
+          px.fillStyle = INK; px.fillRect(fx, fy, 1, 9);
+          px.fillStyle = d.task.color; px.fillRect(fx + 1, fy, 5, 3);
+        }
+        if (d.flash > 0) {
+          px.globalAlpha = d.flash * 0.7; px.fillStyle = '#fff6c2';
+          px.fillRect(Math.round(d.x) - 14, Math.round(d.y) - 20, 28, 18);
+          px.globalAlpha = 1;
+        }
+        if (state.hoverDeskId === d.id && d.task && !d.assignedRobotId) {
+          px.strokeStyle = '#f6c445'; px.lineWidth = 1;
+          px.strokeRect(Math.round(d.x) - 16, Math.round(d.y) - 8, 32, 12);
+        }
+      });
+    });
+    add(state.npc.y, () => {
+      shadow(state.npc.x, state.npc.y + 3, 13);
+      drawStack(SPRITES.npcDesk, state.npc.x, state.npc.y - 6, { scale: SS() });
+      drawNpcScreen();
+      drawStack(SPRITES.npc, state.npc.x - 1, state.npc.y + 11, { scale: SS(), bob: Math.abs(Math.sin(state.t * (state.eventType === 'fan' && state.eventLeft > 0 ? 12 : 2))) * 1 });
+    });
 
-    // Twinkling pixel stars
-    for (const s of state.stars) {
-      const tw = 0.4 + 0.6 * Math.sin(now * s.speed + s.phase);
-      if (tw > 0.35) {
-        px.fillStyle = s.bright ? '#e2e8f0' : '#64748b';
-        px.fillRect(Math.round(s.u * W), Math.round(s.v * H), 1, 1);
-      }
-    }
-
-    // 2. Floating 2.5D Elliptical Diorama Platform with Thick Layered Sidewall!
-    // Drop shadow in void
-    pxEllipse(px, a.cx, a.cy + a.thick + 5, a.rx + 2, a.ry + 2, '#070d1a');
-    // Thick stepped 3D platform rim (bottom to top)
-    for (let z = a.thick; z >= 1; z--) {
-      const col = z > a.thick * 0.65 ? '#1b2b47' : (z > a.thick * 0.3 ? '#2c446b' : '#4a6a99');
-      pxEllipse(px, a.cx, a.cy + z, a.rx, a.ry, col);
-    }
-    // Outer white/cream rim deck + crisp dark outline
-    pxEllipse(px, a.cx, a.cy, a.rx, a.ry, '#e2edf8', INK);
-    // Bold coral-red track ring (directly echoing ICE WHIPPER s_08.jpg!)
-    pxEllipse(px, a.cx, a.cy, a.rx - 9, a.ry - 6, '#dc2626');
-    // Bright crisp arena studio floor
-    pxEllipse(px, a.cx, a.cy, a.rx - 12, a.ry - 8, isOut ? '#c2d8ee' : '#d6ebfc');
-    // Inner dashed orange safety ring (like s_08.jpg!)
-    const dashSteps = 36;
-    for (let i = 0; i < dashSteps; i++) {
-      if (i % 2 === 0) continue;
-      const a0 = (i / dashSteps) * Math.PI * 2;
-      const a1 = ((i + 0.7) / dashSteps) * Math.PI * 2;
-      px.strokeStyle = isOut ? '#f87171' : '#f97316';
-      px.lineWidth = 2;
-      px.beginPath();
-      px.moveTo(Math.round(a.cx + Math.cos(a0) * (a.rx - 18)), Math.round(a.cy + Math.sin(a0) * (a.ry - 12)));
-      px.lineTo(Math.round(a.cx + Math.cos(a1) * (a.rx - 18)), Math.round(a.cy + Math.sin(a1) * (a.ry - 12)));
-      px.stroke();
-    }
-    // Subtle concentric studio floor circles (like skate marks on ice!)
-    pxEllipse(px, a.cx, a.cy, Math.round(a.rx * 0.56), Math.round(a.ry * 0.56), null, 'rgba(255,255,255,0.65)');
-    pxEllipse(px, a.cx, a.cy, Math.round(a.rx * 0.25), Math.round(a.ry * 0.25), null, 'rgba(255,255,255,0.75)');
-
-    // Floor energy cracks (like CRACK! in s_08.jpg)
-    for (const cr of state.cracks) {
-      px.strokeStyle = 'rgba(30, 58, 138, ' + (0.55 * cr.life / cr.maxLife).toFixed(2) + ')';
-      px.lineWidth = 1;
-      for (const [x1, y1, x2, y2] of cr.segs) {
-        px.beginPath(); px.moveTo(Math.round(x1), Math.round(y1)); px.lineTo(Math.round(x2), Math.round(y2)); px.stroke();
-      }
-    }
-
-    // Dash trails on floor
     for (const tr of state.trails) {
-      px.fillStyle = tr.color;
-      px.fillRect(Math.round(tr.x) - 1, Math.round(tr.y) - 1, 3, 2);
+      add(tr.y - 0.5, () => {
+        px.globalAlpha = (tr.life / tr.maxLife) * 0.8;
+        px.fillStyle = tr.color;
+        px.fillRect(Math.round(tr.x) - 2, Math.round(tr.y), 4, 2);
+        px.globalAlpha = 1;
+      });
     }
 
-    // Drag preview dashed line on floor
+    const ult = state.ultLeft > 0;
+    state.robots.forEach(r => {
+      add(r.y, () => {
+        const bob = Math.abs(Math.sin(r.bobPhase)) * (r.state === 'idle' ? 1 : 2);
+        if (ult) {
+          // 疾风残影分身
+          for (let k = 3; k >= 1; k--) {
+            drawStack(SPRITES.mates[r.id], r.x - r.face * k * 5, r.y + k * 1, { alpha: 0.28 - k * 0.06, bob, scale: SS() });
+          }
+        }
+        shadow(r.x, r.y + 3, 7 * SS());
+        drawStack(SPRITES.mates[r.id], r.x, r.y - 7, { bob: bob + (r.happyTimer > 0 ? 3 : 0), scale: SS() });
+        if (ult || (state.eventLeft > 0)) {
+          // 头顶小光点：冲刺暖金 / 突发事件稳稳蓝
+          px.fillStyle = ult ? '#f6c445' : '#8fb6ff';
+          const yy = Math.round(r.y - 26 - bob);
+          px.fillRect(Math.round(r.x) - 3, yy, 2, 2); px.fillRect(Math.round(r.x) + 2, yy, 2, 2); px.fillRect(Math.round(r.x), yy - 2, 1, 1);
+        }
+        if (state.selectedRobotId === r.id) {
+          px.strokeStyle = '#f6c445'; px.lineWidth = 1;
+          px.strokeRect(Math.round(r.x) - 9, Math.round(r.y) - 3, 18, 6);
+        }
+      });
+    });
+
     if (state.dragging) {
-      const rb = state.robots.find(r => r.id === state.dragging.robotId);
-      if (rb) {
-        px.strokeStyle = '#facc15';
-        px.lineWidth = 1;
-        px.setLineDash([3, 3]);
-        px.beginPath();
-        px.moveTo(Math.round(rb.x), Math.round(rb.y));
-        px.lineTo(Math.round(state.dragging.x), Math.round(state.dragging.y));
-        px.stroke();
-        px.setLineDash([]);
-      }
+      const r = state.robots.find(q => q.id === state.dragging.robotId);
+      if (r) add(9999, () => drawStack(SPRITES.mates[r.id], state.dragging.x, state.dragging.y - 8, { alpha: 0.9, bob: 3, scale: SS() }));
     }
 
-    // 3. Collect all 2.5D entities for strict Y-Sort (Painter's Algorithm!)
-    const drawList = [];
-
-    // Perimeter props (stalls, pines, lamps, fences)
-    for (const pr of state.props) {
-      drawList.push({
-        y: pr.y,
-        draw: () => {
-          pxEllipse(px, pr.x, pr.y + 2, pr.type === 'stall' ? 11 : 7, 3, 'rgba(15,23,42,0.28)');
-          if (pr.type === 'lamp') {
-            pxEllipse(px, pr.x, pr.y + 2, 12, 6, 'rgba(250,204,21,0.18)');
-          }
-          drawStack(SPRITES[pr.type], pr.x, pr.y, { zStep: 1, angle: pr.angle || 0 });
-        }
-      });
+    // 冲刺：蓝白/暖金疾风线
+    if (ult) {
+      px.globalAlpha = 0.55;
+      for (let k = 0; k < 10; k++) {
+        const yy = (k * 23 + Math.floor(state.t * 90)) % state.ph;
+        const xx = (k * 47 + Math.floor(state.t * 160)) % state.pw;
+        px.fillStyle = k % 2 ? '#8fb6ff' : '#f6c445';
+        px.fillRect(xx, yy, 7, 1);
+      }
+      px.globalAlpha = 1;
     }
 
-    // Wi-Fi Router Tower
-    drawList.push({
-      y: state.router.y,
-      draw: () => {
-        pxEllipse(px, state.router.x, state.router.y + 2, 7, 3, 'rgba(15,23,42,0.3)');
-        const blink = isOut && Math.floor(now * 8) % 2 === 0;
-        drawStack(isOut ? SPRITES.routerDead : SPRITES.routerOk, state.router.x, state.router.y, { zStep: 1 });
-        if (blink) {
-          pxEllipse(px, state.router.x, state.router.y - 6, 8, 5, null, '#ef4444');
-        }
-      }
-    });
-
-    // Central Star Lake NPU Core Pedestal
-    drawList.push({
-      y: state.hub.y,
-      draw: () => {
-        const pulse = 1 + Math.sin(now * 4) * 0.08;
-        const ringCol = state.energy >= 100 || isUlt ? '#facc15' : (isOut ? '#38bdf8' : '#60a5fa');
-        pxEllipse(px, state.hub.x, state.hub.y + 3, Math.round(16 * pulse), Math.round(9 * pulse), null, ringCol);
-        pxEllipse(px, state.hub.x, state.hub.y + 3, 12, 6, 'rgba(14,165,233,0.22)');
-        drawStack(SPRITES.npuCore, state.hub.x, state.hub.y, {
-          zStep: 1,
-          angle: now * (isUlt ? 3.5 : 0.9),
-          bob: Math.sin(now * 3.5) * 1.2
-        });
-      }
-    });
-
-    // 5 Workstations (Desks)
-    for (const d of state.desks) {
-      drawList.push({
-        y: d.y,
-        draw: () => {
-          const isHover = state.hoverDeskId === d.id || (state.dragging && state.dragging.hoverDeskId === d.id);
-          // Floor shadow
-          pxEllipse(px, d.x, d.y + 4, 16, 7, 'rgba(15,23,42,0.24)');
-          // Active target / hover yellow pixel ring (like ICE WHIPPER s_01.jpg!)
-          if (d.task) {
-            const ringColor = isHover ? '#facc15' : d.task.color;
-            pxEllipse(px, d.x, d.y + 4, isHover ? 20 : 18, isHover ? 9 : 8, null, ringColor);
-          }
-          const sp = !d.task ? SPRITES.deskIdle
-            : d.task.type === 'blue' ? SPRITES.deskBlue
-            : d.task.type === 'orange' ? SPRITES.deskOrange
-            : SPRITES.deskGreen;
-          drawStack(sp, d.x, d.y, {
-            zStep: 1,
-            bob: d.popAnim * 4
-          });
-          // Ultimate golden pillar beam on active desk (like s_17.jpg!)
-          if (isUlt && d.task) {
-            px.fillStyle = 'rgba(250, 204, 21, 0.35)';
-            px.fillRect(Math.round(d.x) - 6, 0, 12, Math.round(d.y));
-            px.fillStyle = 'rgba(255, 255, 255, 0.65)';
-            px.fillRect(Math.round(d.x) - 2, 0, 4, Math.round(d.y));
-          }
-        }
-      });
-    }
-
-    // Corner Cloud PC (NPC) — 404 & Smoking during Outage!
-    drawList.push({
-      y: state.cloudDesk.y,
-      draw: () => {
-        const cd = state.cloudDesk;
-        pxEllipse(px, cd.x, cd.y + 4, 16, 7, 'rgba(15,23,42,0.28)');
-        if (isOut) {
-          pxEllipse(px, cd.x, cd.y + 4, 19, 9, null, '#ef4444');
-        }
-        drawStack(isOut ? SPRITES.cloudDead : SPRITES.cloudOk, cd.x, cd.y, {
-          zStep: 1,
-          bob: isOut ? Math.sin(now * 28) * 0.8 : 0
-        });
-      }
-    });
-
-    // 3 Sprite-Stacked Robots
-    for (const r of state.robots) {
-      drawList.push({
-        y: r.y,
-        draw: () => {
-          const isSel = state.selectedRobotId === r.id || (state.dragging && state.dragging.robotId === r.id);
-          // Ground ring (green/yellow like s_01.jpg & s_08.jpg!)
-          pxEllipse(px, r.x, r.y + 3, 9, 4, 'rgba(15,23,42,0.32)');
-          pxEllipse(px, r.x, r.y + 3, isSel ? 12 : 10, isSel ? 6 : 5, null, isOut ? '#facc15' : (isSel ? '#4ade80' : r.light));
-          const bob = Math.abs(Math.sin(r.bobPhase)) * (r.state === 'moving' ? 3 : 1.5);
-          drawStack(SPRITES.robots[r.id], r.x, r.y, {
-            zStep: 1,
-            angle: r.spinAngle,
-            bob,
-            scaleX: r.scaleX,
-            scaleY: r.scaleY
-          });
-        }
-      });
-    }
-
-    // Black-Gold Energy Dragon coiling around the platform during Ultimate (s_16.jpg & s_17.jpg!)
-    if (isUlt) {
-      const segs = 24;
-      const baseAng = now * 3.2;
-      for (let i = segs; i >= 0; i--) {
-        const ang = baseAng - i * 0.115;
-        const radScale = 0.72 + Math.sin(now * 5 + i * 0.4) * 0.08;
-        const dx = a.cx + Math.cos(ang) * a.rx * radScale;
-        const dy = a.cy + Math.sin(ang) * a.ry * radScale;
-        const dz = 12 + Math.sin(now * 8 - i * 0.5) * 6;
-        drawList.push({
-          y: dy,
-          draw: () => {
-            pxEllipse(px, dx, dy + 6, i === 0 ? 9 : 6, 3, 'rgba(0,0,0,0.28)');
-            drawStack(i === 0 ? SPRITES.dragonHead : SPRITES.dragonSeg, dx, dy, {
-              zStep: 1,
-              bob: dz,
-              angle: ang
-            });
-          }
-        });
-      }
-    }
-
-    // Strict Y-Sort!
-    drawList.sort((a, b) => a.y - b.y);
-    for (const item of drawList) item.draw();
-
-    // 4. Pixel Particles (sparks, confetti, cloud PC black smoke)
     for (const p of state.particles) {
-      const s = Math.max(1, Math.round(p.size * (p.life / p.maxLife)));
-      px.fillStyle = p.color;
-      px.fillRect(Math.round(p.x - s / 2), Math.round(p.y - s / 2), s, s);
+      add(p.y + 40, () => {
+        px.globalAlpha = Math.min(1, p.life / (p.maxLife * 0.5));
+        px.fillStyle = p.color;
+        const s = Math.max(1, Math.round(p.size));
+        px.fillRect(Math.round(p.x), Math.round(p.y), s, s);
+        px.globalAlpha = 1;
+      });
     }
+
+    objs.sort((a, b) => a.y - b.y);
+    for (const o of objs) o.fn();
   }
 
-  /* Helper for crisp outlined arcade text on high-DPI overlay */
-  function drawOutlinedText(text, x, y, font, fill, stroke, lineW) {
-    ctx.font = font;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = lineW || 4;
-    ctx.strokeStyle = stroke || '#090e1a';
+  function outlined(text, x, y, font, fill, stroke, lw) {
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.lineWidth = lw || 4; ctx.strokeStyle = stroke || '#fffaf1';
     ctx.strokeText(text, x, y);
-    ctx.fillStyle = fill || '#ffffff';
-    ctx.fillText(text, x, y);
+    ctx.fillStyle = fill || '#1e1b2e'; ctx.fillText(text, x, y);
   }
-
-  function drawSkewPill(x, y, text, bg, fg, fontSize) {
-    ctx.save();
-    ctx.font = 'italic 900 ' + (fontSize || 12) + 'px "PingFang SC", sans-serif';
-    const tw = ctx.measureText(text).width;
-    const pw = tw + 18, ph = (fontSize || 12) + 8;
-    ctx.translate(x, y);
-    ctx.transform(1, 0, -0.22, 1, 0, 0);
-    ctx.fillStyle = '#090e1a';
-    ctx.fillRect(-pw / 2 + 2, -ph / 2 + 2, pw, ph);
-    ctx.fillStyle = bg;
-    ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
-    ctx.strokeStyle = '#090e1a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
-    ctx.transform(1, 0, 0.22, 1, 0, 0);
-    ctx.fillStyle = fg;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 0, 0.5);
-    ctx.restore();
+  function pill(x, y, text, bg, fg, fs) {
+    ctx.font = '900 ' + (fs || 12) + 'px "PingFang SC", sans-serif';
+    const tw = ctx.measureText(text).width, pw = tw + 18, ph = (fs || 12) + 9;
+    ctx.fillStyle = '#1e1b2e'; ctx.fillRect(x - pw / 2 + 2, y - ph / 2 + 2, pw, ph);
+    ctx.fillStyle = bg; ctx.fillRect(x - pw / 2, y - ph / 2, pw, ph);
+    ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2; ctx.strokeRect(x - pw / 2, y - ph / 2, pw, ph);
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+    return { pw, ph };
   }
 
   function render() {
     renderPixelWorld();
-
     const rect = stageWrap.getBoundingClientRect();
     const cw = rect.width, ch = rect.height;
     ctx.clearRect(0, 0, cw, ch);
-    ctx.fillStyle = '#0a1224';
-    ctx.fillRect(0, 0, cw, ch);
-
-    // Camera shake
-    const shX = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2.5 : 0;
-    const shY = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2.5 : 0;
-
-    // Blit chunky pixel world with imageSmoothingEnabled = false!
+    ctx.fillStyle = '#f7ecd9'; ctx.fillRect(0, 0, cw, ch);
+    const shX = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2 : 0;
+    const shY = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2 : 0;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(
-      pxCanvas,
-      Math.round(state.ox + shX),
-      Math.round(state.oy + shY),
-      Math.round(state.pw * state.scale),
-      Math.round(state.ph * state.scale)
-    );
+    ctx.drawImage(pxCanvas, Math.round(state.ox + shX), Math.round(state.oy + shY), Math.round(state.pw * state.scale), Math.round(state.ph * state.scale));
     ctx.restore();
-
     if (state.phase === 'title') return;
 
-    const isOut = state.outageLeft > 0;
-    const isUlt = state.ultLeft > 0;
+    const inEvent = state.eventLeft > 0;
+    const ult = state.ultLeft > 0;
+    const small = state.isPortrait;
+    const topLabel = ult ? '🏃 准点下班冲刺 · 轻薄全开'
+      : inEvent ? (CFG.events[state.eventType].icon + ' ' + CFG.events[state.eventType].name + ' · ' + Math.ceil(state.eventLeft) + 's · 轻薄本 1.5×')
+      : ('上班中 · 安静办公 · 轻薄本电量 ' + Math.round(state.battery) + '%');
+    pill(cw / 2, Math.max(16, state.oy + 12), topLabel, inEvent && !ult ? '#ef6a5b' : (ult ? '#2f6fe0' : '#fffaf1'), (inEvent && !ult) || ult ? '#ffffff' : '#1e1b2e', small ? 11 : 12.5);
 
-    // Top Arena Stage Pill (like "ROUND 2 / 3" in s_08.jpg!)
-    const topLabel = isUlt ? '🐉 NPU OVERDRIVE · 全员狂飙'
-      : isOut ? ('💥 全楼断网潮 · ' + Math.ceil(state.outageLeft) + 's · 本地 1.5×')
-      : ('ROUND · 本地 NPU 22dB 静音运转 · 电量 ' + Math.round(state.battery) + '%');
-    drawSkewPill(cw / 2, Math.max(18, state.oy + 10), topLabel, isOut ? '#ef4444' : '#facc15', isOut ? '#ffffff' : '#090e1a', state.isPortrait ? 11 : 12.5);
-
-    // Crisp Chinese labels & task bubbles over desks!
     for (const d of state.desks) {
       const sp = pxToScreen(d.x, d.y);
+      const lab = pxToScreen(d.x, d.y + 9);
       if (!d.task) {
-        drawOutlinedText(d.label, sp.x, sp.y + 18 * (state.scale / 3), '800 11px "PingFang SC", sans-serif', '#cbd5e1', '#090e1a', 3);
+        outlined(d.label, lab.x, lab.y + 6, '800 ' + (small ? 10 : 11) + 'px "PingFang SC", sans-serif', d.hue, '#fffaf1', 3);
         continue;
       }
+      outlined(d.label, lab.x, lab.y + 6, '800 ' + (small ? 10 : 11) + 'px "PingFang SC", sans-serif', d.hue, '#fffaf1', 3);
       const t = d.task;
-      const bw = state.isPortrait ? 88 : 104;
-      const bh = 36;
-      const bx = sp.x - bw / 2;
-      const by = sp.y - (state.isPortrait ? 50 : 66) - (d.popAnim * 8);
+      const bw = small ? 80 : 100, bh = 34;
+      const bx = Math.max(4, Math.min(cw - bw - 4, sp.x - bw / 2));
+      const by = sp.y - (small ? 64 : 66) - d.popAnim * 8;
+      ctx.fillStyle = '#1e1b2e'; ctx.fillRect(bx + 2, by + 2, bw, bh);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = t.color; ctx.fillRect(bx, by, 6, bh);
+      ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = '#1e1b2e'; ctx.font = '900 ' + (small ? 11 : 12) + 'px "PingFang SC", sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(t.title, bx + 11, by + 12);
+      const pctTime = Math.max(0, t.timeLeft / t.maxTime), pctWork = Math.min(1, t.workDone / t.workNeeded);
+      const barX = bx + 11, barW = bw - 17;
+      ctx.fillStyle = '#e6e1d6'; ctx.fillRect(barX, by + 23, barW, 6);
+      if (pctWork > 0) { ctx.fillStyle = '#2fae72'; ctx.fillRect(barX, by + 23, Math.round(barW * pctWork), 6); }
+      else { ctx.fillStyle = pctTime < 0.32 ? '#ef6a5b' : '#f0b429'; ctx.fillRect(barX, by + 23, Math.round(barW * pctTime), 6); }
 
-      // Crisp pixel-bordered bubble
-      ctx.fillStyle = '#090e1a';
-      ctx.fillRect(bx + 3, by + 3, bw, bh);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.fillStyle = t.color;
-      ctx.fillRect(bx, by, 7, bh);
-      ctx.strokeStyle = '#090e1a';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(bx, by, bw, bh);
-
-      // Task title
-      ctx.fillStyle = '#090e1a';
-      ctx.font = '900 ' + (state.isPortrait ? 11 : 12) + 'px "PingFang SC", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(t.title, bx + 12, by + 13);
-
-      // Time bar (top-right) & Work progress bar (bottom)
-      const pctTime = Math.max(0, t.timeLeft / t.maxTime);
-      const pctWork = Math.min(1, t.workDone / t.workNeeded);
-      const barX = bx + 12, barW = bw - 18;
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(barX, by + 24, barW, 6);
-      if (pctWork > 0) {
-        ctx.fillStyle = '#10b981';
-        ctx.fillRect(barX, by + 24, Math.round(barW * pctWork), 6);
-      } else {
-        ctx.fillStyle = pctTime < 0.32 ? '#ef4444' : '#f59e0b';
-        ctx.fillRect(barX, by + 24, Math.round(barW * pctTime), 6);
-      }
-
-      // First-time onboarding pointer on first task
       if (!state.firstTaskDone && !d.assignedRobotId && d.id === state.desks.find(x => x.task)?.id) {
-        const bounce = Math.sin(performance.now() * 0.008) * 4;
-        drawSkewPill(sp.x, by - 14 + bounce, '👆 点我派单!', '#facc15', '#090e1a', 11);
+        pill(sp.x, by - 14 + Math.sin(performance.now() * 0.008) * 3, '👆 点我派单!', '#f6c445', '#1e1b2e', 11);
       }
-
-      // Drag match preview pill
       if (state.dragging && state.dragging.hoverDeskId === d.id) {
-        const isMatch = state.dragging.robotId === t.type;
-        drawSkewPill(sp.x, by - 14, isMatch ? '🎯 专长 2×!' : '可支援 1×', isMatch ? '#fde047' : '#e2e8f0', '#090e1a', 11);
+        const m = state.dragging.robotId === t.type;
+        pill(sp.x, by - 14, m ? '🎯 专长 2×!' : '可支援 1×', m ? '#f6c445' : '#e8f0ff', '#1e1b2e', 11);
       }
     }
 
-    // Cloud PC (NPC) crisp status callout
-    const cdp = pxToScreen(state.cloudDesk.x, state.cloudDesk.y);
-    if (isOut) {
-      drawSkewPill(cdp.x, cdp.y - 36, '⏳ 断网 404 冒烟中!', '#ef4444', '#ffffff', 11);
+    // 角落 NPC 标注
+    const np = pxToScreen(state.npc.x, state.npc.y);
+    if (inEvent) {
+      const bob = Math.sin(performance.now() * 0.01) * 2;
+      pill(Math.min(cw - 60, np.x), np.y - (small ? 46 : 54) + bob, CFG.events[state.eventType].npc, '#ef6a5b', '#ffffff', small ? 10 : 11);
     }
-    drawOutlinedText('普通云端电脑(NPC)', cdp.x, cdp.y + 20, '800 11px "PingFang SC", sans-serif', isOut ? '#fca5a5' : '#94a3b8', '#090e1a', 3);
+    outlined('普通厚重本同事(NPC)', np.x, np.y + (small ? 22 : 26), '800 ' + (small ? 10 : 11) + 'px "PingFang SC", sans-serif', inEvent ? '#c2410c' : '#6b5a48', '#fffaf1', 3);
 
-    // Robot crisp nameplates (like "Dazhuang" / "Doubao" / "▼ YOU" in s_08.jpg!)
     for (const r of state.robots) {
       const rp = pxToScreen(r.x, r.y);
-      const isSel = state.selectedRobotId === r.id;
-      const lbl = isSel ? ('▼ ' + r.name) : r.name;
-      drawOutlinedText(lbl, rp.x, rp.y - 28, '900 11.5px "PingFang SC", sans-serif', isSel ? '#4ade80' : '#ffffff', '#090e1a', 3.5);
+      const sel = state.selectedRobotId === r.id;
+      outlined(sel ? '▼ ' + r.name : r.name, rp.x, rp.y - (small ? 24 : 28), '900 ' + (small ? 11 : 12) + 'px "PingFang SC", sans-serif', sel ? '#b7791f' : r.color, '#fffaf1', 3.5);
     }
 
-    // Floating arcade callouts ("2× MATCH!", "断网照跑 +300")
     for (const f of state.floaters) {
       const fp = pxToScreen(f.x, f.y);
       ctx.save();
       ctx.globalAlpha = Math.min(1, f.life / (f.maxLife * 0.45));
-      drawOutlinedText(f.text, fp.x, fp.y, 'italic 900 ' + f.size + 'px "PingFang SC", sans-serif', f.color, '#090e1a', 4.5);
+      outlined(f.text, fp.x, fp.y, '900 ' + f.size + 'px "PingFang SC", sans-serif', f.color, '#fffaf1', 4);
       ctx.restore();
     }
 
-    // Full-width ICE WHIPPER Cinematic Banner (like "BLACK-GOLD DRAGON DESCENDS!" in s_16.jpg!)
+    // 低位横幅（不遮工位）
     if (state.bannerTimer > 0) {
-      const alpha = Math.min(1, state.bannerTimer * 1.8);
       ctx.save();
-      ctx.globalAlpha = alpha;
-      const by = ch * 0.87;
-      const bh = 54;
-      ctx.fillStyle = 'rgba(9, 14, 26, 0.9)';
-      ctx.fillRect(0, by - bh / 2, cw, bh);
-      ctx.fillStyle = state.bannerColor;
-      ctx.fillRect(0, by - bh / 2, cw, 3);
-      ctx.fillRect(0, by + bh / 2 - 3, cw, 3);
-      drawOutlinedText(state.bannerText, cw / 2, by - 8, 'italic 900 18px "PingFang SC", sans-serif', '#fde047', '#090e1a', 4);
-      if (state.bannerSub) {
-        drawOutlinedText(state.bannerSub, cw / 2, by + 13, '800 12px "PingFang SC", sans-serif', '#e2e8f0', '#090e1a', 3);
-      }
+      ctx.globalAlpha = Math.min(1, state.bannerTimer * 1.8);
+      const bh = small ? 46 : 50;
+      const by = ch - bh / 2 - 6;
+      const bw = Math.min(cw - 16, 640);
+      const bx = (cw - bw) / 2;
+      ctx.fillStyle = '#1e1b2e'; ctx.fillRect(bx + 3, by - bh / 2 + 3, bw, bh);
+      ctx.fillStyle = '#fffaf1'; ctx.fillRect(bx, by - bh / 2, bw, bh);
+      ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2; ctx.strokeRect(bx, by - bh / 2, bw, bh);
+      ctx.fillStyle = state.bannerColor; ctx.fillRect(bx, by - bh / 2, 6, bh);
+      outlined(state.bannerText, cw / 2, by - 8, '900 ' + (small ? 15 : 17) + 'px "PingFang SC", sans-serif', '#23407f', '#fffaf1', 0.1);
+      if (state.bannerSub) outlined(state.bannerSub, cw / 2, by + 12, '800 ' + (small ? 10.5 : 12) + 'px "PingFang SC", sans-serif', '#4a4458', '#fffaf1', 0.1);
       ctx.restore();
     }
   }
 
-  /* ========================================================================
-     9. Accurate Pointer Hit-Testing (Tap Desk / Drag Robot)
-     ======================================================================== */
-  function findDeskAt(pxX, pxY) {
-    for (const d of state.desks) {
-      if (Math.abs(pxX - d.x) <= 24 && pxY >= d.y - 26 && pxY <= d.y + 18) return d;
-    }
+  /* ===== 9. 交互 ===== */
+  function findDeskAt(x, y) {
+    for (const d of state.desks) if (Math.abs(x - d.x) <= 22 && y >= d.y - 30 && y <= d.y + 16) return d;
     return null;
   }
-  function findRobotAt(pxX, pxY) {
-    for (const r of state.robots) {
-      if (Math.hypot(pxX - r.x, pxY - r.y) <= 18) return r;
-    }
+  function findMateAt(x, y) {
+    for (const r of state.robots) if (Math.hypot(x - r.x, y - (r.y - 8)) <= 16) return r;
     return null;
   }
-
   canvas.addEventListener('pointerdown', (e) => {
     if (state.phase !== 'playing' || state.paused) return;
     canvas.setPointerCapture(e.pointerId);
     const p = clientToPx(e.clientX, e.clientY);
-    const rb = findRobotAt(p.x, p.y);
+    const rb = findMateAt(p.x, p.y);
     if (rb && (rb.state === 'idle' || rb.state === 'returning')) {
       state.dragging = { robotId: rb.id, x: p.x, y: p.y, hoverDeskId: null };
       state.selectedRobotId = rb.id;
-      SFX.pop();
-      renderRoster();
+      SFX.pop(); renderRoster();
       return;
     }
     const dk = findDeskAt(p.x, p.y);
     if (dk && dk.task) smartDispatchDesk(dk);
   });
-
   canvas.addEventListener('pointermove', (e) => {
     const p = clientToPx(e.clientX, e.clientY);
     const dk = findDeskAt(p.x, p.y);
     state.hoverDeskId = dk ? dk.id : null;
-    if (state.dragging) {
-      state.dragging.x = p.x;
-      state.dragging.y = p.y;
-      state.dragging.hoverDeskId = dk && dk.task ? dk.id : null;
-    }
+    if (state.dragging) { state.dragging.x = p.x; state.dragging.y = p.y; state.dragging.hoverDeskId = dk && dk.task ? dk.id : null; }
   });
-
   function endDrag(e) {
     if (!state.dragging) return;
     const p = clientToPx(e.clientX, e.clientY);
     const dk = findDeskAt(p.x, p.y);
     const rb = state.robots.find(r => r.id === state.dragging.robotId);
     state.dragging = null;
-    if (rb && dk && dk.task) dispatchRobotToDesk(rb, dk);
+    if (rb && dk && dk.task) dispatchMateToDesk(rb, dk);
+    else state.selectedRobotId = null;
+    renderRoster();
   }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', () => { state.dragging = null; });
@@ -2032,19 +1573,16 @@ body { display: flex; flex-direction: column; }
   document.getElementById('btnStart').addEventListener('click', startGame);
   document.getElementById('btnReplay').addEventListener('click', startGame);
   btnUlt.addEventListener('click', triggerUltimate);
-
   function openSell() { state.paused = true; sellOverlay.classList.remove('hidden'); }
   function closeSell() { sellOverlay.classList.add('hidden'); state.paused = false; }
   document.getElementById('btnSell').addEventListener('click', openSell);
   document.getElementById('btnResSell').addEventListener('click', openSell);
   document.getElementById('btnCloseSell').addEventListener('click', closeSell);
   document.getElementById('btnCloseSell2').addEventListener('click', closeSell);
-
   document.getElementById('btnSaveBadge').addEventListener('click', () => {
-    const bc = document.getElementById('badgeCanvas');
     const a = document.createElement('a');
     a.download = 'xingrui-office-badge.png';
-    a.href = bc.toDataURL('image/png');
+    a.href = document.getElementById('badgeCanvas').toDataURL('image/png');
     a.click();
   });
   document.getElementById('btnDemoDraw').addEventListener('click', () => {
@@ -2054,41 +1592,31 @@ body { display: flex; flex-direction: column; }
     SFX.ultimate();
   });
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' && state.phase === 'playing' && !state.paused) {
-      e.preventDefault();
-      triggerUltimate();
-    }
+    if (e.code === 'Space' && state.phase === 'playing' && !state.paused) { e.preventDefault(); triggerUltimate(); }
   });
 
-  /* Automated QA Test Hooks */
   window.__OFFICE_TEST__ = {
     getState: () => ({
-      phase: state.phase, score: state.score, combo: state.combo,
-      completed: state.completed, outageLeft: state.outageLeft,
-      energy: state.energy, ultLeft: state.ultLeft,
+      phase: state.phase, score: state.score, combo: state.combo, completed: state.completed,
+      eventType: state.eventType, eventLeft: state.eventLeft, energy: state.energy, ultLeft: state.ultLeft,
       activeTasks: state.desks.filter(d => d.task).map(d => ({ id: d.id, x: d.x, y: d.y, type: d.task.type, assigned: d.assignedRobotId })),
       robots: state.robots.map(r => ({ id: r.id, state: r.state, x: r.x, y: r.y })),
       scale: state.scale, ox: state.ox, oy: state.oy, pw: state.pw, ph: state.ph
     }),
-    forceOutage: () => {
-      state.outageLeft = CFG.outageDurationSec;
-      showBanner('💥 全楼断网潮！', '云端电脑 404 冒黑烟 · 星湖本地 NPU 1.5× 照跑！', '#ef4444', 3.6);
-    },
+    forceEvent: (type) => startEvent(type),
     fillEnergy: () => { state.energy = 100; syncHUD(); },
-    finishNow: () => { finishGame(); }
+    finishNow: () => finishGame()
   };
 
-  initRobots();
+  initMates();
   resizeCanvas();
   renderRoster();
   window.addEventListener('resize', resizeCanvas);
-
   let lastTs = performance.now();
   function frame(ts) {
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
     lastTs = ts;
-    update(dt);
-    render();
+    update(dt); render();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
