@@ -39,9 +39,9 @@ const CONFIG = {
   shareBonusDraws: 1,
   // 场景内坐标（相对背景图 0~1）
   layout: {
-    hero: { x: 0.455, y: 0.905, h: 0.33 },
+    hero: { x: 0.448, y: 0.888, h: 0.245 },
     hover: [ { x: 0.515, y: 0.40 }, { x: 0.625, y: 0.30 }, { x: 0.735, y: 0.395 } ],
-    agentH: 0.125,
+    agentH: 0.112,
     laptop: { x: 0.622, y: 0.49 },
   },
   camera: {
@@ -288,10 +288,29 @@ const CONFIG = {
     ctx.save();
     ctx.fillStyle = `rgba(40,22,8,${alpha})`;
     ctx.beginPath();
-    ctx.ellipse(sx, sy, w * 0.5, w * 0.16, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx + w * 0.08, sy + 1, w * 0.52, w * 0.15, -0.28, 0, Math.PI * 2);
     ctx.filter = "blur(3px)";
     ctx.fill();
     ctx.restore();
+  }
+
+  let warmBuf = null;
+  function drawWarmed(im, dx, dy, dw, dh) {
+    if (!warmBuf) warmBuf = document.createElement('canvas');
+    const w = Math.max(2, Math.ceil(dw));
+    const h = Math.max(2, Math.ceil(dh));
+    if (warmBuf.width !== w || warmBuf.height !== h) { warmBuf.width = w; warmBuf.height = h; }
+    const g = warmBuf.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(im, 0, 0, w, h);
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = 'rgba(255, 186, 96, 0.18)';
+    g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(im, 0, 0, w, h);
+    g.globalCompositeOperation = 'source-over';
+    ctx.drawImage(warmBuf, dx, dy, dw, dh);
   }
 
   function drawHero(time) {
@@ -303,14 +322,14 @@ const CONFIG = {
     const breath = Math.sin(time * 1.6);
     const sy = 1 + breath * 0.008;
     const bob = breath * hWorld * 0.004;
-    drawShadow(fx, fy + 2, wWorld * 1.05, 0.38);
+    drawShadow(fx, fy + 2, wWorld * 1.15, 0.42);
     ctx.save();
     ctx.translate(fx, fy - bob);
     ctx.scale(1 / sy, sy);
     // 暖色轮廓光
     ctx.shadowColor = "rgba(255,190,110,0.35)";
     ctx.shadowBlur = 14;
-    ctx.drawImage(im, -wWorld / 2, -hWorld, wWorld, hWorld);
+    drawWarmed(im, -wWorld / 2, -hWorld, wWorld, hWorld);
     ctx.restore();
   }
 
@@ -404,7 +423,7 @@ const CONFIG = {
       const tilt = ag.state === "fly" ? Math.sin(clamp(ag.flyT, 0, 1) * Math.PI) * 0.18 * (ag.to.x > ag.from.x ? 1 : -1) : Math.sin(time * 1.3 + ag.i) * 0.04;
       ctx.translate(sx, sy);
       ctx.rotate(tilt);
-      ctx.drawImage(im, -ww / 2, -hh / 2, ww, hh);
+      drawWarmed(im, -ww / 2, -hh / 2, ww, hh);
       ctx.restore();
     }
   }
@@ -722,8 +741,8 @@ const CONFIG = {
     p.clearRect(0, 0, c.width, c.height);
     p.imageSmoothingEnabled = true;
     // 取头部区域
-    const sw = im.width * 0.62, sh = sw;
-    const sx = im.width * 0.30, sy = im.height * 0.0;
+    const sw = im.width, sh = im.width;
+    const sx = 0, sy = im.height * 0.01;
     p.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
   }
 
