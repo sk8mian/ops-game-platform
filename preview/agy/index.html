@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14122b">
+<title>胡闹办公室：准点下班大作战 · 芯锐 · 星湖 NOVA-X（示例）</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1f42'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ffcf5a' stroke-width='3'/%3E%3Cpath d='M32 13l4.5 14.5L51 32l-14.5 4.5L32 51l-4.5-14.5L13 32l14.5-4.5z' fill='%23ffcf5a'/%3E%3Cpath d='M16 44q8-5 16 0t16 0' stroke='%2346e0c8' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="svgdefs" aria-hidden="true" width="0" height="0"></svg>
+<div id="app">
+  <!-- 舞台：三层视差 SVG 插画 -->
+  <div id="viewport">
+    <div class="layer" id="L0"></div>
+    <div class="layer" id="L1"></div>
+    <div class="layer" id="L2"></div>
+    <div id="grade"></div>
+    <div id="vignette"></div>
+    <div id="flash"></div>
+  </div>
+
+  <!-- HUD -->
+  <header id="hud" class="hidden">
+    <div class="hud-l">
+      <div class="chip chip-time"><span id="hudTimeIco"></span><b id="hudTime">07:20</b><small id="hudAct">序章</small></div>
+      <div class="chip chip-bat" title="电量"><span class="bat"><i id="batFill"></i></span><b id="hudBat">100%</b></div>
+      <div class="chip chip-score" title="积分"><span id="hudScoreIco"></span><b id="hudScore">0</b></div>
+    </div>
+    <div class="hud-sp" id="hudSp"></div>
+    <div class="hud-r">
+      <button class="hbtn" id="btnAch" aria-label="成就面板"></button>
+      <button class="hbtn" id="btnSound" aria-label="声音开关"></button>
+    </div>
+  </header>
+
+  <div id="banner"></div>
+  <div id="bigtitle" class="hidden"></div>
+  <button id="skip" class="hidden">跳过 ▶▶</button>
+
+  <!-- 底部面板：对话 / 选项 / 小游戏 -->
+  <div id="panel" class="bare">
+    <div id="choices"></div>
+    <div id="dialog" class="dlg hidden">
+      <div class="dlg-portrait"><div class="pf"></div></div>
+      <div class="dlg-main">
+        <div class="dlg-name"><b></b><em></em></div>
+        <div class="dlg-text"></div>
+        <div class="dlg-next">点击继续 ▼</div>
+      </div>
+    </div>
+    <div id="game" class="hidden"></div>
+  </div>
+
+  <!-- 开场标题 -->
+  <div id="title" class="hidden">
+    <div class="t-top">
+      <div class="t-badge"><i></i>芯锐 · 星湖 NOVA-X（示例）· 2027 轻薄 AI 办公本</div>
+      <h1 class="t-logo"><span>胡闹办公室</span><small>准点下班大作战</small></h1>
+      <p class="t-sub">周五，一个人 + 三个本地 AI 分身，闯过职场一天的 4 道关卡，18:00 准点收工！</p>
+      <div class="t-acts">
+        <div class="t-act"><b>07:40 高铁</b>隧道断网救急</div>
+        <div class="t-act"><b>10:30 咖啡馆</b>客户突袭</div>
+        <div class="t-act"><b>14:00 工位</b>八件急活多线派单</div>
+        <div class="t-act"><b>17:00 会议室</b>没插座的终极提案</div>
+      </div>
+    </div>
+    <div class="t-bot">
+      <button class="btn big" id="btnStart">开始闯关</button>
+      <div class="t-row">
+        <button class="btn ghost" id="btnTitleAch">成就</button>
+        <button class="btn ghost" id="btnTitleDraw">积分抽奖</button>
+      </div>
+      <p class="t-note">演示作品 · 不收集任何个人信息 · 品牌、产品与数据均为示例</p>
+    </div>
+  </div>
+
+  <div id="chapter" class="hidden"></div>
+  <div id="modal" class="hidden"></div>
+  <div id="toasts"></div>
+  <div id="wipe"><div class="w"></div></div>
+</div>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

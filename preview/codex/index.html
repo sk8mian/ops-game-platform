@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eeece3">
+<meta name="description" content="胡闹办公室：一台轻薄本，三个 AI 分身，一场准点下班大作战。离线可玩的三幕微缩剧情游戏。">
+<title>胡闹办公室 · 准点下班大作战</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232d6156'/%3E%3Cpath d='M16 20h32v22H16zM12 47h40' fill='none' stroke='%23f5d989' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="icons.js"></script>
+<script defer src="world.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body data-phase="title" data-act="0">
+<div class="demo-strip"><span class="demo-dot"></span>原型演示，非正式投放<span class="demo-right">2027 AI PC · 互动体验</span></div>
+<header class="topbar">
+  <a class="wordmark" href="#" id="btnHome" aria-label="胡闹办公室首页"><span class="brand-icon" data-icon="desk"></span><span>胡闹办公室<small>THE EVERYDAY QUEST</small></span></a>
+  <div class="hud" id="hud"><span class="act-count">ACT <b id="hudAct">01</b><i>/ 03</i></span><span class="hud-divider"></span><span data-icon="spark" class="tiny-icon"></span><b id="hudScore">0</b><span class="hud-label">积分</span><button id="btnCollection" title="卖点图鉴"><span data-icon="cards"></span><b id="hudUnlock">0 / 5</b></button></div>
+  <nav class="tools" aria-label="游戏工具"><button id="btnAchievements" title="成就" aria-label="成就列表"><span data-icon="medal"></span><span class="tool-label">成就</span></button><button id="btnLottery" title="演示抽奖" aria-label="演示抽奖"><span data-icon="gift"></span><span class="tool-label">好礼</span></button><button id="btnShare" title="分享加场" aria-label="分享加场"><span data-icon="share"></span></button><button id="btnSettings" title="设置与说明" aria-label="设置与说明"><span data-icon="settings"></span></button></nav>
+</header>
+<main id="app">
+  <div id="world" aria-label="三维微缩办公室场景"><div id="renderFallback" class="hidden">当前浏览器暂未开启 3D 显示，请开启图形加速后重试。剧情和派遣仍可继续。</div></div>
+  <div class="world-grain" aria-hidden="true"></div>
+  <section id="titleScreen" class="title-screen">
+    <div class="edition"><span></span> A LITTLE WORK. A LITTLE MAGIC.</div>
+    <h1>胡闹<span>办公室<span class="title-spark">✳</span></span></h1>
+    <div class="title-tag">准 点 下 班 大 作 战 <span>↗</span></div>
+    <p class="title-copy">急件来得很突然。<br>还好，你不是一个人在上班。</p>
+    <div class="title-team" id="titleTeam"></div>
+    <div class="title-actions"><button class="primary start" id="btnStart">开启我的一天 <span>↗</span></button><button class="text-button hidden" id="btnResume">继续上次冒险 →</button><small>三幕职场奇遇 · 约 3 分钟 · 点击即可玩</small></div>
+  </section>
+  <div class="scene-label" id="sceneLabel"><span class="live-dot"></span><span id="sceneTime">08:20</span><span class="scene-sep">/</span><span id="sceneName">街角咖啡馆</span><span class="weather" data-icon="sun"></span></div>
+  <div class="scene-caption" id="sceneCaption"><span>01 — THE MORNING RUSH</span><b>把办公室，装进口袋。</b></div>
+  <aside id="taskPanel" class="task-panel hidden"></aside>
+  <section id="dialogPanel" class="dialog-panel hidden" aria-label="剧情对话"><div id="dialogAvatar" class="dialog-avatar"></div><div class="dialog-content"><div class="dialog-heading"><b id="dialogName"></b><span id="dialogRole"></span></div><p id="dialogText"></p></div><button id="btnAdvance" class="dialog-next" aria-label="继续对话">继续 <span>→</span></button></section>
+  <section id="agentDock" class="agent-dock hidden" aria-label="AI 分身派遣"><div class="dock-heading"><span><i class="live-dot"></i> 我的 AI 小队</span><small id="dockHint">选择分身，派遣出发</small></div><div class="agent-buttons" id="agentButtons"></div></section>
+  <div id="cutscene" class="cutscene hidden"><div class="cinema-top"><span id="cutLabel">ACT 01</span><button id="btnSkipCut">跳过过场 <span>→</span></button></div><div class="cinema-bottom"><span id="cutEyebrow"></span><h2 id="cutTitle"></h2><p id="cutText"></p><div class="cut-track"><i id="cutProgress"></i></div></div></div>
+  <section id="unlockCard" class="unlock-card hidden"></section>
+  <section id="resultScreen" class="result-screen hidden"></section>
+</main>
+<footer class="footer"><span class="product-mark"><span data-icon="laptop"></span>芯锐 · 星湖 NOVA-X（示例）<em>2027 轻薄办公 AI PC</em></span><div class="journey" id="journey"><span class="current">01 咖啡馆</span><i></i><span>02 会议室</span><i></i><span>03 夜航</span></div><span class="footer-note">轻装上阵，灵感随行。</span></footer>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-backdrop" data-close></div><section class="modal-box"><button class="close-x" data-close aria-label="关闭弹窗">×</button><div id="modalContent"></div></section></div>
+</body>
+</html>

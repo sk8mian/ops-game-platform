@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>胡闹办公室 · 第 1 幕 HD-2D 样板</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="午后办公室 HD-2D 场景"></canvas>
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-title">胡闹办公室</span>
+      <span class="brand-sub">第 1 幕 · 14:00 午后工位</span>
+    </div>
+    <div class="stats">
+      <span class="chip" id="chipPoints" title="本机积分"><i class="coin" aria-hidden="true"></i><b id="points">0</b></span>
+      <span class="chip" id="chipTasks" title="任务进度"><b id="taskCount">0</b>/3</span>
+      <button class="icon-btn" id="btnSound" type="button" aria-label="音效开关" title="音效开关">♪</button>
+    </div>
+  </header>
+  <div id="protoTag">原型演示 · 非正式投放</div>
+
+  <div id="productTag">芯锐 · 星湖 NOVA-X（示例）</div>
+  <div id="actCaption" class="act-caption" aria-hidden="true">
+    <span>第 1 幕</span>
+    <b>14:00 · 午后工位</b>
+    <small>断网了，三份急活一起到</small>
+  </div>
+
+  <!-- 对话 -->
+  <section id="dialog" class="dialog hidden" aria-live="polite">
+    <div class="portrait"><canvas id="portraitCv" width="96" height="96"></canvas></div>
+    <div class="dialog-body">
+      <div class="speaker" id="speaker">小满</div>
+      <p class="line" id="dialogText"></p>
+      <div class="dialog-actions">
+        <button class="ghost" id="btnSkipDialog" type="button">跳过</button>
+        <button class="primary" id="btnNextDialog" type="button">继续 ▸</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 派单 -->
+  <section id="dispatch" class="dispatch hidden" aria-label="派遣 AI 分身">
+    <div class="dispatch-head">
+      <span class="dispatch-title">离线派单 · 选一位分身</span>
+      <span class="dispatch-hint">点击卡片或按 1 / 2 / 3</span>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- 过场 -->
+  <section id="cutscene" class="cutscene hidden">
+    <div class="bar bar-top"></div>
+    <div class="cine-wrap"><canvas id="cine"></canvas></div>
+    <div class="bar bar-bottom">
+      <p class="cine-line" id="cineLine"></p>
+    </div>
+    <button class="ghost cine-skip" id="btnSkipCut" type="button">跳过过场 ▸</button>
+  </section>
+
+  <!-- 卖点解锁 -->
+  <section id="unlock" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+    <div class="panel unlock-panel">
+      <div class="panel-kicker">第 1 幕 · 通关</div>
+      <h2 id="unlockTitle">卖点解锁</h2>
+      <div class="unlock-grid" id="unlockGrid"></div>
+      <div class="score-row">本幕获得 <b id="finalPoints">0</b> 积分 · 用时评级 <b id="rank">S</b></div>
+      <div class="panel-actions">
+        <button class="primary" id="btnLottery" type="button">示例积分抽奖</button>
+        <button class="secondary" id="btnShare" type="button">分享加场（演示）</button>
+        <button class="ghost" id="btnReplay" type="button">再玩一次</button>
+      </div>
+      <p class="fine">奖品与概率均为示例，无实际兑奖价值。演示用，正式活动需后端防刷。本游戏不收集任何个人信息。</p>
+    </div>
+  </section>
+
+  <!-- 抽奖 -->
+  <section id="lottery" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lotteryTitle">
+    <div class="panel lottery-panel">
+      <button class="close" id="btnCloseLottery" type="button" aria-label="关闭">×</button>
+      <div class="panel-kicker">示例奖品与概率</div>
+      <h2 id="lotteryTitle">积分抽奖 <small>示例</small></h2>
+      <div class="wheel" id="wheel"></div>
+      <div class="lottery-info">
+        <span>积分 <b id="lotPoints">0</b></span>
+        <span>可抽 <b id="lotChances">0</b> 次</span>
+        <span>加场 <b id="lotBonus">0</b></span>
+      </div>
+      <div class="panel-actions">
+        <button class="primary" id="btnDraw" type="button">抽一次（<span id="drawCost">120</span> 积分）</button>
+        <button class="secondary" id="btnShare2" type="button">分享加场（演示）</button>
+      </div>
+      <p class="result-line" id="drawResult"></p>
+      <ul class="prize-list" id="prizeList"></ul>
+      <p class="fine">演示用，正式活动需后端防刷。所有奖品均为示例，无实际兑奖价值。</p>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <div id="loader" class="loader"><div class="loader-box">正在点亮午后办公室…</div></div>
+</div>
+<script src="engine.js"></script>
+</body>
+</html>
